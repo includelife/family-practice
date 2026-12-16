@@ -8,12 +8,13 @@ const stop = html.indexOf('/* ---------- 数据：孩子档案');
 if (start < 0 || stop < 0) { console.error('找不到题库代码'); process.exit(1); }
 const code = html.slice(start + '<script>\n{'.length, stop);
 const N = +process.argv[2] || 500;
-const run = new Function(code + '; return { SUBJ };');
-const { SUBJ } = run();
-let bad = 0, total = 0;
-const fail = (msg, k, t, L, q) => { bad++; if (bad <= 30) console.log(`✗ ${msg} [${k}/${t.id}/难度${L}]`, JSON.stringify({ q: q.q, a: q.a, opts: q.opts }).slice(0, 200)); };
-for (const k in SUBJ) for (const t of SUBJ[k].t) for (const L of [1, 2, 3]) for (let i = 0; i < N; i++) {
+const run = new Function(code + '; return { SUBJ, setGR, ic };');
+const { SUBJ, setGR, ic } = run();
+let bad = 0, total = 0, G = 4;
+const fail = (msg, k, t, L, q) => { bad++; if (bad <= 30) console.log(`✗ ${msg} [${k}/${t.id}/年级${G}/难度${L}]`, JSON.stringify({ q: q.q, a: q.a, opts: q.opts }).slice(0, 200)); };
+for (const k in SUBJ) for (const t of SUBJ[k].t) for (G of t.g) for (const L of [1, 2, 3]) for (let i = 0; i < N; i++) {
   let q;
+  setGR(G);
   try { q = t.gen(L); } catch (e) { bad++; console.log(`✗ 出题出错 [${k}/${t.id}/难度${L}]`, e.message); break; }
   total++;
   const text = (q.ex || '') + q.q + q.a + (q.opts || []).join();
@@ -24,6 +25,9 @@ for (const k in SUBJ) for (const t of SUBJ[k].t) for (const L of [1, 2, 3]) for 
     const m = q.q.replace(/<[^>]+>/g, '').match(/^([\d +−×()]+)= $/);
     if (m && eval(m[1].replace(/−/g, '-').replace(/×/g, '*')) != +q.a) fail('算式答案错误', k, t, L, q);
   } else if (q.t === 'choice') {
+    if (q.pic) for (const o of q.opts) { const svg = ic(o); if (/undefined|NaN/.test(svg) || svg.length < 120) fail('图片画不出来: ' + o, k, t, L, q); }
+    if (G <= 2 && !q.voice) fail('幼儿园题缺少朗读', k, t, L, q);
+    if (G === 0 && q.opts.length > 3) fail('小班选项太多', k, t, L, q);
     if (!q.opts.includes(q.a)) fail('正确答案不在选项里', k, t, L, q);
     if (q.opts.length < 2) fail('选项太少', k, t, L, q);
     if (new Set(q.opts).size !== q.opts.length) fail('选项重复', k, t, L, q);

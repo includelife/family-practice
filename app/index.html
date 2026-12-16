@@ -32,7 +32,7 @@ header p{margin:4px 0 0;opacity:.85;font-size:16px}
 </style>
 <header><div class="hw">
   <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><rect x="4" y="8" width="64" height="58" rx="12" fill="#ffd23f"/><rect x="4" y="8" width="64" height="16" rx="8" fill="#ff5a5f"/><text x="36" y="56" text-anchor="middle" font-size="26" font-weight="700" fill="#14213d">学</text></svg>
-  <div style="flex:1"><h1>二年级家庭练习</h1><p>每天的推荐任务 · 自由练习 · 学习记录 · 数学 语文 英语 法语</p></div>
+  <div style="flex:1"><h1>家庭练习</h1><p>每天的推荐任务 · 自由练习 · 学习记录 · 数学 语文 英语 法语</p></div>
   <span id="kidchip" class="hide"></span><button id="home-btn" class="hb hide">今天的任务</button><button id="who-btn" class="hb hide">换人</button>
 </div></header>
 
@@ -175,7 +175,7 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
     <button class="mini" id="bookBtn"></button>
   </div>
   <h2>2. 或者自己选内容 <small style="font:14px system-ui;color:var(--soft)">（红色标签是本学期重点）</small></h2>
-  <div class="topics" id="topics"></div>
+  <div id="gNote"></div><div class="topics" id="topics"></div>
   <div class="row"><button class="mini" id="all">全选</button><button class="mini" id="none">全不选</button></div>
   <h2>3. 选难度</h2>
   <div class="row" id="levels"></div>
@@ -241,6 +241,15 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
 .sp .row{margin:0}
 .mic{display:inline-flex;align-items:center;justify-content:center;gap:10px}
 .mic.on{background:var(--red)!important;box-shadow:0 5px 0 #c43a3f!important}
+.opts.pics{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.opts.pics button{min-height:130px;display:grid;place-items:center;background:#fff;padding:10px}
+.opts.pics button.right{background:#e3f6ea}.opts.pics button.wrong{background:#fde7e8}
+.figrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;max-width:100%;background:#fff;border-radius:18px;padding:10px}
+.figrow .qm{width:64px;height:64px;border:3px dashed #1f6feb;border-radius:12px;display:grid;place-items:center;font-size:40px;font-weight:800;color:#1f6feb}
+.figbig{background:#fff;border-radius:18px;padding:8px;display:grid;place-items:center}
+.figrow .op{font-size:44px;font-weight:800;color:#14213d;padding:0 6px}
+.cross{position:relative;display:inline-block;opacity:.45}.cross::after{content:"";position:absolute;left:4px;right:4px;top:50%;border-top:5px solid #e5484d;transform:rotate(-30deg)}
+.gnote{background:var(--exbg);border-radius:14px;padding:10px 14px;margin-top:12px;font-size:16px}
 </style>
 <section id="quiz" class="hide">
   <div class="bar"><div class="track"><div class="fill" id="fill"></div></div><span class="cnt" id="cnt"></span></div>
@@ -712,7 +721,157 @@ const FRA=[
    return numQ(n,frNum,'fr-FR','法语',nearOf(n,L===1?0:L===2?20:60,L===1?20:L===2?70:100,ex))}}
 ];
 
-const SUBJ={math:{name:'数学',en:'加减乘、长度、时间',c:'#1f6feb',t:MATH},cn:{name:'语文',en:'拼音、字词、古诗',c:'#e5484d',t:CHN},en:{name:'英语',en:'字母、单词、句子',c:'#e8590c',t:ENG},fr:{name:'法语',en:'mots, verbes, nombres',c:'#3a49c9',t:FRA}};
+/* ---------- 幼儿园：图形库 ---------- */
+let GR=4;const setGR=g=>{GR=g};
+const COL={red:'#e5484d',yellow:'#ffc53d',blue:'#1f6feb',green:'#2fb344',orange:'#f76b15',purple:'#8e4ec6',pink:'#e93d82',brown:'#8d5a2b',black:'#2b2b2b',white:'#ffffff'};
+const COLZ={red:'红色',yellow:'黄色',blue:'蓝色',green:'绿色',orange:'橙色',purple:'紫色',pink:'粉色',brown:'棕色',black:'黑色',white:'白色'};
+const COLE={red:'red',yellow:'yellow',blue:'blue',green:'green',orange:'orange',purple:'purple',pink:'pink',brown:'brown',black:'black',white:'white'};
+const COLF={red:'rouge',yellow:'jaune',blue:'bleu',green:'vert',orange:'orange',purple:'violet',pink:'rose',brown:'marron',black:'noir',white:'blanc'};
+const starPts=()=>{let p=[];for(let i=0;i<10;i++){const r=i%2?18:42,a=-Math.PI/2+i*Math.PI/5;p.push((50+r*Math.cos(a)).toFixed(1)+','+(54+r*Math.sin(a)).toFixed(1))}return p.join(' ')};
+const SHP={circle:c=>`<circle cx="50" cy="50" r="38" fill="${c}"/>`,square:c=>`<rect x="15" y="15" width="70" height="70" rx="3" fill="${c}"/>`,rect:c=>`<rect x="5" y="27" width="90" height="46" rx="3" fill="${c}"/>`,triangle:c=>`<path d="M50 10 L92 86 H8 Z" fill="${c}"/>`,star:c=>`<polygon points="${starPts()}" fill="${c}"/>`,heart:c=>`<path d="M50 88 C12 62 6 32 26 20 C38 13 48 20 50 30 C52 20 62 13 74 20 C94 32 88 62 50 88Z" fill="${c}"/>`,oval:c=>`<ellipse cx="50" cy="50" rx="45" ry="28" fill="${c}"/>`,diamond:c=>`<path d="M50 5 L88 50 L50 95 L12 50Z" fill="${c}"/>`};
+const SHPZ={circle:'圆形',square:'正方形',rect:'长方形',triangle:'三角形',star:'五角星',heart:'心形',oval:'椭圆形',diamond:'菱形'};
+const SHPX={circle:'圆形圆圆的，没有角，可以滚来滚去。',square:'正方形有 4 条一样长的边和 4 个角。',rect:'长方形有 4 个角，两条边长、两条边短。',triangle:'三角形有 3 条边、3 个尖尖的角。',star:'五角星有 5 个尖尖的角。',heart:'心形像一颗爱心，上面两个圆鼓鼓，下面尖尖的。',oval:'椭圆形像鸡蛋，是扁扁的圆。',diamond:'菱形像风筝，4 条边一样长，斜斜地立着。'};
+const OBJ={
+ apple:'<path d="M50 30 C35 18 12 28 16 55 C20 80 38 92 50 86 C62 92 80 80 84 55 C88 28 65 18 50 30Z" fill="#e5484d"/><path d="M50 30 Q52 16 58 10" stroke="#6b3e1d" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="66" cy="18" rx="11" ry="5" fill="#2fb344" transform="rotate(-25 66 18)"/>',
+ banana:'<path d="M14 26 C22 74 66 92 92 66 C86 62 80 64 74 66 C52 72 34 56 26 22 Z" fill="#ffc53d" stroke="#d99a00" stroke-width="3" stroke-linejoin="round"/><path d="M14 26 L21 18" stroke="#6b3e1d" stroke-width="6" stroke-linecap="round"/>',
+ grape:'<path d="M50 20 Q52 10 60 6" stroke="#6b3e1d" stroke-width="4" fill="none"/>'+[[34,32],[50,30],[66,32],[42,47],[58,47],[34,62],[50,62],[66,62],[42,77],[58,77],[50,90]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="#8e4ec6"/>`).join(''),
+ carrot:'<path d="M37 36 L63 36 L51 94 Z" fill="#f76b15"/><path d="M50 36 L38 12 M50 36 L50 6 M50 36 L62 12" stroke="#2fb344" stroke-width="6" stroke-linecap="round"/>',
+ fish:'<ellipse cx="44" cy="50" rx="32" ry="20" fill="#1f6feb"/><path d="M72 50 L94 30 L94 70 Z" fill="#1f6feb"/><circle cx="29" cy="45" r="5" fill="#fff"/><circle cx="29" cy="45" r="2.5" fill="#14213d"/>',
+ cat:'<path d="M22 42 L27 10 L46 30 Z M78 42 L73 10 L54 30 Z" fill="#f76b15"/><circle cx="50" cy="56" r="32" fill="#f76b15"/><circle cx="38" cy="50" r="5" fill="#14213d"/><circle cx="62" cy="50" r="5" fill="#14213d"/><path d="M45 62 L55 62 L50 68 Z" fill="#e93d82"/><path d="M30 64 H12 M30 71 H14 M70 64 H88 M70 71 H86" stroke="#14213d" stroke-width="2"/>',
+ bird:'<circle cx="46" cy="58" r="27" fill="#ffc53d"/><circle cx="66" cy="36" r="16" fill="#ffc53d"/><path d="M80 32 L95 37 L80 42 Z" fill="#f76b15"/><circle cx="70" cy="32" r="3" fill="#14213d"/><path d="M26 54 Q44 40 56 60 Q40 68 26 54Z" fill="#d99a00"/><path d="M40 84 L36 96 M54 84 L54 96" stroke="#f76b15" stroke-width="4"/>',
+ rabbit:'<ellipse cx="38" cy="26" rx="9" ry="23" fill="#e9e9ef"/><ellipse cx="62" cy="26" rx="9" ry="23" fill="#e9e9ef"/><ellipse cx="38" cy="28" rx="4" ry="15" fill="#f4b6c8"/><ellipse cx="62" cy="28" rx="4" ry="15" fill="#f4b6c8"/><circle cx="50" cy="64" r="28" fill="#f2f2f6" stroke="#c9c9d3" stroke-width="2"/><circle cx="40" cy="60" r="4" fill="#14213d"/><circle cx="60" cy="60" r="4" fill="#14213d"/><circle cx="50" cy="70" r="4" fill="#e93d82"/>',
+ car:'<path d="M26 44 L36 26 H64 L76 44 Z" fill="#e5484d"/><rect x="8" y="42" width="84" height="26" rx="8" fill="#e5484d"/><path d="M39 30 H49 V44 H32Z M53 30 H62 L69 44 H53Z" fill="#cfe8ff"/><circle cx="28" cy="70" r="10" fill="#2b2b2b"/><circle cx="72" cy="70" r="10" fill="#2b2b2b"/>',
+ boat:'<path d="M48 10 V60 H18 Z" fill="#ffc53d"/><path d="M53 20 L80 60 H53 Z" fill="#ffffff" stroke="#c9c9d3" stroke-width="2"/><path d="M8 64 H92 L80 84 H20 Z" fill="#8d5a2b"/><path d="M4 91 Q16 85 28 91 T52 91 T76 91 T100 91" stroke="#1f6feb" stroke-width="4" fill="none"/>',
+ bus:'<rect x="8" y="22" width="84" height="50" rx="8" fill="#ffc53d"/><rect x="14" y="29" width="15" height="16" fill="#cfe8ff"/><rect x="33" y="29" width="15" height="16" fill="#cfe8ff"/><rect x="52" y="29" width="15" height="16" fill="#cfe8ff"/><rect x="72" y="29" width="14" height="30" fill="#cfe8ff"/><circle cx="28" cy="74" r="9" fill="#2b2b2b"/><circle cx="72" cy="74" r="9" fill="#2b2b2b"/>',
+ ball:'<circle cx="50" cy="50" r="38" fill="#1f6feb"/><path d="M15 38 Q50 58 85 38 M15 62 Q50 82 85 62" stroke="#fff" stroke-width="6" fill="none"/>',
+ balloon:'<ellipse cx="50" cy="40" rx="28" ry="34" fill="#e93d82"/><path d="M45 74 L55 74 L50 80Z" fill="#e93d82"/><path d="M50 80 Q43 88 52 97" stroke="#777" stroke-width="2" fill="none"/>',
+ flower:'<path d="M50 48 V96" stroke="#2fb344" stroke-width="6"/><ellipse cx="62" cy="78" rx="12" ry="6" fill="#2fb344" transform="rotate(-30 62 78)"/>'+[0,1,2,3,4].map(i=>{const a=-Math.PI/2+i*2*Math.PI/5;return `<circle cx="${(50+17*Math.cos(a)).toFixed(1)}" cy="${(38+17*Math.sin(a)).toFixed(1)}" r="13" fill="#e93d82"/>`}).join('')+'<circle cx="50" cy="38" r="10" fill="#ffc53d"/>',
+ tree:'<rect x="44" y="60" width="12" height="34" fill="#8d5a2b"/><circle cx="50" cy="38" r="28" fill="#2fb344"/><circle cx="31" cy="52" r="17" fill="#2fb344"/><circle cx="69" cy="52" r="17" fill="#2fb344"/>',
+ sun:[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return `<line x1="${(50+30*Math.cos(a)).toFixed(1)}" y1="${(50+30*Math.sin(a)).toFixed(1)}" x2="${(50+45*Math.cos(a)).toFixed(1)}" y2="${(50+45*Math.sin(a)).toFixed(1)}" stroke="#f76b15" stroke-width="6" stroke-linecap="round"/>`}).join('')+'<circle cx="50" cy="50" r="24" fill="#ffc53d"/>',
+ moon:'<path d="M62 10 A41 41 0 1 0 90 70 A33 33 0 1 1 62 10Z" fill="#ffc53d"/>',
+ house:'<rect x="20" y="46" width="60" height="46" fill="#ffc53d"/><path d="M8 50 L50 12 L92 50Z" fill="#e5484d"/><rect x="44" y="64" width="15" height="28" fill="#8d5a2b"/><rect x="26" y="56" width="12" height="12" fill="#cfe8ff"/>',
+ cup:'<path d="M20 30 H70 L64 88 H26 Z" fill="#1f6feb"/><path d="M70 42 Q92 44 87 61 Q83 73 66 71" stroke="#1f6feb" stroke-width="7" fill="none"/>',
+ mountain:'<path d="M3 90 L34 30 L50 56 L67 18 L97 90Z" fill="#5c8a3a"/><path d="M60 32 L67 18 L74 32 L67 29Z" fill="#fff"/>',
+ water:'<path d="M50 8 C40 30 24 46 24 64 A26 26 0 0 0 76 64 C76 46 60 30 50 8Z" fill="#4aa3f0"/><path d="M38 64 A12 12 0 0 0 50 78" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>',
+ fire:'<path d="M50 6 C62 30 82 40 80 66 A30 30 0 0 1 20 66 C18 48 32 40 36 24 C42 36 46 40 50 42 C54 30 52 18 50 6Z" fill="#f76b15"/><path d="M50 48 C58 60 66 66 64 76 A14 14 0 0 1 36 76 C36 66 46 62 50 48Z" fill="#ffc53d"/>',
+ person:'<circle cx="50" cy="20" r="12" fill="#f0b48a"/><path d="M50 34 V64 M50 42 L26 56 M50 42 L74 56 M50 64 L32 94 M50 64 L68 94" stroke="#1f6feb" stroke-width="8" stroke-linecap="round" fill="none"/>'
+};
+const OBJN={apple:['苹果','apple','pomme','food'],banana:['香蕉','banana','banane','food'],grape:['葡萄','grapes','raisin','food'],carrot:['胡萝卜','carrot','carotte','food'],fish:['小鱼','fish','poisson','animal'],cat:['小猫','cat','chat','animal'],bird:['小鸟','bird','oiseau','animal'],rabbit:['小兔','rabbit','lapin','animal'],car:['小汽车','car','voiture','vehicle'],boat:['小船','boat','bateau','vehicle'],bus:['公共汽车','bus','bus','vehicle'],ball:['皮球','ball','ballon','toy'],balloon:['气球','balloon','','toy'],flower:['花','flower','fleur','nature'],tree:['树','tree','arbre','nature'],sun:['太阳','sun','soleil','sky'],moon:['月亮','moon','lune','sky'],house:['房子','house','maison','thing'],cup:['杯子','cup','tasse','thing']};
+const KOBJ=Object.keys(OBJN);
+const CATZ={food:'能吃的东西',animal:'动物',vehicle:'交通工具',toy:'玩具',nature:'植物和花草',sky:'天上的东西',thing:'生活用品'};
+const nameOf=k=>{const p=k.split(':');if(p[0]==='obj')return OBJN[p[1]][0];if(p[0]==='shape')return COLZ[p[2]].replace('色','')+'色的'+SHPZ[p[1]];if(p[0]==='col')return COLZ[p[1]];return p[1]};
+function ic(k,size){
+  size=size||88;const p=k.split(':');let inner='',vb='0 0 100 100',extra='';
+  const shadowId='s'+Math.random().toString(36).slice(2,8);
+  switch(p[0]){
+    case 'obj':inner=OBJ[p[1]];break;
+    case 'shape':inner=SHP[p[1]](COL[p[2]]);break;
+    case 'col':inner=`<path d="M50 8 C74 8 92 26 90 50 C88 76 70 92 48 90 C24 88 8 72 10 48 C12 24 28 8 50 8Z" fill="${COL[p[1]]}" stroke="#c9c9d3" stroke-width="${p[1]==='white'?3:0}"/>`;break;
+    case 'size':inner=`<g transform="translate(50 50) scale(${p[2]}) translate(-50 -50)">${OBJ[p[1]]}</g>`;break;
+    case 'tall':inner=`<g transform="translate(50 96) scale(1 ${p[2]}) translate(-50 -96)">${OBJ.tree}</g>`;break;
+    case 'line':{const h=44*+p[1];inner=`<line x1="${50-h}" y1="50" x2="${50+h}" y2="50" stroke="#8d5a2b" stroke-width="9" stroke-linecap="round"/><circle cx="${50-h}" cy="50" r="7" fill="#e5484d"/><circle cx="${50+h}" cy="50" r="7" fill="#e5484d"/>`;break}
+    case 'grp':{const n=+p[2],cols=n<=3?n:n<=6?3:4,rows=Math.ceil(n/cols),c=100/Math.max(cols,rows);for(let i=0;i<n;i++){const x=(i%cols)*c+(100-cols*c)/2,y=Math.floor(i/cols)*c+(100-rows*c)/2;inner+=`<svg x="${x}" y="${y}" width="${c}" height="${c}" viewBox="-8 -8 116 116">${OBJ[p[1]]}</svg>`}break}
+    case 'shadow':extra=`<defs><filter id="${shadowId}"><feFlood flood-color="#3a3f4b"/><feComposite operator="in" in2="SourceAlpha"/></filter></defs>`;inner=`<g filter="url(#${shadowId})">${OBJ[p[1]]}</g>`;break;
+    case 'pos':{const box='<rect x="30" y="52" width="40" height="32" fill="#c8915a" stroke="#8d5a2b" stroke-width="2"/><path d="M30 52 L38 44 H78 L70 52Z" fill="#b07a45"/><path d="M70 52 L78 44 V76 L70 84Z" fill="#a06a35"/>',cat=(x,y,s)=>`<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 100 100">${OBJ.cat}</svg>`;
+      inner=p[1]==='in'?box+cat(36,40,26)+'<rect x="30" y="58" width="40" height="26" fill="#c8915a" stroke="#8d5a2b" stroke-width="2"/>':box+(p[1]==='up'?cat(37,18,28):p[1]==='down'?'':p[1]==='left'?cat(2,58,26):cat(80,58,20));
+      if(p[1]==='down')inner=cat(39,72,24)+'<rect x="30" y="38" width="40" height="32" fill="#c8915a" stroke="#8d5a2b" stroke-width="2"/><path d="M30 38 L38 30 H78 L70 38Z" fill="#b07a45"/><path d="M70 38 L78 30 V62 L70 70Z" fill="#a06a35"/>';
+      inner='<line x1="0" y1="96" x2="100" y2="96" stroke="#c9c9d3" stroke-width="2"/>'+inner;break}
+    case 'chr':inner=`<text x="50" y="76" text-anchor="middle" font-size="72" font-family="KaiTi,STKaiti,serif" fill="#14213d">${p[1]}</text>`;break;
+    case 'let':inner=`<text x="50" y="74" text-anchor="middle" font-size="68" font-weight="700" font-family="Arial Rounded MT Bold,Helvetica Neue,Arial,sans-serif" fill="#14213d">${p[1]}</text>`;break;
+    case 'num':{const n=+p[1];inner=`<text x="50" y="${n<=10?60:70}" text-anchor="middle" font-size="${n<=10?54:64}" font-weight="800" font-family="Helvetica Neue,Arial,sans-serif" fill="#14213d">${n}</text>`;if(n<=10)for(let i=0;i<n;i++)inner+=`<circle cx="${50+(i%5-2)*12}" cy="${76+Math.floor(i/5)*11}" r="4.5" fill="#e5484d"/>`;break}
+  }
+  return `<svg class="ic" width="${size}" height="${size}" viewBox="${vb}" aria-hidden="true">${extra}${inner}</svg>`;
+}
+const PIC=(q,a,w,ex,voice,o)=>({...C(q,a,w,ex),pic:true,voice:voice||q.replace(/<[^>]+>/g,''),...o});
+const nW=()=>GR===0?2:3;
+const objs=(n,ex,filt)=>shuf(KOBJ.filter(k=>!(ex||[]).includes(k)&&(!filt||filt(k)))).slice(0,n);
+
+/* ---------- 幼儿园：数学 ---------- */
+const KMATH=[
+ {id:'kcount',g:[0,1,2],name:'数一数',sub:'小班 5 以内，中班 10 以内，大班 20 以内',gen(L){
+   const mx=[5,10,20][GR]||10,lo=L===1?1:Math.ceil(mx/3),n=R(lo,L===3?mx:Math.max(lo,Math.ceil(mx*.7))),k=pick(['apple','fish','star','ball','flower','bird','car','banana']);
+   const key=k==='star'?'shape:star:yellow':'obj:'+k,nm=k==='star'?'星星':OBJN[k][0];
+   const w=shuf([n+1,n-1,n+2,n-2].filter(x=>x>=1&&x<=mx+2)).slice(0,nW());
+   return PIC(`数一数，有几个${nm}？`,'num:'+n,w.map(x=>'num:'+x),`用小手指着，一个一个地数：1、2、3……数到最后一个是 ${n}，所以有 ${n} 个${nm}。数的时候不要重复，也不要漏掉。`,null,{fig:['count',key,n]})}},
+ {id:'kshape',g:[0,1,2],name:'认图形',sub:'圆形、正方形、三角形……',gen(L){
+   const pool=[['circle','square','triangle'],['circle','square','triangle','rect','star','heart','oval'],['circle','square','triangle','rect','star','heart','oval','diamond']][GR]||['circle','square','triangle'];
+   const c=pick(Object.keys(COL).filter(x=>x!=='white'&&x!=='black'));
+   if(GR===2&&L===3&&R(0,1)){const s=pick(['triangle','square','rect']),n=s==='triangle'?3:4;return PIC(`${SHPZ[s]}有几个角？`,'num:'+n,['num:'+(n===3?4:3),'num:5','num:2'],SHPX[s],null,{fig:['ic','shape:'+s+':'+c]})}
+   const t=pick(pool);return PIC(`哪个是${SHPZ[t]}？`,'shape:'+t+':'+c,shuf(pool.filter(x=>x!==t)).slice(0,nW()).map(x=>'shape:'+x+':'+c),SHPX[t])}},
+ {id:'kcmp',g:[0,1,2],name:'比一比',sub:'大小、多少、高矮、长短',gen(L){
+   const types=GR===0?['size']:GR===1?['size','more','tall']:['size','more','tall','long'],tp=pick(types),big=R(0,1),n=GR===0?2:3;
+   if(tp==='size'){const k=pick(['apple','ball','fish','cat','flower']),sc=n===2?[.5,1]:[.45,.72,1],key=s=>`size:${k}:${s}`,a=big?sc[sc.length-1]:sc[0];return PIC(`哪个${OBJN[k][0]}最${big?'大':'小'}？`,key(a),sc.filter(s=>s!==a).map(key),`把它们放在一起比一比，这个${OBJN[k][0]}看起来最${big?'大':'小'}。`)}
+   if(tp==='more'){const k=pick(['apple','fish','ball','flower']),ns=shuf([1,2,3,4,5,6,7].slice(0,GR===2?7:5)).slice(0,3).sort((a,b)=>a-b),a=big?ns[2]:ns[0];return PIC(`哪一组${OBJN[k][0]}最${big?'多':'少'}？`,`grp:${k}:${a}`,ns.filter(x=>x!==a).map(x=>`grp:${k}:${x}`),`数一数每一组：分别有 ${ns.join('、')} 个。${a} 个最${big?'多':'少'}。`)}
+   if(tp==='tall'){const sc=[.5,.75,1],a=big?1:.5;return PIC(`哪棵树最${big?'高':'矮'}？`,`tall:tree:${a}`,sc.filter(s=>s!==a).map(s=>`tall:tree:${s}`),`看树顶，谁的树顶最${big?'高':'低'}，谁就最${big?'高':'矮'}。`)}
+   const sc=[.4,.7,1],a=big?1:.4;return PIC(`哪根绳子最${big?'长':'短'}？`,`line:${a}`,sc.filter(s=>s!==a).map(s=>`line:${s}`),`把绳子的一头对齐来比，另一头伸得最${big?'远':'近'}的就最${big?'长':'短'}。`)}},
+ {id:'kpos',g:[1,2],name:'上下里外',sub:'方位：上面、下面、里面、左边、右边',gen(L){
+   const ps=GR===1?['up','down','in']:['up','down','in','left','right'],Z={up:'上面',down:'下面',in:'里面',left:'左边',right:'右边'},t=pick(ps);
+   return PIC(`哪张图里，小猫在箱子的${Z[t]}？`,'pos:'+t,shuf(ps.filter(x=>x!==t)).slice(0,nW()).map(x=>'pos:'+x),`小猫在箱子的${Z[t]}。上面是在箱子顶上，下面是在箱子底下，里面是钻进了箱子。${GR===2?'左边、右边按我们看图的方向来分：拿筷子的手是右手那一边。':''}`)}},
+ {id:'kadd',g:[2],name:'10 以内加减',sub:'看图加一加、减一减',gen(L){
+   const k=pick(['apple','fish','bird','ball','flower']),nm=OBJN[k][0];
+   if(L<3||R(0,2)===0){const mx=L===1?5:10,a=R(1,mx-1),b=R(1,mx-a);return PIC(`有 ${a} 个${nm}，又来了 ${b} 个，一共有几个？`,'num:'+(a+b),[a+b+1,a+b-1,a+b+2].filter(x=>x>=1).map(x=>'num:'+x),`先有 ${a} 个，接着往后数 ${b} 个：${Array.from({length:b},(_,i)=>a+i+1).join('、')}，一共 ${a+b} 个。写成算式：${a} + ${b} = ${a+b}。`,null,{fig:['add',k,a,b,'+']})}
+   const a=R(3,10),b=R(1,a-1),v=k==='bird'?'飞走了':k==='fish'?'游走了':'拿走了';return PIC(`有 ${a} 个${nm}，${v} ${b} 个，还剩几个？`,'num:'+(a-b),[a-b+1,a-b-1,a-b+2].filter(x=>x>=0).map(x=>'num:'+x),`一共 ${a} 个，去掉 ${b} 个，数一数剩下的：还剩 ${a-b} 个。写成算式：${a} − ${b} = ${a-b}。`,null,{fig:['add',k,a,b,'-']})}}
+];
+
+/* ---------- 幼儿园：小侦探（思维） ---------- */
+const LOGIC=[
+ {id:'kpat',g:[0,1,2],name:'找规律',sub:'下一个是什么？',gen(L){
+   const units=GR===0?[[0,1]]:GR===1?[[0,1],[0,0,1],[0,1,1]]:[[0,1,2],[0,0,1,1],[0,1,1,2],[0,1]];
+   const u=pick(units),m=Math.max(...u)+1;let items;
+   if(GR===0||R(0,1)){const s=pick(['circle','square','triangle','star','heart']),cs=shuf(['red','blue','yellow','green','purple']).slice(0,m);items=cs.map(c=>'shape:'+s+':'+c)}
+   else items=objs(m,null,k=>OBJ[k]).map(k=>'obj:'+k);
+   const len=Math.max(6,u.length*2+1),seq=Array.from({length:len},(_,i)=>items[u[i%u.length]]),qi=GR===2&&L===3?R(len-3,len-1):len-1,ans=seq[qi];
+   const others=items.filter(x=>x!==ans).concat(GR===0?[]:[pick(KOBJ.filter(k=>!items.includes('obj:'+k)).map(k=>'obj:'+k))]);
+   return PIC('按规律，问号里应该是什么？',ans,others,`看出它们是一组一组重复的：${u.map(i=>nameOf(items[i])).join('、')}，然后又从头开始。所以问号里是${nameOf(ans)}。`,null,{fig:['seq',seq,qi]})}},
+ {id:'kodd',g:[0,1,2],name:'哪个不一样',sub:'找出和别人不一样的那一个',gen(L){
+   if(GR===0||(GR===1&&L===1)){const [a,b]=objs(2);return PIC('哪个和别的不一样？','obj:'+b+':x',[0,1,2].slice(0,GR===0?2:3).map(i=>'obj:'+a+':'+i),`其他几个都是${OBJN[a][0]}，只有它是${OBJN[b][0]}。`)}
+   if(GR===1){const s=pick(['circle','square','triangle','star','heart']),[c1,c2]=shuf(['red','blue','yellow','green']);return PIC('哪个和别的不一样？',`shape:${s}:${c2}:x`,[0,1,2].map(i=>`shape:${s}:${c1}:${i}`),`它们形状都一样，可是颜色不一样：别的都是${COLZ[c1]}，只有这个是${COLZ[c2]}。`)}
+   const cats=shuf(['food','animal','vehicle']),[c1,c2]=cats,three=objs(3,null,k=>OBJN[k][3]===c1),one=objs(1,null,k=>OBJN[k][3]===c2)[0];
+   return PIC('哪个和别的不一样？','obj:'+one,three.map(k=>'obj:'+k),`${three.map(k=>OBJN[k][0]).join('、')}都是${CATZ[c1]}，${OBJN[one][0]}是${CATZ[c2]}，所以它不一样。`)}},
+ {id:'kcat',g:[1,2],name:'分一分',sub:'哪个是动物？哪个能吃？',gen(L){
+   const Q=[['animal','哪个是动物？'],['food','哪个能吃？'],['vehicle','哪个是交通工具？'],['sky','哪个在天上？']],[c,q]=pick(Q),a=objs(1,null,k=>OBJN[k][3]===c)[0],w=objs(nW(),null,k=>OBJN[k][3]!==c&&!(c==='sky'&&(k==='bird'||k==='balloon')));
+   return PIC(q,'obj:'+a,w.map(k=>'obj:'+k),`${OBJN[a][0]}是${CATZ[c]}。${w.map(k=>OBJN[k][0]).join('、')}不是。`)}},
+ {id:'kshadow',g:[1,2],name:'找影子',sub:'哪个是它的影子？',gen(L){
+   const t=pick(KOBJ.filter(k=>!['ball','sun'].includes(k))),w=GR===2?objs(3,[t,'ball','sun'],k=>OBJN[k][3]===OBJN[t][3]||Math.random()<.4):objs(nW(),[t,'ball','sun']);
+   return PIC('哪个是它的影子？','shadow:'+t,w.map(k=>'shadow:'+k),`影子和${OBJN[t][0]}的样子一模一样，只是黑黑的。看轮廓：边上的形状都要对得上。`,null,{fig:['ic','obj:'+t]})}},
+ {id:'kmatch',g:[0],name:'找一样的',sub:'哪个和它一模一样？',gen(L){
+   const s=pick(['circle','square','triangle','star','heart']),c=pick(['red','blue','yellow','green']),c2=pick(['red','blue','yellow','green'].filter(x=>x!==c)),s2=pick(['circle','square','triangle','star','heart'].filter(x=>x!==s));
+   return PIC('哪个和它一模一样？',`shape:${s}:${c}`,[`shape:${s}:${c2}`,`shape:${s2}:${c}`],`要形状一样，颜色也一样：都是${COLZ[c]}的${SHPZ[s]}。`,null,{fig:['ic',`shape:${s}:${c}`]})}}
+];
+
+/* ---------- 幼儿园：语言 ---------- */
+const ZI=[['日','sun','太阳','古人画一个圆圈，中间加一点，表示太阳，后来变成了「日」。'],['月','moon','月亮','古人画一个弯弯的月牙，后来变成了「月」。'],['山','mountain','大山','「山」像三座山峰连在一起，中间最高。'],['水','water','水','「水」像弯弯曲曲流动的河水。'],['火','fire','火','「火」像一团往上冒的火苗。'],['人','person','人','「人」像一个人侧着身子站着，一撇一捺像两条腿。'],['木','tree','树木','「木」像一棵树：上面是树枝，下面是树根。'],['鱼','fish','小鱼','「鱼」上面像鱼头，中间像鱼身子，下面一横像鱼尾巴。'],['鸟','bird','小鸟','「鸟」像一只小鸟，上面那一点像小鸟的眼睛。'],['花','flower','花','「花」上面是草字头，花和草都是植物。'],['车','car','小汽车','「车」中间的方框像车厢，竖穿过去像车轴。']];
+const PY=[['a','啊','张大嘴巴 a a a'],['o','喔','圆圆嘴巴 o o o'],['e','鹅','扁扁嘴巴 e e e'],['i','衣','牙齿对齐 i i i'],['u','乌','嘴巴突出 u u u'],['ü','迂','小鱼吹泡 ü ü ü'],['b','玻','右下半圆 b b b'],['p','坡','右上半圆 p p p'],['m','摸','两个门洞 m m m'],['f','佛','一根拐棍 f f f'],['d','得','左下半圆 d d d'],['t','特','伞把朝下 t t t'],['n','讷','一个门洞 n n n'],['l','勒','一根小棍 l l l']];
+const KCN=[
+ {id:'kname',g:[0,1],name:'认一认',sub:'听名字，找图片',gen(L){const [a,...w]=objs(1+nW());return PIC(`哪个是${OBJN[a][0]}？`,'obj:'+a,w.map(k=>'obj:'+k),`这是${OBJN[a][0]}。${w.map(k=>OBJN[k][0]).join('、')}长得不一样。`)}},
+ {id:'kzi',g:[1,2],name:'认汉字',sub:'看图认字：日、月、山、水……',gen(L){
+   const pool=GR===1||L===1?ZI.slice(0,6):ZI,x=pick(pool),w=shuf(pool.filter(y=>y!==x)).slice(0,nW());
+   return PIC('这是什么？找出它的字。','chr:'+x[0],w.map(y=>'chr:'+y[0]),x[3],`这是${x[2]}。哪个是${x[2]}的${x[0]}字？`,{fig:['ic','obj:'+x[1]]})}},
+ {id:'kpy',g:[2],name:'拼音字母',sub:'a o e i u ü，b p m f……',gen(L){
+   const pool=L===1?PY.slice(0,6):PY,x=pick(pool),w=shuf(pool.filter(y=>y!==x)).slice(0,nW());
+   return PIC('听一听，哪个是这个拼音？','let:'+x[0],w.map(y=>'let:'+y[0]),`「${x[0]}」读“${x[1]}”的音。记一记：${x[2]}。`,`听一听，哪个是 ${x[1]}？`)}}
+];
+const KEN=[
+ {id:'kabc',g:[1,2],name:'认字母',sub:'听字母，选字母',gen(L){
+   const pool=GR===1?'ABCDEFGHIJ':'ABCDEFGHIJKLMNOPQRSTUVWXYZ',X=pick([...pool]),low=GR===2&&L===3,f=c=>'let:'+(low?c.toLowerCase():c),w=shuf([...pool].filter(c=>c!==X)).slice(0,nW());
+   return PIC('听一听，是哪个字母？',f(X),w.map(f),`这是字母 ${X}${low?'，小写写作 '+X.toLowerCase():''}。`,'听一听，是哪个字母？',{say:X,lang:'en'})}},
+ {id:'kword',g:[0,1,2],name:'听单词',sub:'听英语，选图片',gen(L){const [a,...w]=objs(1+nW(),null,k=>OBJN[k][1]);return PIC('听一听，选出对应的图片',`obj:${a}`,w.map(k=>'obj:'+k),`${OBJN[a][1]} 是「${OBJN[a][0]}」。`,'听一听，是哪一个？',{say:OBJN[a][1],lang:'en'})}},
+ {id:'kcolor',g:[1,2],name:'颜色',sub:'red, blue, yellow……',gen(L){const pool=GR===1?['red','yellow','blue','green','black','white']:Object.keys(COL),[a,...w]=shuf(pool).slice(0,1+nW());return PIC('听一听，是哪个颜色？','col:'+a,w.map(c=>'col:'+c),`${COLE[a]} 是${COLZ[a]}。`,'听一听，是哪个颜色？',{say:COLE[a],lang:'en'})}}
+];
+const KFR=[
+ {id:'kfword',g:[0,1,2],name:'听单词',sub:'听法语，选图片',gen(L){const [a,...w]=objs(1+nW(),null,k=>OBJN[k][2]);return PIC('听一听，选出对应的图片',`obj:${a}`,w.map(k=>'obj:'+k),`${OBJN[a][2]} 是「${OBJN[a][0]}」。`,'听一听，是哪一个？',{say:OBJN[a][2],lang:'fr'})}},
+ {id:'kfcolor',g:[1,2],name:'颜色',sub:'rouge, bleu, jaune……',gen(L){const pool=GR===1?['red','yellow','blue','green','black','white']:Object.keys(COL),[a,...w]=shuf(pool).slice(0,1+nW());return PIC('听一听，是哪个颜色？','col:'+a,w.map(c=>'col:'+c),`${COLF[a]} 是${COLZ[a]}。`,'听一听，是哪个颜色？',{say:COLF[a],lang:'fr'})}}
+];
+const GMAP={add:[3,4],sub:[3,4],mix:[3,4],m1:[4],m2:[4],ks:[4],len:[4],ang:[4],time:[3,4],word:[3,4],pat:[3,4],dap:[4],
+ wr:[3,4],ld:[3,4],py:[3,4],lc:[3,4],fy:[3,4],xz:[4],bs:[3,4],gs:[3,4],jz:[3,4],
+ abc:[3,4,5],enw:[3,4,5,6],enl:[3,4,5,6],esp:[4,5,6],esk:[3,4,5,6],enn:[3,4,5,6],ens:[4,5,6],
+ frw:[3,4,5,6],frl:[3,4,5,6],fsp:[4,5,6],fsk:[3,4,5,6],art:[4,5,6],conj:[4,5,6],plh:[4,5,6],frn:[3,4,5,6]};
+for(const T of [MATH,CHN,ENG,FRA])for(const t of T)t.g=GMAP[t.id]||[4];
+MATH.unshift(...KMATH);CHN.unshift(...KCN);ENG.unshift(...KEN);FRA.unshift(...KFR);
+const SUBJ={math:{name:'数学',en:'数数、计算、图形、时间',c:'#1f6feb',t:MATH},logic:{name:'小侦探',en:'规律、找不同、分类',c:'#0b8a7a',t:LOGIC},cn:{name:'语文',en:'识字、拼音、古诗',c:'#e5484d',t:CHN},en:{name:'英语',en:'字母、单词、句子',c:'#e8590c',t:ENG},fr:{name:'法语',en:'mots, verbes, nombres',c:'#3a49c9',t:FRA}};
+function topicsFor(s,g){const all=SUBJ[s].t,T=all.filter(t=>t.g.includes(g));if(T.length||s==='logic')return {T,from:g};for(let d=1;d<9;d++)for(const h of [g-d,g+d]){const U=all.filter(t=>t.g.includes(h));if(U.length)return {T:U,from:h}}return {T:[],from:g}}
+const subjsFor=g=>Object.keys(SUBJ).filter(s=>topicsFor(s,g).T.length);
+
 const LV=['自动','简单','中等','困难'];
 
 /* ---------- 数据：孩子档案、推荐任务、学习记录 ---------- */
@@ -721,12 +880,12 @@ const DAY=864e5,today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getT
 const ymd=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const COLORS=['#1f6feb','#e5484d','#e8590c','#3a49c9','#12a150','#9c36b5'],GRADES=['幼儿园小班','幼儿园中班','幼儿园大班','一年级','二年级','三年级','四年级','五年级','六年级'],WD='日一二三四五六',ALLD=[0,1,2,3,4,5,6];
-const PRESET=['阅读 20 分钟','练字一页','背一首古诗','跳绳 100 下','户外活动 30 分钟','帮忙做家务','练琴 20 分钟','画一幅画'];
+const PRESET=['读绘本 15 分钟','阅读 20 分钟','练字一页','背一首古诗','跳绳 100 下','户外活动 30 分钟','帮忙做家务','练琴 20 分钟','画一幅画'];
 let subj='math',sel={},level=2,count=20,qs=[],idx=0,tries=0,cur='',correct=0,locked=false,mode='normal',t0=0,restShown=false,W8=null,curTask=null;
 for(const k in SUBJ)sel[k]=new Set(SUBJ[k].t.map(t=>t.id));
 let uidN=Date.now();const uid=()=>(uidN++).toString(36)+Math.random().toString(36).slice(2,6);
-const defaultTasks=()=>{const c=Date.now();return [{id:uid(),c,k:'p',subj:'math',mode:'smart',count:20,level:0,topics:[],days:ALLD.slice()},{id:uid(),c,k:'p',subj:'cn',mode:'smart',count:15,level:0,topics:[],days:ALLD.slice()},{id:uid(),c,k:'t',title:'阅读 20 分钟',days:ALLD.slice()}]};
-const newData=()=>({m:{},book:{},log:[],tasks:defaultTasks()});
+const defaultTasks=g=>{const c=Date.now(),d=()=>ALLD.slice();g=g??4;if(g<=2)return [{id:uid(),c,k:'p',subj:'logic',mode:'smart',count:8,level:0,topics:[],days:d()},{id:uid(),c,k:'p',subj:'math',mode:'smart',count:8,level:0,topics:[],days:d()},{id:uid(),c,k:'t',title:'和爸爸妈妈读绘本 15 分钟',days:d()}];return [{id:uid(),c,k:'p',subj:'math',mode:'smart',count:20,level:0,topics:[],days:d()},{id:uid(),c,k:'p',subj:'cn',mode:'smart',count:15,level:0,topics:[],days:d()},{id:uid(),c,k:'t',title:'阅读 20 分钟',days:d()}]};
+const newData=g=>({m:{},book:{},log:[],tasks:defaultTasks(g)});
 function migrate(o){const id=uid();return {v:4,ts:o.ts||0,kids:[{id,name:'宝贝',color:COLORS[0],grade:4}],cur:null,data:{[id]:{...newData(),m:o.m||{},book:o.book||{}}}}}
 let DB={v:4,ts:0,kids:[],cur:null,data:{}};
 try{const s=JSON.parse(localStorage.getItem('hx4')||'null');if(s&&s.kids)DB=s;else{const o=JSON.parse(localStorage.getItem('hx3')||'null');if(o&&o.m)DB=migrate(o)}}catch(e){}
@@ -757,7 +916,7 @@ function taskTitle(t){if(t.k==='t')return t.title;const s=SUBJ[t.subj];const wha
 /* ---------- 掌握度与错题本 ---------- */
 const tkey=(s,id)=>s+'/'+id;
 function acc(s,id,D){const a=(D||ST).m[tkey(s,id)]||[];return a.length?{n:a.length,p:Math.round(a.reduce((x,y)=>x+y,0)/a.length*100)}:{n:0,p:0}}
-function autoLevel(s,id){const a=(ST.m[tkey(s,id)]||[]).slice(-10);if(a.length<5)return 2;const p=a.reduce((x,y)=>x+y,0)/a.length;return p>=.85?3:p<.6?1:2}
+function autoLevel(s,id){const a=(ST.m[tkey(s,id)]||[]).slice(-10);if(a.length<5)return GR<=3?1:2;const p=a.reduce((x,y)=>x+y,0)/a.length;return p>=.85?3:p<.6?1:2}
 const bkey=q=>q.subj+'|'+q.tid+'|'+q.q+'|'+q.a+'|'+(q.fig||'');
 function clean(q){const c={...q};for(const k of ['first','firstWrong','fromBook','done'])delete c[k];if(c.t==='write')c.ex='';return c}
 function record(q,ok){
@@ -786,18 +945,18 @@ function show(id){
 const visible=()=>SECS.find(s=>!$(s).classList.contains('hide'));
 function refresh(){const v=visible();if(v==='who')drawWho();else if(!ST){drawWho();show('who')}else if(v==='kid')drawKid();else if(v==='home')drawHome();else if(v==='parent')drawParent()}
 function ask(msg,ok,cb){$('mNo').classList.remove('hide');$('mMsg').textContent=msg;$('mOk').textContent=ok;$('modal').classList.remove('hide');$('mOk').onclick=()=>{$('modal').classList.add('hide');cb()};$('mNo').onclick=()=>$('modal').classList.add('hide')}
-function pickKid(id){DB.cur=id;ST=DB.data[id];saveDB(false);drawKid();show('kid')}
+function pickKid(id){DB.cur=id;ST=DB.data[id];setGR(kid().grade);saveDB(false);drawKid();show('kid')}
 
 /* ---------- 谁来学习 ---------- */
 let nk={name:'',grade:4,color:COLORS[0]};
-function kidForm(id,title,btn){return `<div class="form" id="${id}"><b style="font-size:20px">${title}</b><label>名字</label><input type="text" class="kName" maxlength="10" value="${esc(nk.name)}" placeholder="孩子的名字或小名"><label>年级</label><select class="kGrade">${GRADES.map((g,i)=>`<option value="${i}"${i===nk.grade?' selected':''}>${g}</option>`).join('')}</select><label>颜色</label><div class="row" style="margin:0">${COLORS.map(c=>`<button class="sw${c===nk.color?' on':''}" data-c="${c}" style="background:${c}" aria-label="颜色"></button>`).join('')}</div><p class="note">目前题库以二年级上学期为主，其他年级的内容会陆续加入。</p><div class="row"><button class="big alt kSave">${btn}</button></div></div>`}
+function kidForm(id,title,btn){return `<div class="form" id="${id}"><b style="font-size:20px">${title}</b><label>名字</label><input type="text" class="kName" maxlength="10" value="${esc(nk.name)}" placeholder="孩子的名字或小名"><label>年级</label><select class="kGrade">${GRADES.map((g,i)=>`<option value="${i}"${i===nk.grade?' selected':''}>${g}</option>`).join('')}</select><label>颜色</label><div class="row" style="margin:0">${COLORS.map(c=>`<button class="sw${c===nk.color?' on':''}" data-c="${c}" style="background:${c}" aria-label="颜色"></button>`).join('')}</div><p class="note">题目会按年级出。目前有幼儿园小班、中班、大班和一、二年级的内容，三年级以上正在制作，暂时先用二年级的内容。</p><div class="row"><button class="big alt kSave">${btn}</button></div></div>`}
 function drawWho(){
   $('kids').innerHTML=DB.kids.map(k=>`<button class="kid" data-k="${k.id}"><div class="av" style="background:${k.color}">${esc(k.name.slice(0,1))}</div>${esc(k.name)}<small>${GRADES[k.grade]||''}</small></button>`).join('')+`<button class="kid add" id="kAddBtn"><div class="av">+</div>添加孩子</button>`;
   $('addKid').innerHTML=DB.kids.length?'':kidForm('kNew','先添加孩子吧','添加');
   if(!DB.kids.length)$('kAddBtn').classList.add('hide');
 }
 function readKidForm(box){return {name:box.querySelector('.kName').value.trim(),grade:+box.querySelector('.kGrade').value,color:(box.querySelector('.sw.on')||{}).dataset?.c||COLORS[0]}}
-function addKid(f){const id=uid();DB.kids.push({id,name:f.name||'宝贝',grade:f.grade,color:f.color});DB.data[id]=newData();saveDB(true);return id}
+function addKid(f){const id=uid();DB.kids.push({id,name:f.name||'宝贝',grade:f.grade,color:f.color});DB.data[id]=newData(f.grade);saveDB(true);return id}
 
 /* ---------- 孩子的今天 ---------- */
 function drawKid(){
@@ -817,7 +976,7 @@ function drawKid(){
   $('kidLog').innerHTML=lg.length?lg.map(e=>`<div><time>${hm(e.ts)}</time><span style="flex:1">${esc(e.title)}${e.own?'<span class="tag">自选</span>':''}</span><span>${e.k==='p'?`${e.c}/${e.n} · ${e.min} 分钟`:'✓'}</span></div>`).join(''):'<p class="note">还没有记录，开始今天的第一项吧！</p>';
 }
 function runTask(t){
-  subj=t.subj;const T=t.topics.length?SUBJ[subj].t.filter(x=>t.topics.includes(x.id)):SUBJ[subj].t;
+  subj=t.subj;const all=topicsFor(subj,GR).T;if(!all.length){alertMsg('这个年级暂时没有这项内容，请家长在家长区调整推荐任务。');return}let T=all.filter(x=>t.topics.includes(x.id));if(!T.length)T=all;
   curTask=t.id;
   if(t.mode==='review'&&bookOf(subj).length)return start(reviewBuild(t.count),'review');
   if(t.mode==='pick')return start(build(T,t.level,t.count),'normal',t.level);
@@ -826,14 +985,16 @@ function runTask(t){
 
 /* ---------- 自由练习首页 ---------- */
 function drawHome(){
-  $('subjs').innerHTML=Object.entries(SUBJ).map(([k,s])=>`<button class="sj${k===subj?' on':''}" data-s="${k}" style="${k===subj?'background:'+s.c:''}">${s.name}<small>${s.en}</small></button>`).join('');
-  $('topics').innerHTML=SUBJ[subj].t.map(t=>{const a=acc(subj,t.id),col=a.p>=85?'var(--ok)':a.p>=60?'var(--yel)':'var(--red)';
+  const SL=subjsFor(GR);if(!SL.includes(subj))subj=SL[0];const TF=topicsFor(subj,GR);
+  $('gNote').innerHTML=TF.from!==GR?`<div class="gnote">${GRADES[GR]}的${SUBJ[subj].name}内容正在制作中，先显示${GRADES[TF.from]}的内容。</div>`:'';
+  $('subjs').innerHTML=SL.map(k=>[k,SUBJ[k]]).map(([k,s])=>`<button class="sj${k===subj?' on':''}" data-s="${k}" style="${k===subj?'background:'+s.c:''}">${s.name}<small>${s.en}</small></button>`).join('');
+  $('topics').innerHTML=TF.T.map(t=>{const a=acc(subj,t.id),col=a.p>=85?'var(--ok)':a.p>=60?'var(--yel)':'var(--red)';
     return `<button class="tp${sel[subj].has(t.id)?' on':''}" data-id="${t.id}"><i></i><span><b>${esc(t.name)}${KEY.has(t.id)?'<em>重点</em>':''}</b><small>${esc(t.sub)}</small><span class="mb">${a.n>=5?`<span><i style="width:${a.p}%;background:${col}"></i></span>最近正确率 ${a.p}%`:'还没怎么练过'}</span></span></button>`}).join('');
   $('levels').innerHTML=[0,1,2,3].map(l=>`<button class="pill${l===level?' on':''}" data-l="${l}">${LV[l]}<small>${['按掌握程度','基础题','课本水平','提高题'][l]}</small></button>`).join('');
   $('counts').innerHTML=[10,20,30,50].map(n=>`<button class="pill${n===count?' on':''}" data-n="${n}">${n} 题</button>`).join('');
   $('cNum').textContent=count+' 题';
-  $('cNote').textContent=`大约需要 ${Math.max(3,Math.round(count*0.6))} 分钟。二年级建议每次 15～20 分钟（约 20～30 题）。`;
-  const due=dueOf(subj).length,all=bookOf(subj).length,weak=SUBJ[subj].t.filter(t=>{const a=acc(subj,t.id);return a.n>=5&&a.p<70}).map(t=>t.name);
+  $('cNote').textContent=`大约需要 ${Math.max(3,Math.round(count*(GR<=2?.5:.6)))} 分钟。${GR<=2?'幼儿园建议每次 5～10 分钟（约 8～10 题）。':GR===3?'一年级建议每次 10～15 分钟。':'二年级建议每次 15～20 分钟（约 20～30 题）。'}`;
+  const due=dueOf(subj).length,all=bookOf(subj).length,weak=TF.T.filter(t=>{const a=acc(subj,t.id);return a.n>=5&&a.p<70}).map(t=>t.name);
   $('smartInfo').textContent=`${due?`错题本里有 ${due} 道${SUBJ[subj].name}题今天该复习了。`:'今天没有要复习的错题。'}${weak.length?`「${weak.slice(0,3).join('」「')}」掌握得还不够好，会多出这些题。`:'会把各个内容穿插着出，每个内容按掌握程度选难度。'}`;
   $('bookBtn').textContent=all?`错题本（${all} 道）`:'';$('bookBtn').classList.toggle('hide',!all);
 }
@@ -870,11 +1031,11 @@ function drawParent(){
   else $('pBody').innerHTML=backupPanel();
 }
 function tasksPanel(D,K){
-  const S=SUBJ[F.subj];
+  const SL=subjsFor(K.grade);if(!SL.includes(F.subj)){F.subj=SL[0];F.topics=[]}const S={t:topicsFor(F.subj,K.grade).T};
   const list=D.tasks.length?D.tasks.map(t=>`<div class="trow"><div><b>${esc(taskTitle(t))}</b><small>${t.k==='p'?'练习题':'打卡任务'} · ${t.days.length===7?'每天':'每周'+t.days.map(d=>WD[d]).join('、')}</small></div><button class="mini" data-tdel="${t.id}" style="color:var(--red)">删除</button></div>`).join(''):'<p class="note">还没有推荐任务。</p>';
   const form=`<div class="form"><b style="font-size:20px">添加推荐任务</b>
    <label>类型</label><div class="chips">${[['p','练习题'],['t','打卡任务（阅读、运动等）']].map(([k,n])=>`<button class="chip${F.k===k?' on':''}" data-f="k" data-v="${k}">${n}</button>`).join('')}</div>
-   ${F.k==='p'?`<label>科目</label><div class="chips">${Object.entries(SUBJ).map(([k,s])=>`<button class="chip${F.subj===k?' on':''}" data-f="subj" data-v="${k}">${s.name}</button>`).join('')}</div>
+   ${F.k==='p'?`<label>科目</label><div class="chips">${SL.map(k=>[k,SUBJ[k]]).map(([k,s])=>`<button class="chip${F.subj===k?' on':''}" data-f="subj" data-v="${k}">${s.name}</button>`).join('')}</div>
    <label>练什么</label><div class="chips">${[['smart','智能练习（推荐）'],['review','复习错题'],['pick','指定内容']].map(([k,n])=>`<button class="chip${F.mode===k?' on':''}" data-f="mode" data-v="${k}">${n}</button>`).join('')}</div>
    ${F.mode==='pick'?`<label>内容（可多选）</label><div class="chips">${S.t.map(t=>`<button class="chip${F.topics.includes(t.id)?' on':''}" data-ft="${t.id}">${esc(t.name)}</button>`).join('')}</div><label>难度</label><div class="chips">${[0,1,2,3].map(l=>`<button class="chip${F.level===l?' on':''}" data-f="level" data-v="${l}">${LV[l]}</button>`).join('')}</div>`:''}
    <label>题量</label><div class="step" style="display:inline-flex"><button data-fc="-5">−</button><b>${F.count} 题</b><button data-fc="5">+</button></div>`
@@ -945,6 +1106,12 @@ if(window.claude&&claude.use){
   }).catch(()=>{});
 }
 function webSpeak(t,lang){const S=window.speechSynthesis;if(!S)throw 0;const L={en:'en-US',fr:'fr-FR',zh:'zh-CN'}[lang.slice(0,2)];const u=new SpeechSynthesisUtterance(t);u.lang=L;u.rate=.8;const v=S.getVoices().find(v=>v.lang&&v.lang.replace('_','-').toLowerCase().startsWith(L.slice(0,2)));if(v)u.voice=v;S.cancel();S.speak(u)}
+const vlines=q=>[[q.voice,'zh']].concat(q.say?[[q.say,q.lang]]:[]);
+function speakSeq(lines){
+  lines=lines.filter(l=>l[0]);if(!lines.length)return;
+  const fb=()=>{try{const S=window.speechSynthesis;S.cancel();for(const [t,l] of lines){const L={en:'en-US',fr:'fr-FR',zh:'zh-CN'}[l.slice(0,2)],u=new SpeechSynthesisUtterance(t);u.lang=L;u.rate=.85;const v=S.getVoices().find(v=>v.lang&&v.lang.replace('_','-').toLowerCase().startsWith(L.slice(0,2)));if(v)u.voice=v;S.speak(u)}}catch(e){}};
+  if(TTS)TTS.speak(lines.map(([text,l])=>({text,language:l.slice(0,2)})),{rate:.9}).catch(e=>{if(!e||e.code!=='viewer_stopped')fb()});else fb();
+}
 function speak(t,lang){
   const fail=()=>{try{webSpeak(t,lang)}catch(e){$('fb').className='fb no';$('fb').textContent='这台设备暂时不能朗读，请检查声音是否打开。'}};
   if(TTS)TTS.speak(t,{language:lang.slice(0,2),rate:.85}).catch(e=>{if(!e||e.code!=='viewer_stopped')fail()});else fail();
@@ -968,7 +1135,18 @@ function startWriter(q,help){
 function writeEx(q){const n=CH&&CH[q.a]?CH[q.a].strokes.length:0;return `「${q.a}」，组词：${q.word}（${q.py}）。${n?`一共 ${n} 画。`:''}点「看笔顺」跟着动画看一遍，再在本子上写三遍。笔顺规则：先横后竖、先撇后捺、从上到下、从左到右、先外后内。`}
 
 /* ---------- 出题界面 ---------- */
-const drawFig=f=>f[0]==='clock'?clock(f[1],f[2]):angle(f[1]);
+function drawFig(f){
+  switch(f[0]){
+    case 'clock':return clock(f[1],f[2]);
+    case 'angle':return angle(f[1]);
+    case 'ic':return `<div class="figbig">${ic(f[1],170)}</div>`;
+    case 'count':{const z=f[2]>12?50:f[2]>6?62:80;return `<div class="figrow">${Array.from({length:f[2]},()=>ic(f[1],z)).join('')}</div>`}
+    case 'seq':return `<div class="figrow">${f[1].map((k,i)=>i===f[2]?'<span class="qm">?</span>':ic(k,60)).join('')}</div>`;
+    case 'add':{const it=()=>ic('obj:'+f[1],50),A=Array.from({length:f[2]},it),B=Array.from({length:f[3]},it);
+      return f[4]==='+'?`<div class="figrow">${A.join('')}<span class="op">+</span>${B.join('')}</div>`:`<div class="figrow">${A.map((x,i)=>i>=f[2]-f[3]?`<span class="cross">${x}</span>`:x).join('')}</div>`}
+  }
+  return '';
+}
 const KB='abcdefghijklmnopqrstuvwxyz'.split(''),ACC='é è ê à ç ù â î ô œ'.split(' ');
 function render(){
   const q=qs[idx];tries=0;cur='';locked=false;q.first=undefined;
@@ -976,7 +1154,8 @@ function render(){
   $('fill').style.width=(idx/qs.length*100)+'%';
   $('cnt').textContent=`第 ${idx+1} / ${qs.length} 题${min?` · ${min} 分钟`:''}`;
   $('qtag').textContent=`${SUBJ[q.subj].name} · ${q.topic}${q.fromBook?' · 错题复习':''}`;$('qtag').style.background=SUBJ[q.subj].c;
-  $('qfig').innerHTML=(q.fig?drawFig(q.fig):'')+(q.say?`<button class="spk" id="spk">${SPK} ${q.t==='speak'?'听示范':'听一听'}</button>`:'')+(q.hint?`<button class="spk hint" id="hint">看提示</button>`:'');
+  $('qfig').innerHTML=(q.fig?drawFig(q.fig):'')+(q.voice?`<button class="spk" id="rep">${SPK} 再听一遍</button>`:q.say?`<button class="spk" id="spk">${SPK} ${q.t==='speak'?'听示范':'听一听'}</button>`:'')+(q.hint?`<button class="spk hint" id="hint">看提示</button>`:'');
+  if(q.voice&&GR<=2)setTimeout(()=>{if(qs[idx]===q)speakSeq(vlines(q))},250);
   $('fb').className='fb';$('fb').textContent='';$('ex').classList.add('hide');
   if(min>=20&&!restShown){restShown=true;$('fb').className='fb ok';$('fb').textContent='已经练了 20 分钟啦，可以站起来活动一下、看看远处，休息好再继续。'}
   const long=q.t==='write'||q.t==='speak'||(q.q.length>16&&!q.q.includes('= '));
@@ -986,7 +1165,7 @@ function render(){
     $('input').innerHTML=`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button class="fn" data-k="c">清空</button><button data-k="0">0</button><button class="fn" data-k="d">删除</button><button class="go" data-k="ok">确定</button></div>`;
   }else if(q.t==='choice'){
     $('qtext').innerHTML=q.q;
-    $('input').innerHTML=`<div class="opts${q.opts.some(o=>o.length>8)?' one':''}">${q.opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
+    $('input').innerHTML=q.pic?`<div class="opts pics">${q.opts.map((o,i)=>`<button data-i="${i}" aria-label="${esc(nameOf(o))}">${ic(o,100)}</button>`).join('')}</div>`:`<div class="opts${q.opts.some(o=>o.length>8)?' one':''}">${q.opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
   }else if(q.t==='type'){
     $('qtext').innerHTML=`${q.q}<br><span class="ans empty" id="ans" style="font-family:Helvetica Neue,Arial,sans-serif"></span>`;
     const fr=q.lang.startsWith('fr');
@@ -1012,8 +1191,8 @@ function check(val,btn,msg){
   if(ok){
     locked=true;beep(true);if(tries===0)correct++;record(q,tries===0);
     if(btn)btn.classList.add('right');
-    $('fb').className='fb ok';$('fb').textContent=pick(PRAISE);
-    if(q.sayAfter)speak(q.sayAfter,q.lang);
+    const pr=pick(PRAISE);$('fb').className='fb ok';$('fb').textContent=pr;
+    if(GR<=2&&q.voice)speakSeq([[pr,'zh']]);else if(q.sayAfter)speak(q.sayAfter,q.lang);
     if(q.t==='write'&&W8)try{W8.showCharacter()}catch(e){}
     if(tries>0||q.t==='write'||q.t==='speak'){explain(q);nextBtn()}else setTimeout(next,q.sayAfter?1300:900);
     return;
@@ -1031,11 +1210,11 @@ function check(val,btn,msg){
     return}
   locked=true;record(q,false);
   $('fb').className='fb no';
-  $('fb').textContent=q.t==='write'?`这个字是「${q.a}」，看看它的笔顺。`:q.t==='speak'?'再听一听示范，跟着多读几遍。':`正确答案是：${q.a}${q.unit?' '+q.unit:''}`;
+  $('fb').textContent=q.t==='write'?`这个字是「${q.a}」，看看它的笔顺。`:q.t==='speak'?'再听一听示范，跟着多读几遍。':q.pic?'正确答案已经用绿色框出来了。':`正确答案是：${q.a}${q.unit?' '+q.unit:''}`;
   if(q.t==='choice'){document.querySelectorAll('.opts button').forEach((b,i)=>{if(q.opts[i]===q.a)b.classList.add('right')})}
   else if(q.t==='num'||q.t==='type'){cur=q.a;setAns()}
   else if(q.t==='write'&&W8){try{W8.cancelQuiz();W8.animateCharacter()}catch(e){}}
-  if(q.sayAfter||q.t==='speak')speak(q.sayAfter||q.text,q.lang);
+  if(GR<=2&&q.voice)speakSeq([['正确答案是绿色框里的这个。'+q.ex,'zh']]);else if(q.sayAfter||q.t==='speak')speak(q.sayAfter||q.text,q.lang);
   explain(q);nextBtn();
 }
 function nextBtn(){const sp=document.querySelector('.sp');if(sp)sp.classList.add('hide');$('input').insertAdjacentHTML('beforeend','<div class="row"><button class="big alt" id="nx" style="width:100%">明白了，下一题</button></div>')}
@@ -1051,7 +1230,7 @@ function finish(){
   $('rsub').textContent=`${SUBJ[subj].name} · ${ml} · 一次就答对 ${correct} 题，共 ${n} 题，用了 ${mins} 分钟${grad?`。有 ${grad} 道错题从错题本毕业了！`:''}`;
   const fw=qs.filter(q=>q.firstWrong);
   $('retry').classList.toggle('hide',!fw.length);
-  $('wrongs').innerHTML=fw.length?`<h2 style="font-size:24px;margin:0">需要再看看的题（已放进错题本）</h2>`+fw.map(q=>`<div class="wr"><small>${esc(q.topic)}${q.fig?' · 看图题':''}</small>${q.t==='speak'?'朗读：'+esc(q.text):q.t==='write'?`写字：${esc(q.word)}（${esc(q.py)}）`:q.hint&&q.say?'听到的是':q.q} → <span class="c">${esc(q.a)}${q.unit?' '+q.unit:''}</span>${q.first&&q.first!=='✗'?` <small>第一次：<span class="u">${esc(q.first)}</span></small>`:''}<div class="why">${esc(q.ex)}</div></div>`).join(''):'';
+  $('wrongs').innerHTML=fw.length?`<h2 style="font-size:24px;margin:0">需要再看看的题（已放进错题本）</h2>`+fw.map(q=>`<div class="wr"><small>${esc(q.topic)}${q.fig?' · 看图题':''}</small>${q.t==='speak'?'朗读：'+esc(q.text):q.t==='write'?`写字：${esc(q.word)}（${esc(q.py)}）`:q.hint&&q.say?'听到的是':q.pic&&q.say?esc(q.voice):q.q} → <span class="c">${q.pic?ic(q.a,44):esc(q.a)+(q.unit?' '+q.unit:'')}</span>${q.first&&q.first!=='✗'?` <small>第一次：<span class="u">${esc(q.first)}</span></small>`:''}<div class="why">${esc(q.ex)}</div></div>`).join(''):'';
   const t=curTask&&ST.tasks.find(x=>x.id===curTask);
   logEv({k:'p',subj,mode,n,c:correct,min:mins,tid:t?t.id:null,own:!t,title:t?taskTitle(t):`${SUBJ[subj].name} · ${ml} · ${n} 题`});
   curTask=null;
@@ -1084,7 +1263,7 @@ $('pKids').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if
 $('pTabs').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!b)return;pTab=b.dataset.pt;drawParent()});
 $('pBody').addEventListener('click',e=>{
   const D=DB.data[pKid];let b;
-  if(b=e.target.closest('[data-f]')){const f=b.dataset.f,v=b.dataset.v;if(f==='title'){F.title=v}else F[f]=f==='level'?+v:v;if(f==='subj')F.topics=[];if(f==='mode'&&v==='pick'&&!F.topics.length)F.topics=[SUBJ[F.subj].t[0].id];drawParent();return}
+  if(b=e.target.closest('[data-f]')){const f=b.dataset.f,v=b.dataset.v;if(f==='title'){F.title=v}else F[f]=f==='level'?+v:v;if(f==='subj')F.topics=[];if(f==='mode'&&v==='pick'&&!F.topics.length){const K=DB.kids.find(k=>k.id===pKid);F.topics=[topicsFor(F.subj,K.grade).T[0].id]}drawParent();return}
   if(b=e.target.closest('[data-ft]')){const id=b.dataset.ft;F.topics=F.topics.includes(id)?F.topics.filter(x=>x!==id):F.topics.concat(id);drawParent();return}
   if(b=e.target.closest('[data-fc]')){F.count=Math.min(100,Math.max(5,F.count+ +b.dataset.fc));drawParent();return}
   if(b=e.target.closest('[data-fd]')){const d=+b.dataset.fd;F.days=F.days.includes(d)?F.days.filter(x=>x!==d):F.days.concat(d).sort();drawParent();return}
@@ -1107,15 +1286,15 @@ $('levels').addEventListener('click',e=>{const b=e.target.closest('.pill');if(!b
 $('counts').addEventListener('click',e=>{const b=e.target.closest('.pill');if(!b)return;count=+b.dataset.n;save();drawHome()});
 $('cMinus').onclick=()=>{count=Math.max(5,count-5);save();drawHome()};
 $('cPlus').onclick=()=>{count=Math.min(100,count+5);save();drawHome()};
-$('all').onclick=()=>{sel[subj]=new Set(SUBJ[subj].t.map(t=>t.id));save();drawHome()};
-$('none').onclick=()=>{sel[subj].clear();save();drawHome()};
-const selT=()=>SUBJ[subj].t.filter(t=>sel[subj].has(t.id));
-$('start').onclick=()=>{if(!sel[subj].size){$('warn').textContent='请至少选一项内容';return}$('warn').textContent='';curTask=null;start(build(selT(),level,count),'normal')};
-$('smartBtn').onclick=()=>{if(!sel[subj].size)sel[subj]=new Set(SUBJ[subj].t.map(t=>t.id));curTask=null;start(smartBuild(selT(),count),'smart')};
+$('all').onclick=()=>{topicsFor(subj,GR).T.forEach(t=>sel[subj].add(t.id));save();drawHome()};
+$('none').onclick=()=>{topicsFor(subj,GR).T.forEach(t=>sel[subj].delete(t.id));save();drawHome()};
+const selT=()=>{const T=topicsFor(subj,GR).T,S=T.filter(t=>sel[subj].has(t.id));return S.length?S:T};
+$('start').onclick=()=>{if(!topicsFor(subj,GR).T.some(t=>sel[subj].has(t.id))){$('warn').textContent='请至少选一项内容';return}$('warn').textContent='';curTask=null;start(build(selT(),level,count),'normal')};
+$('smartBtn').onclick=()=>{curTask=null;start(smartBuild(selT(),count),'smart')};
 $('bookBtn').onclick=()=>{curTask=null;start(reviewBuild(count),'review')};
-$('again').onclick=()=>{curTask=null;start(mode==='smart'?smartBuild(selT().length?selT():SUBJ[subj].t,qs.length):build(selT().length?selT():SUBJ[subj].t,runLevel,qs.length),mode==='smart'?'smart':'normal',runLevel)};
+$('again').onclick=()=>{curTask=null;start(mode==='smart'?smartBuild(selT(),qs.length):build(selT(),runLevel,qs.length),mode==='smart'?'smart':'normal',runLevel)};
 $('retry').onclick=()=>{curTask=null;start(shuf(qs.filter(q=>q.firstWrong).map(q=>{const c={...q};delete c.firstWrong;delete c.first;delete c.fromBook;c.fromBook=ST.book[bkey(q)]?bkey(q):undefined;if(c.t==='choice')c.opts=shuf(c.opts);return c})),'retry')};
-$('qfig').addEventListener('click',e=>{const q=qs[idx];if(e.target.closest('#spk'))speak(q.say,q.lang);else if(e.target.closest('#hint')){e.target.closest('#hint').textContent='意思是：'+q.hint}});
+$('qfig').addEventListener('click',e=>{const q=qs[idx];if(e.target.closest('#rep')){speakSeq(vlines(q));return}if(e.target.closest('#spk'))speak(q.say,q.lang);else if(e.target.closest('#hint')){e.target.closest('#hint').textContent='意思是：'+q.hint}});
 $('ex').addEventListener('click',e=>{const q=qs[idx];if(e.target.closest('#wAnim2')&&W8)try{W8.cancelQuiz();W8.animateCharacter()}catch(x){}if(e.target.closest('#spk2'))speak(q.text,q.lang)});
 $('input').addEventListener('click',e=>{
   const q=qs[idx];
