@@ -190,7 +190,9 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
 <style>
 #quiz{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:760px){#quiz{grid-template-columns:minmax(0,1fr)}}
-.bar{grid-column:1/-1;display:flex;align-items:center;gap:12px}
+.bar{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dim .pad,.dim .kbd,.dim .opts{opacity:.55;pointer-events:none}
+.nav{min-height:48px;padding:6px 18px;font-size:17px;border:2px solid var(--line)}.nav:disabled{opacity:.35}
 .track{flex:1;height:16px;background:var(--card);border-radius:99px;overflow:hidden}
 .fill{height:100%;width:0;background:var(--yel);border-radius:99px;transition:width .3s}
 .cnt{font-size:18px;white-space:nowrap}
@@ -252,7 +254,7 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
 .gnote{background:var(--exbg);border-radius:14px;padding:10px 14px;margin-top:12px;font-size:16px}
 </style>
 <section id="quiz" class="hide">
-  <div class="bar"><div class="track"><div class="fill" id="fill"></div></div><span class="cnt" id="cnt"></span></div>
+  <div class="bar"><button class="pill nav" id="prevQ">上一题</button><div class="track"><div class="fill" id="fill"></div></div><span class="cnt" id="cnt"></span><button class="pill nav" id="nextQ">下一题</button></div>
   <div class="qcard">
     <span class="qtag" id="qtag"></span>
     <div class="qfig" id="qfig"></div>
@@ -435,7 +437,7 @@ MATH.splice(5,0,{id:'ks',name:'口算快练',sub:'加、减、乘混在一起练
 
 /* ---------- 输出题：写、拼、说 ---------- */
 const W=(c,word,py,L)=>({t:'write',q:`看拼音，写出□里的字<span class="py" style="display:block">${py}</span>${word.replace(c,BX)}`,a:c,word,py,outline:L===1,ex:''});
-const S=(text,lang,tip,zh)=>({t:'speak',q:'大声读一读：',text,a:text,lang,ex:tip,say:text,zh:zh||''});
+const S=(text,lang,tip,zh)=>({t:'speak',q:'大声读一读：',text,a:text,lang,ex:tip,say:lang==='zh'?'':text,zh:zh||''});
 const Y=(q,a,lang,ex,o)=>({t:'type',q,a,lang,ex,...o});
 const WR=[
  ['山','高山','gāo shān',1],['水','河水','hé shuǐ',1],['火','火车','huǒ chē',1],['木','树木','shù mù',1],['口','门口','mén kǒu',1],['日','日出','rì chū',1],['月','月光','yuè guāng',1],['田','田地','tián dì',1],['人','大人','dà rén',1],['大','大小','dà xiǎo',1],['小','小鸟','xiǎo niǎo',1],['土','土地','tǔ dì',1],['天','天空','tiān kōng',1],['中','中间','zhōng jiān',1],['上','上学','shàng xué',1],['下','下雨','xià yǔ',1],['白','白云','bái yún',1],['工','工人','gōng rén',1],['目','目光','mù guāng',1],['云','云朵','yún duǒ',1],
@@ -848,8 +850,9 @@ const KCN=[
    const pool=GR===1||L===1?ZI.slice(0,6):ZI,x=pick(pool),w=shuf(pool.filter(y=>y!==x)).slice(0,nW());
    return PIC('这是什么？找出它的字。','chr:'+x[0],w.map(y=>'chr:'+y[0]),x[3],`这是${x[2]}。哪个是${x[2]}的${x[0]}字？`,{fig:['ic','obj:'+x[1]]})}},
  {id:'kpy',g:[2],name:'拼音字母',sub:'a o e i u ü，b p m f……',gen(L){
-   const pool=L===1?PY.slice(0,6):PY,x=pick(pool),w=shuf(pool.filter(y=>y!==x)).slice(0,nW());
-   return PIC('听一听，哪个是这个拼音？','let:'+x[0],w.map(y=>'let:'+y[0]),`「${x[0]}」读“${x[1]}”的音。记一记：${x[2]}。`,`听一听，哪个是 ${x[1]}？`)}}
+   const CF={b:['d','p'],d:['b','p'],p:['b','d','q'],m:['n','w'],n:['m','u','h'],u:['n','ü'],ü:['u','ú'],i:['l','j'],l:['i','t'],f:['t','j'],t:['f','l'],o:['a','e'],a:['o','e'],e:['o','a']};
+   const pool=L===1?PY.slice(0,6):PY,x=pick(pool),w=[...new Set((CF[x[0]]||[]).concat(shuf(pool.map(y=>y[0])).filter(c=>c!==x[0])))].filter(c=>c!==x[0]).slice(0,nW());
+   return PIC('找出和它一样的拼音字母','let:'+x[0],w.map(c=>'let:'+c),`这是「${x[0]}」，读“${x[1]}”的音。记一记：${x[2]}。${CF[x[0]]?`注意它和 ${CF[x[0]].join('、')} 长得像，要看清方向。`:''}`,null,{fig:['ic','let:'+x[0]]})}}
 ];
 const KEN=[
  {id:'kabc',g:[1,2],name:'认字母',sub:'听字母，选字母',gen(L){
@@ -918,7 +921,7 @@ const tkey=(s,id)=>s+'/'+id;
 function acc(s,id,D){const a=(D||ST).m[tkey(s,id)]||[];return a.length?{n:a.length,p:Math.round(a.reduce((x,y)=>x+y,0)/a.length*100)}:{n:0,p:0}}
 function autoLevel(s,id){const a=(ST.m[tkey(s,id)]||[]).slice(-10);if(a.length<5)return GR<=3?1:2;const p=a.reduce((x,y)=>x+y,0)/a.length;return p>=.85?3:p<.6?1:2}
 const bkey=q=>q.subj+'|'+q.tid+'|'+q.q+'|'+q.a+'|'+(q.fig||'');
-function clean(q){const c={...q};for(const k of ['first','firstWrong','fromBook','done'])delete c[k];if(c.t==='write')c.ex='';return c}
+function clean(q){const c={...q};for(const k of RT.concat(['fromBook']))delete c[k];if(c.t==='write')c.ex='';return c}
 function record(q,ok){
   const k=tkey(q.subj,q.tid),a=(ST.m[k]||[]).concat(ok?1:0).slice(-20);ST.m[k]=a;
   const b=bkey(q),it=ST.book[b];
@@ -944,7 +947,7 @@ function show(id){
 }
 const visible=()=>SECS.find(s=>!$(s).classList.contains('hide'));
 function refresh(){const v=visible();if(v==='who')drawWho();else if(!ST){drawWho();show('who')}else if(v==='kid')drawKid();else if(v==='home')drawHome();else if(v==='parent')drawParent()}
-function ask(msg,ok,cb){$('mNo').classList.remove('hide');$('mMsg').textContent=msg;$('mOk').textContent=ok;$('modal').classList.remove('hide');$('mOk').onclick=()=>{$('modal').classList.add('hide');cb()};$('mNo').onclick=()=>$('modal').classList.add('hide')}
+function ask(msg,ok,cb,no,ncb){$('mNo').classList.remove('hide');$('mNo').textContent=no||'取消';$('mMsg').textContent=msg;$('mOk').textContent=ok;$('modal').classList.remove('hide');$('mOk').onclick=()=>{$('modal').classList.add('hide');cb()};$('mNo').onclick=()=>{$('modal').classList.add('hide');if(ncb)ncb()}}
 function pickKid(id){DB.cur=id;ST=DB.data[id];setGR(kid().grade);saveDB(false);drawKid();show('kid')}
 
 /* ---------- 谁来学习 ---------- */
@@ -1012,7 +1015,7 @@ function smartBuild(T,n){
 }
 function reviewBuild(n){const items=bookOf(subj).sort((a,b)=>a[1].due-b[1].due).slice(0,Math.max(n,10));return shuf(items.map(([k,b])=>({...b.q,fromBook:k})))}
 let runLevel=2;
-function start(list,m,lv){if(!list.length)return;qs=list;idx=0;correct=0;mode=m||'normal';runLevel=lv??level;t0=Date.now();restShown=false;show('quiz');render()}
+function start(list,m,lv){if(!list.length)return;qs=list.map(q=>{const c={...q};for(const k of RT)delete c[k];return c});idx=0;correct=0;mode=m||'normal';runLevel=lv??level;t0=Date.now();restShown=false;show('quiz');render()}
 
 /* ---------- 家长区 ---------- */
 let pKid=null,pTab='tasks',F=null;
@@ -1148,16 +1151,16 @@ function drawFig(f){
   return '';
 }
 const KB='abcdefghijklmnopqrstuvwxyz'.split(''),ACC='é è ê à ç ù â î ô œ'.split(' ');
+const RT=['done','ok','firstOk','tries','wrongPicks','first','firstWrong'];
+function updBar(){const d=qs.filter(x=>x.done).length,min=Math.floor((Date.now()-t0)/60000);$('fill').style.width=(d/qs.length*100)+'%';$('cnt').textContent=`第 ${idx+1} / ${qs.length} 题 · 已做 ${d}${min?` · ${min} 分钟`:''}`;$('prevQ').disabled=idx===0;$('nextQ').textContent=idx===qs.length-1?'交卷':'下一题'}
 function render(){
-  const q=qs[idx];tries=0;cur='';locked=false;q.first=undefined;
+  const q=qs[idx];tries=q.tries||0;cur='';locked=!!q.done;
   const min=Math.floor((Date.now()-t0)/60000);
-  $('fill').style.width=(idx/qs.length*100)+'%';
-  $('cnt').textContent=`第 ${idx+1} / ${qs.length} 题${min?` · ${min} 分钟`:''}`;
+  updBar();
   $('qtag').textContent=`${SUBJ[q.subj].name} · ${q.topic}${q.fromBook?' · 错题复习':''}`;$('qtag').style.background=SUBJ[q.subj].c;
-  $('qfig').innerHTML=(q.fig?drawFig(q.fig):'')+(q.voice?`<button class="spk" id="rep">${SPK} 再听一遍</button>`:q.say?`<button class="spk" id="spk">${SPK} ${q.t==='speak'?'听示范':'听一听'}</button>`:'')+(q.hint?`<button class="spk hint" id="hint">看提示</button>`:'');
-  if(q.voice&&GR<=2)setTimeout(()=>{if(qs[idx]===q)speakSeq(vlines(q))},250);
+  $('qfig').innerHTML=(q.fig?drawFig(q.fig):'')+(q.say?`<button class="spk" id="spk">${SPK} ${q.t==='speak'?'听示范':'听一听'}</button>`:'')+(q.hint?`<button class="spk hint" id="hint">看提示</button>`:'');
   $('fb').className='fb';$('fb').textContent='';$('ex').classList.add('hide');
-  if(min>=20&&!restShown){restShown=true;$('fb').className='fb ok';$('fb').textContent='已经练了 20 分钟啦，可以站起来活动一下、看看远处，休息好再继续。'}
+  if(min>=20&&!restShown&&!q.done){restShown=true;$('fb').className='fb ok';$('fb').textContent='已经练了 20 分钟啦，可以站起来活动一下、看看远处，休息好再继续。'}
   const long=q.t==='write'||q.t==='speak'||(q.q.length>16&&!q.q.includes('= '));
   $('qtext').className='qtext'+(long?' long':'');
   if(q.t==='num'){
@@ -1166,6 +1169,7 @@ function render(){
   }else if(q.t==='choice'){
     $('qtext').innerHTML=q.q;
     $('input').innerHTML=q.pic?`<div class="opts pics">${q.opts.map((o,i)=>`<button data-i="${i}" aria-label="${esc(nameOf(o))}">${ic(o,100)}</button>`).join('')}</div>`:`<div class="opts${q.opts.some(o=>o.length>8)?' one':''}">${q.opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
+    (q.wrongPicks||[]).forEach(w=>{const i=q.opts.indexOf(w),b=document.querySelectorAll('.opts button')[i];if(b){b.classList.add('wrong');b.disabled=true}});
   }else if(q.t==='type'){
     $('qtext').innerHTML=`${q.q}<br><span class="ans empty" id="ans" style="font-family:Helvetica Neue,Arial,sans-serif"></span>`;
     const fr=q.lang.startsWith('fr');
@@ -1174,30 +1178,48 @@ function render(){
     q.ex=writeEx(q);
     $('qtext').innerHTML=q.q;
     $('input').innerHTML=`<div class="wbox"><div id="hz" class="tzg"></div><div class="row" id="wBtns" style="justify-content:center"><button class="pill" id="wReset">重写</button><button class="pill hide" id="wAnim">看笔顺</button></div><p class="note" id="wNote" style="text-align:center">用手指在田字格里一笔一笔写。写错的笔画会被擦掉，错两次会提示下一笔。</p></div>`;
-    requestAnimationFrame(()=>startWriter(q,false));
+    requestAnimationFrame(()=>q.done?showWriter(q):startWriter(q,tries>0));
   }else{
     $('qtext').innerHTML=`${q.q}<div class="saytxt">${esc(q.text)}</div>${q.zh?`<small>${esc(q.zh)}</small>`:''}`;
     $('input').innerHTML=`<div class="sp">${DICT?`<button class="big alt mic" id="mic">${MIC}<span> 开始说</span></button>`:''}<input id="sayIn" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${DICT?'说的话会出现在这里':'点这里，再点键盘上的麦克风，然后大声读'}"><button class="big" id="sayOk">读完了，检查</button><p class="note" style="margin:0">${DICT?'':'iPad 键盘上没有麦克风？在“设置 → 通用 → 键盘”里打开“听写”。'}也可以请家长听孩子读完，直接点：</p><div class="row"><button class="pill" id="selfY">家长：读对了</button><button class="pill" id="selfN">家长：还要多练</button></div></div>`;
   }
+  $('input').classList.toggle('dim',!!q.done);
+  if(q.done)showDone(q);
+}
+function showWriter(q){
+  const el=$('hz');if(!el)return;const s=Math.min(300,Math.max(220,el.parentElement.clientWidth-10));el.style.width=el.style.height=s+'px';el.innerHTML='';
+  $('wBtns').innerHTML='';$('wNote').textContent='';
+  if(window.HanziWriter&&CH&&CH[q.a]){W8=HanziWriter.create(el,q.a,{width:s,height:s,padding:14,showCharacter:true,strokeColor:'#14213d',strokeAnimationSpeed:1,delayBetweenStrokes:300,charDataLoader:(c,ok)=>ok(CH[c])})}else el.textContent=q.a;
+}
+const finalMsg=q=>q.t==='write'?`这个字是「${q.a}」，看看它的笔顺。`:q.t==='speak'?(q.say?'再听一听示范，跟着多读几遍。':'再看一看，慢慢地多读几遍。'):q.pic?'正确答案已经用绿色框出来了。':`正确答案是：${q.a}${q.unit?' '+q.unit:''}`;
+function showDone(q){
+  locked=true;
+  if(q.t==='choice')document.querySelectorAll('.opts button').forEach((b,i)=>{if(q.opts[i]===q.a)b.classList.add('right');b.disabled=true});
+  else if(q.t==='num'||q.t==='type'){cur=q.a;setAns()}
+  else if(q.t==='speak'){const sp=document.querySelector('.sp');if(sp)sp.classList.add('hide')}
+  if(q.firstOk){$('fb').className='fb ok';$('fb').textContent='这题一次就答对了！'}
+  else if(q.ok){$('fb').className='fb ok';$('fb').textContent='这题第二次答对了。';explain(q)}
+  else{$('fb').className='fb no';$('fb').textContent=finalMsg(q);explain(q)}
 }
 function setAns(){const a=$('ans');if(!a)return;a.textContent=cur;a.classList.toggle('empty',!cur)}
 function beep(ok){try{const A=window._ac||(window._ac=new (window.AudioContext||window.webkitAudioContext)());const o=A.createOscillator(),g=A.createGain();o.connect(g);g.connect(A.destination);o.frequency.value=ok?880:220;g.gain.setValueAtTime(.15,A.currentTime);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+.3);o.start();o.stop(A.currentTime+.3)}catch(e){}}
 const PRAISE=['答对了，真棒！','太厉害了！','完全正确！','做得好！','对啦，继续加油！'];
-function explain(q){const e=$('ex');e.innerHTML=`<b>为什么？</b>${esc(q.ex)}${q.t==='write'?'<div class="row"><button class="pill" id="wAnim2">看笔顺</button></div>':''}${q.t==='speak'?'<div class="row"><button class="pill" id="spk2">再听一遍示范</button></div>':''}`;e.classList.remove('hide')}
+function explain(q){const e=$('ex');e.innerHTML=`<b>为什么？</b>${esc(q.ex)}${q.t==='write'?'<div class="row"><button class="pill" id="wAnim2">看笔顺</button></div>':''}${q.t==='speak'&&q.say?'<div class="row"><button class="pill" id="spk2">再听一遍示范</button></div>':''}`;e.classList.remove('hide')}
 function check(val,btn,msg){
   if(locked)return;
   const q=qs[idx];let ok=val===q.a;
   if(q.t==='type')ok=val.trim().toLowerCase().replace(/’/g,"'")===q.a.toLowerCase();
   if(ok){
-    locked=true;beep(true);if(tries===0)correct++;record(q,tries===0);
+    locked=true;beep(true);q.done=true;q.ok=true;q.firstOk=tries===0;q.tries=tries;record(q,tries===0);updBar();
     if(btn)btn.classList.add('right');
-    const pr=pick(PRAISE);$('fb').className='fb ok';$('fb').textContent=pr;
-    if(GR<=2&&q.voice)speakSeq([[pr,'zh']]);else if(q.sayAfter)speak(q.sayAfter,q.lang);
+    $('fb').className='fb ok';$('fb').textContent=pick(PRAISE);
+    if(q.sayAfter)speak(q.sayAfter,q.lang);
     if(q.t==='write'&&W8)try{W8.showCharacter()}catch(e){}
-    if(tries>0||q.t==='write'||q.t==='speak'){explain(q);nextBtn()}else setTimeout(next,q.sayAfter?1300:900);
+    if(tries>0||q.t==='write'||q.t==='speak'){explain(q);nextBtn()}else setTimeout(()=>{if(qs[idx]===q&&visible()==='quiz')goNext()},q.sayAfter?1300:900);
     return;
   }
-  tries++;beep(false);if(btn){btn.classList.add('wrong');btn.disabled=true}
+  tries++;q.tries=tries;beep(false);if(btn){btn.classList.add('wrong');btn.disabled=true}
+  if(q.t==='choice')(q.wrongPicks=q.wrongPicks||[]).push(val);
   if(tries===1){q.first=val;q.firstWrong=true}
   const retry=q.t!=='choice'||q.opts.length>=3;
   if(tries===1&&retry){
@@ -1208,31 +1230,35 @@ function check(val,btn,msg){
     if(q.t==='num'||q.t==='type'){cur='';setAns()}
     if(q.t==='write'){const a=$('wAnim');if(a)a.classList.remove('hide')}
     return}
-  locked=true;record(q,false);
-  $('fb').className='fb no';
-  $('fb').textContent=q.t==='write'?`这个字是「${q.a}」，看看它的笔顺。`:q.t==='speak'?'再听一听示范，跟着多读几遍。':q.pic?'正确答案已经用绿色框出来了。':`正确答案是：${q.a}${q.unit?' '+q.unit:''}`;
+  locked=true;q.done=true;q.ok=false;q.firstOk=false;record(q,false);updBar();
+  $('fb').className='fb no';$('fb').textContent=finalMsg(q);
   if(q.t==='choice'){document.querySelectorAll('.opts button').forEach((b,i)=>{if(q.opts[i]===q.a)b.classList.add('right')})}
   else if(q.t==='num'||q.t==='type'){cur=q.a;setAns()}
   else if(q.t==='write'&&W8){try{W8.cancelQuiz();W8.animateCharacter()}catch(e){}}
-  if(GR<=2&&q.voice)speakSeq([['正确答案是绿色框里的这个。'+q.ex,'zh']]);else if(q.sayAfter||q.t==='speak')speak(q.sayAfter||q.text,q.lang);
+  if(q.sayAfter)speak(q.sayAfter,q.lang);else if(q.t==='speak'&&q.say)speak(q.say,q.lang);
   explain(q);nextBtn();
 }
-function nextBtn(){const sp=document.querySelector('.sp');if(sp)sp.classList.add('hide');$('input').insertAdjacentHTML('beforeend','<div class="row"><button class="big alt" id="nx" style="width:100%">明白了，下一题</button></div>')}
-function next(){try{if(listening&&DICT)DICT.stop()}catch(e){}idx++;if(idx>=qs.length)finish();else render()}
+function nextBtn(){const sp=document.querySelector('.sp');if(sp)sp.classList.add('hide');$('input').insertAdjacentHTML('beforeend',`<div class="row"><button class="big alt" id="nx" style="width:100%">${idx===qs.length-1?'明白了，交卷':'明白了，下一题'}</button></div>`)}
+function stopAudio(){try{if(listening&&DICT)DICT.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}try{TTS&&TTS.stop()}catch(e){}}
+function goNext(){stopAudio();if(idx<qs.length-1){idx++;render()}else tryFinish()}
+function goPrev(){stopAudio();if(idx>0){idx--;render()}}
+const next=goNext;
+function tryFinish(){const left=qs.filter(x=>!x.done).length;if(!left){finish();return}
+  ask(`还有 ${left} 题没做。现在交卷吗？没做的题不算分。`,'交卷',finish,'回去做',()=>{idx=qs.findIndex(x=>!x.done);render()})}
 
 function star(on){return `<svg width="64" height="64" viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="${on?'#ffd23f':'none'}" stroke="${on?'#e0a800':'#a9b6d3'}" stroke-width="1.5" stroke-linejoin="round"/></svg>`}
 function finish(){
-  const n=qs.length,p=correct/n,s=p>=.9?3:p>=.7?2:p>=.5?1:0,ml={normal:LV[runLevel],smart:'智能练习',review:'错题复习',retry:'错题再练'}[mode],mins=Math.max(1,Math.round((Date.now()-t0)/60000));
+  correct=qs.filter(q=>q.firstOk).length;const n=qs.length,answered=qs.filter(q=>q.done).length,p=correct/n,s=p>=.9?3:p>=.7?2:p>=.5?1:0,ml={normal:LV[runLevel],smart:'智能练习',review:'错题复习',retry:'错题再练'}[mode],mins=Math.max(1,Math.round((Date.now()-t0)/60000));
   $('stars').innerHTML=[0,1,2].map(i=>star(i<s)).join('');
   $('rtitle').textContent=['继续努力，你可以的！','有进步，再加把劲！','做得很好！','太棒了，学习小达人！'][s];
   $('rscore').textContent=Math.round(p*100)+' 分';
   const fromB=qs.filter(q=>q.fromBook),grad=fromB.filter(q=>!q.firstWrong&&!ST.book[q.fromBook]).length;
-  $('rsub').textContent=`${SUBJ[subj].name} · ${ml} · 一次就答对 ${correct} 题，共 ${n} 题，用了 ${mins} 分钟${grad?`。有 ${grad} 道错题从错题本毕业了！`:''}`;
+  $('rsub').textContent=`${SUBJ[subj].name} · ${ml} · 一次就答对 ${correct} 题，共 ${n} 题${answered<n?`（有 ${n-answered} 题没做）`:''}，用了 ${mins} 分钟${grad?`。有 ${grad} 道错题从错题本毕业了！`:''}`;
   const fw=qs.filter(q=>q.firstWrong);
   $('retry').classList.toggle('hide',!fw.length);
   $('wrongs').innerHTML=fw.length?`<h2 style="font-size:24px;margin:0">需要再看看的题（已放进错题本）</h2>`+fw.map(q=>`<div class="wr"><small>${esc(q.topic)}${q.fig?' · 看图题':''}</small>${q.t==='speak'?'朗读：'+esc(q.text):q.t==='write'?`写字：${esc(q.word)}（${esc(q.py)}）`:q.hint&&q.say?'听到的是':q.pic&&q.say?esc(q.voice):q.q} → <span class="c">${q.pic?ic(q.a,44):esc(q.a)+(q.unit?' '+q.unit:'')}</span>${q.first&&q.first!=='✗'?` <small>第一次：<span class="u">${esc(q.first)}</span></small>`:''}<div class="why">${esc(q.ex)}</div></div>`).join(''):'';
   const t=curTask&&ST.tasks.find(x=>x.id===curTask);
-  logEv({k:'p',subj,mode,n,c:correct,min:mins,tid:t?t.id:null,own:!t,title:t?taskTitle(t):`${SUBJ[subj].name} · ${ml} · ${n} 题`});
+  if(answered)logEv({k:'p',subj,mode,n:answered,c:correct,min:mins,tid:t?t.id:null,own:!t,title:t?taskTitle(t):`${SUBJ[subj].name} · ${ml} · ${answered} 题`});
   curTask=null;
   show('result');
 }
@@ -1249,8 +1275,8 @@ document.addEventListener('click',e=>{
   if(visible()==='parent'){pKid=id;pTab='tasks';drawParent()}else pickKid(id);
 });
 $('toParent1').onclick=$('toParent2').onclick=()=>{pKid=DB.cur;pTab='tasks';drawParent();show('parent')};
-$('who-btn').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}try{TTS&&TTS.stop()}catch(e){}drawWho();show('who')};
-$('home-btn').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}try{TTS&&TTS.stop()}catch(e){}if(kid()&&ST){drawKid();show('kid')}else{drawWho();show('who')}};
+$('who-btn').onclick=()=>{stopAudio();drawWho();show('who')};
+$('home-btn').onclick=()=>{stopAudio();if(kid()&&ST){drawKid();show('kid')}else{drawWho();show('who')}};
 $('backKid').onclick=()=>{drawKid();show('kid')};
 $('freeBtn').onclick=()=>{drawHome();show('home')};
 $('kidTasks').addEventListener('click',e=>{
@@ -1294,8 +1320,9 @@ $('smartBtn').onclick=()=>{curTask=null;start(smartBuild(selT(),count),'smart')}
 $('bookBtn').onclick=()=>{curTask=null;start(reviewBuild(count),'review')};
 $('again').onclick=()=>{curTask=null;start(mode==='smart'?smartBuild(selT(),qs.length):build(selT(),runLevel,qs.length),mode==='smart'?'smart':'normal',runLevel)};
 $('retry').onclick=()=>{curTask=null;start(shuf(qs.filter(q=>q.firstWrong).map(q=>{const c={...q};delete c.firstWrong;delete c.first;delete c.fromBook;c.fromBook=ST.book[bkey(q)]?bkey(q):undefined;if(c.t==='choice')c.opts=shuf(c.opts);return c})),'retry')};
-$('qfig').addEventListener('click',e=>{const q=qs[idx];if(e.target.closest('#rep')){speakSeq(vlines(q));return}if(e.target.closest('#spk'))speak(q.say,q.lang);else if(e.target.closest('#hint')){e.target.closest('#hint').textContent='意思是：'+q.hint}});
-$('ex').addEventListener('click',e=>{const q=qs[idx];if(e.target.closest('#wAnim2')&&W8)try{W8.cancelQuiz();W8.animateCharacter()}catch(x){}if(e.target.closest('#spk2'))speak(q.text,q.lang)});
+$('prevQ').onclick=goPrev;$('nextQ').onclick=goNext;
+$('qfig').addEventListener('click',e=>{const q=qs[idx];if(e.target.closest('#spk'))speak(q.say,q.lang);else if(e.target.closest('#hint')){e.target.closest('#hint').textContent='意思是：'+q.hint}});
+$('ex').addEventListener('click',e=>{const q=qs[idx];if(e.target.closest('#wAnim2')&&W8)try{W8.cancelQuiz();W8.animateCharacter()}catch(x){}if(e.target.closest('#spk2')&&q.say)speak(q.say,q.lang)});
 $('input').addEventListener('click',e=>{
   const q=qs[idx];
   if(e.target.closest('#nx')){next();return}
@@ -1316,8 +1343,9 @@ $('input').addEventListener('click',e=>{
   setAns();
 });
 document.addEventListener('keydown',e=>{
-  if($('quiz').classList.contains('hide')||e.target.tagName==='INPUT')return;
+  if($('quiz').classList.contains('hide')||e.target.tagName==='INPUT'||!$('modal').classList.contains('hide'))return;
   if($('nx')&&e.key==='Enter'){next();return}
+  if(e.key==='ArrowLeft'){goPrev();return}if(e.key==='ArrowRight'){goNext();return}
   const q=qs[idx];if(!q||locked||(q.t!=='num'&&q.t!=='type'))return;
   if(e.key==='Backspace')cur=cur.slice(0,-1);
   else if(e.key==='Enter'&&cur){check(cur);return}

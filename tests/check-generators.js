@@ -26,7 +26,6 @@ for (const k in SUBJ) for (const t of SUBJ[k].t) for (G of t.g) for (const L of 
     if (m && eval(m[1].replace(/−/g, '-').replace(/×/g, '*')) != +q.a) fail('算式答案错误', k, t, L, q);
   } else if (q.t === 'choice') {
     if (q.pic) for (const o of q.opts) { const svg = ic(o); if (/undefined|NaN/.test(svg) || svg.length < 120) fail('图片画不出来: ' + o, k, t, L, q); }
-    if (G <= 2 && !q.voice) fail('幼儿园题缺少朗读', k, t, L, q);
     if (G === 0 && q.opts.length > 3) fail('小班选项太多', k, t, L, q);
     if (!q.opts.includes(q.a)) fail('正确答案不在选项里', k, t, L, q);
     if (q.opts.length < 2) fail('选项太少', k, t, L, q);
