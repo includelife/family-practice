@@ -278,6 +278,7 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
 .figbig{background:#fff;border-radius:18px;padding:8px;display:grid;place-items:center}
 .figrow .op{font-size:44px;font-weight:800;color:#14213d;padding:0 6px}
 .cross{position:relative;display:inline-block;opacity:.45}.cross::after{content:"";position:absolute;left:4px;right:4px;top:50%;border-top:5px solid #e5484d;transform:rotate(-30deg)}
+.psg{background:var(--bg);border-left:5px solid #7048e8;border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:18px;line-height:1.65;font-weight:400}
 .gnote{background:var(--exbg);border-radius:14px;padding:10px 14px;margin-top:12px;font-size:16px}
 </style>
 <section id="quiz" class="hide">
@@ -884,14 +885,197 @@ const KFR=[
  {id:'kfword',g:[0,1,2],name:'听单词',sub:'听法语，选图片',gen(L){const [a,...w]=objs(1+nW(),null,k=>OBJN[k][2]);return PIC('听一听，选出对应的图片',`obj:${a}`,w.map(k=>'obj:'+k),`${OBJN[a][2]} 是「${OBJN[a][0]}」。`,'听一听，是哪一个？',{say:OBJN[a][2],lang:'fr'})}},
  {id:'kfcolor',g:[1,2],name:'颜色',sub:'rouge, bleu, jaune……',gen(L){const pool=GR===1?['red','yellow','blue','green','black','white']:Object.keys(COL),[a,...w]=shuf(pool).slice(0,1+nW());return PIC('听一听，是哪个颜色？','col:'+a,w.map(c=>'col:'+c),`${COLF[a]} 是${COLZ[a]}。`,'听一听，是哪个颜色？',{say:COLF[a],lang:'fr'})}}
 ];
+/* ---------- 成人：雅思英语、法语 A1～C2 ---------- */
+let FRL=3,IEL=2;const setLv=(f,i)=>{FRL=f||3;IEL=i||2};
+const FRN=['','A1','A2','B1','B2','C1','C2'],IEN=['','5.5','6.5','7.5+'];
+function lvPick(B,base,L,max){const ls=(L===1?[base-1,base]:L===3?[base,base+1]:[base]).filter(x=>x>=1&&x<=max);let c=B.filter(x=>ls.includes(x[0]));if(!c.length)c=B.filter(x=>x[0]===base);if(!c.length){let d=1;while(!c.length&&d<7){c=B.filter(x=>Math.abs(x[0]-base)===d);d++}}return pick(c)}
+const near=(B,x,n,f)=>shuf(B.filter(y=>y!==x&&Math.abs(y[0]-x[0])<=1)).map(f).filter((v,i,a)=>a.indexOf(v)===i&&v!==f(x)).slice(0,n);
+const doubles=w=>{const m=w.match(/([a-z])\1/g);return m?`注意双写字母：${[...new Set(m)].join('、')}。`:''};
+const PSG=(p,s)=>`<div class="psg">${p}</div>${s}`;
+
+const AWL=[
+ [1,'analyse','分析','to examine something in detail in order to understand it'],[1,'approach','方法；途径','a way of dealing with a situation or problem'],[1,'benefit','好处；益处','an advantage or helpful effect'],[1,'concept','概念','an abstract idea or general notion'],[1,'data','数据','facts and numbers collected for study'],[1,'define','定义','to state exactly what a word or idea means'],[1,'evidence','证据','facts that show something is true'],[1,'factor','因素','one of the things that influence a situation'],[1,'function','功能；作用','the purpose or job of something'],[1,'issue','问题；议题','an important topic that people discuss'],[1,'method','方法','a planned way of doing something'],[1,'occur','发生','to happen'],[1,'policy','政策','a plan of action agreed by a government or organisation'],[1,'process','过程','a series of actions that produce a result'],[1,'research','研究','careful study to discover new facts'],[1,'role','角色；作用','the position or purpose someone or something has'],[1,'significant','重要的；显著的','large or important enough to be noticed'],[1,'source','来源','the place something comes from'],[1,'vary','变化；不同','to be different in different situations'],[1,'require','需要；要求','to need something'],
+ [2,'allocate','分配','to give something officially for a particular purpose'],[2,'approximate','大约的','close to the exact number but not exact'],[2,'coherent','连贯的；条理清楚的','clear, logical and consistent'],[2,'compensate','补偿','to give something to make up for a loss'],[2,'comprise','包含；由……组成','to consist of particular parts'],[2,'constrain','限制；约束','to limit or restrict something'],[2,'deduce','推断','to reach a conclusion from the available information'],[2,'diminish','减少；减弱','to become or make something smaller or less important'],[2,'emphasis','强调；重点','special importance given to something'],[2,'exclude','排除','to deliberately not include something'],[2,'framework','框架','a basic structure of ideas or rules'],[2,'implement','实施；执行','to put a plan or decision into action'],[2,'implicit','含蓄的；暗示的','suggested but not directly expressed'],[2,'inhibit','抑制；阻碍','to prevent or slow down a process'],[2,'mechanism','机制','a system or process that makes something work'],[2,'notion','观念；想法','a belief or idea'],[2,'perceive','察觉；认为','to notice or understand something in a particular way'],[2,'prospect','前景；可能性','the possibility that something will happen'],[2,'sustain','维持；使持续','to keep something going over a period of time'],[2,'undergo','经历；经受','to experience a process of change'],
+ [3,'ambiguous','模棱两可的','having more than one possible meaning'],[3,'arbitrary','任意的；武断的','based on chance or personal choice rather than reason'],[3,'coincide','同时发生；相符','to happen at the same time as something else'],[3,'commodity','商品','a product that can be bought and sold'],[3,'contradict','反驳；与……矛盾','to say or show the opposite of something'],[3,'deviate','偏离','to move away from what is usual or planned'],[3,'discrete','分离的；独立的','clearly separate and distinct'],[3,'erode','侵蚀；逐渐削弱','to gradually damage or weaken something'],[3,'inherent','固有的','existing as a natural and permanent part of something'],[3,'intrinsic','内在的；本质的','belonging to the basic nature of something'],[3,'manipulate','操纵','to control or influence something cleverly, often unfairly'],[3,'mutual','相互的','felt or done by two or more people towards each other'],[3,'paradigm','范式；典范','a typical model or pattern of thinking'],[3,'precede','先于','to come before something in time or order'],[3,'ratio','比率；比例','the relationship between two amounts'],[3,'reluctance','不情愿','unwillingness to do something'],[3,'supplement','补充','something added to complete or improve something else'],[3,'terminate','终止','to bring something to an end'],[3,'trigger','引发；触发','to cause something to start'],[3,'ubiquitous','无处不在的','seeming to be everywhere']];
+const PARA=[
+ [1,'increase','rise'],[1,'important','significant'],[1,'show','indicate'],[1,'help','assist'],[1,'enough','sufficient'],[1,'need','require'],[1,'buy','purchase'],[1,'many','numerous'],[1,'about','approximately'],[1,'problem','issue'],[1,'change','alter'],[1,'get','obtain'],[1,'fast','rapid'],[1,'often','frequently'],[1,'main','primary'],
+ [2,'begin','commence'],[2,'use','utilise'],[2,'keep','retain'],[2,'dangerous','hazardous'],[2,'big','substantial'],[2,'careful','cautious'],[2,'because of','due to'],[2,'so','consequently'],[2,'try','attempt'],[2,'out of date','obsolete'],[2,'rich','affluent'],[2,'whole','entire'],[2,'prove','demonstrate'],[2,'choose','select'],[2,'very small','minute'],
+ [3,'end','terminate'],[3,'make worse','exacerbate'],[3,'lessen','mitigate'],[3,'found everywhere','ubiquitous'],[3,'first','initial'],[3,'stop','cease'],[3,'harmful','detrimental'],[3,'obvious','evident'],[3,'support publicly','advocate'],[3,'weaken','undermine'],[3,'hide','conceal'],[3,'basic','fundamental'],[3,'mostly','predominantly'],[3,'widespread','prevalent'],[3,'plenty','abundance']];
+const IGRAM=[
+ [1,'The number of students ___ increased since 2010.','has','have|is|are','“the number of + 复数名词”作主语时，谓语用单数；since 2010 提示用现在完成时，所以填 has。注意区分：a number of students（许多学生）谓语用复数。'],
+ [1,'I ___ in London for three years, and I still live there.','have lived','lived|live|am living','动作从过去一直持续到现在，而且还在继续，用现在完成时 have lived。'],
+ [1,'Could you give me some ___ about the course?','information','informations|an information|many informations','information 是不可数名词，没有复数形式，也不能和 a、many 连用。类似的还有 advice、research、equipment。'],
+ [1,'She is very good ___ mathematics.','at','in|on|for','be good at（擅长）是固定搭配。'],
+ [1,'If it rains tomorrow, we ___ the trip.','will cancel','would cancel|cancelled|would have cancelled','第一类条件句（真实可能发生）：if + 一般现在时，主句用 will + 动词原形。'],
+ [1,'This is the ___ building in the city.','tallest','most tall|taller|more tall','单音节形容词的最高级加 -est，前面用 the。'],
+ [2,'If I ___ more time, I would travel around the world.','had','have|will have|would have','第二类条件句（与现在事实相反）：if + 一般过去时，主句用 would + 动词原形。'],
+ [2,'The bridge ___ in 1998.','was built','built|has built|was build','桥是“被建造”的，用被动语态；1998 是明确的过去时间，用一般过去时的被动 was built。'],
+ [2,'The professor, ___ book I read last week, will give a lecture.','whose','who|which|that','表示“他的（书）”用关系代词 whose；有逗号的非限制性定语从句不能用 that。'],
+ [2,'By the time we arrived, the film ___.','had already started','already started|has already started|was already starting','“我们到达”已经是过去，电影开始在这之前，是“过去的过去”，用过去完成时。'],
+ [2,'Many residents are opposed ___ the new policy.','to','against|with|for','be opposed to（反对）是固定搭配，这里的 to 是介词，后面接名词或动名词。'],
+ [2,'Despite ___ hard, he failed the exam.','working','he worked|work|to work','despite 是介词，后面接名词或动名词；如果要接完整的句子，要用 although。'],
+ [2,'The government should take measures ___ air pollution.','to reduce','reducing|for reduce|to reducing','take measures to do something（采取措施做某事）。'],
+ [3,'Not only ___ the exam, but she also won a scholarship.','did she pass','she passed|she did pass|passed she','not only 放在句首时要部分倒装：助动词 + 主语 + 动词原形，过去时用 did she pass。'],
+ [3,'It is essential that every student ___ the safety rules.','follow','follows|followed|will follow','It is essential / vital / important that... 后面的从句用虚拟语气，动词用原形（省略了 should），所以不加 -s。'],
+ [3,'___ by the results, the researchers repeated the experiment.','Surprised','Surprising|Having surprised|To surprise','研究人员是“感到惊讶”（被结果惊到），用过去分词作状语。surprising 是“令人惊讶的”。'],
+ [3,'Hardly ___ the station when the train left.','had we reached','we had reached|we reached|did we reached','Hardly ... when ... 表示“刚……就……”，hardly 放句首要倒装，前一个动作常用过去完成时。'],
+ [3,'Were the government ___ taxes, consumers would spend less.','to raise','raise|raising|raised','虚拟条件句可以省略 if，把 were 提前：Were + 主语 + to do，相当于 If the government were to raise taxes。'],
+ [3,'Such ___ the demand that prices doubled within a year.','was','were|is being|has','Such was the demand that... 是倒装强调，表示“需求大到……”；主语是 the demand（单数），过去时用 was。']];
+const IWRITE=[
+ [1,'I wanted to go out. ___, it was raining heavily.','However','Therefore|Moreover|For example','前后意思相反（想出去／却在下雨），用表示转折的 However。'],
+ [1,'Exercise is good for physical health. ___, it can reduce stress.','Moreover','However|Instead|Otherwise','后一句补充同方向的好处，用 Moreover / In addition / Furthermore。'],
+ [1,'Smoking ___ a serious threat to public health.','poses','makes|does|gives','pose a threat（构成威胁）是固定搭配。'],
+ [1,'The number of visitors ___ sharply in 2020.','fell','felt|fallen|was fell','描述过去的下降用一般过去时 fell（fall – fell – fallen）。Task 1 常用 fell / dropped / declined。'],
+ [1,'Scientists ___ an experiment to test the theory.','carried out','made|played|took','carry out / conduct / do an experiment 都可以，make an experiment 不地道。'],
+ [2,'Parents ___ a crucial role in a child’s education.','play','make|do|take','play a role（发挥作用）是固定搭配。'],
+ [2,'Some people prefer living in cities, ___ others prefer the countryside.','whereas','therefore|moreover|because','whereas 连接两个对比的分句，意思是“而”。'],
+ [2,'The campaign aims to ___ awareness of mental health issues.','raise','rise|arise|grow','raise（提高，及物动词）awareness 是固定搭配；rise 是不及物动词，不能直接带宾语。'],
+ [2,'Sales reached a ___ of 500 units in July.','peak','top|summit|maximal','reach a peak（达到最高点）是 Task 1 描述图表的常用表达。'],
+ [2,'___ the high cost, many people still buy organic food.','Despite','Although|However|Because','Despite + 名词短语；Although 后面要接完整的从句。'],
+ [2,'Prices ___ between $10 and $15 throughout the year.','fluctuated','fluctuation|fluctuating|fluctuates','句子需要过去时的谓语动词，fluctuated 表示“上下波动”。'],
+ [3,'The new law has ___ widespread criticism.','attracted','attached|attained|attended','attract criticism（招致批评）是固定搭配；注意和形近词 attach、attain、attend 区分。'],
+ [3,'Experts have yet to ___ a consensus on the issue.','reach','arrive|make|give','reach a consensus（达成共识）。arrive 后面要加 at。'],
+ [3,'The figure for 2010 was ___ that of 2000.','twice','double of|two times of|twice of','表示倍数用 twice / double / three times + that of，不加 of：twice that of 2000。'],
+ [3,'This policy may have ___ consequences for low-income families.','adverse','averse|adversary|aversive','adverse（不利的）修饰 consequences；averse 是“反感的”，用法是 be averse to。'],
+ [3,'___, the advantages of online learning outweigh the disadvantages.','On balance','On the contrary|By contrast|For instance','权衡利弊之后下结论用 On balance（总的来说）。'],
+ [3,'The government should ___ stricter regulations on emissions.','impose','oppose|compose|suppose','impose regulations / restrictions（实施规定或限制）是固定搭配。']];
+const ISPELL=[
+ [1,'library','图书馆'],[1,'address','地址'],[1,'February','二月'],[1,'Wednesday','星期三'],[1,'business','商业'],[1,'government','政府'],[1,'environment','环境'],[1,'restaurant','餐馆'],[1,'temperature','温度'],[1,'beautiful','美丽的'],
+ [2,'accommodation','住宿'],[2,'necessary','必要的'],[2,'recommend','推荐'],[2,'separate','分开的'],[2,'definitely','肯定地'],[2,'beginning','开始'],[2,'receive','收到'],[2,'achieve','实现；达到'],[2,'convenient','方便的'],[2,'knowledge','知识'],
+ [3,'questionnaire','问卷'],[3,'committee','委员会'],[3,'occurrence','发生；事件'],[3,'embarrass','使尴尬'],[3,'millennium','千年'],[3,'conscientious','认真负责的'],[3,'entrepreneur','企业家'],[3,'bureaucracy','官僚体制'],[3,'phenomenon','现象'],[3,'miscellaneous','各种各样的']];
+const TFNGX='判断规则：TRUE＝短文明确这样说；FALSE＝和短文的说法矛盾；NOT GIVEN＝短文没有提到，无法判断。';
+const IREAD=[
+ [1,'The city library opened a new branch in 2019. It is open from 9 a.m. to 8 p.m. on weekdays, and members can borrow up to ten books at a time. Last year, the number of members rose by 15 per cent.','Members can borrow more than ten books at once.','FALSE','短文说 up to ten books（最多十本），和“超过十本”矛盾。'],
+ [1,'The city library opened a new branch in 2019. It is open from 9 a.m. to 8 p.m. on weekdays, and members can borrow up to ten books at a time. Last year, the number of members rose by 15 per cent.','The new branch is closed at weekends.','NOT GIVEN','短文只说了工作日的开放时间，没说周末开不开，无法判断。'],
+ [1,'The city library opened a new branch in 2019. It is open from 9 a.m. to 8 p.m. on weekdays, and members can borrow up to ten books at a time. Last year, the number of members rose by 15 per cent.','Membership increased last year.','TRUE','the number of members rose by 15 per cent，会员人数增加了，rose 和 increased 是同义替换。'],
+ [1,'Honeybees communicate by performing a “waggle dance”. The direction of the dance tells other bees where flowers are, and its length shows how far away they are.','The length of the dance indicates distance.','TRUE','its length shows how far away they are，shows 对应 indicates，how far away 对应 distance。'],
+ [1,'Honeybees communicate by performing a “waggle dance”. The direction of the dance tells other bees where flowers are, and its length shows how far away they are.','Only older bees perform the dance.','NOT GIVEN','短文没有提到哪些蜜蜂跳舞，也没提到年龄。'],
+ [2,'Although electric cars produce no exhaust emissions, their overall environmental impact depends on how the electricity is generated. In countries that rely heavily on coal, the benefit is considerably smaller.','The environmental benefit of electric cars is the same in every country.','FALSE','短文说影响取决于电是怎么发的，在依赖煤炭的国家好处小得多，所以各国并不一样。'],
+ [2,'Although electric cars produce no exhaust emissions, their overall environmental impact depends on how the electricity is generated. In countries that rely heavily on coal, the benefit is considerably smaller.','Electric cars are cheaper to maintain than petrol cars.','NOT GIVEN','短文只谈环境影响，没有谈维修成本。'],
+ [2,'A study of 2,000 office workers found that those who took short breaks every hour reported higher concentration levels. However, the researchers noted that the participants measured their own concentration, which may have affected the results.','The workers’ concentration was measured by the researchers.','FALSE','短文说 the participants measured their own concentration，是参与者自己评估的，不是研究人员测量的。'],
+ [2,'A study of 2,000 office workers found that those who took short breaks every hour reported higher concentration levels. However, the researchers noted that the participants measured their own concentration, which may have affected the results.','The researchers pointed out a possible weakness in the study.','TRUE','the researchers noted ... which may have affected the results，研究人员自己指出了可能影响结果的问题。'],
+ [2,'The town of Hallow Creek built a new cycle path in 2018. In the first year, the number of people cycling to work doubled, but it fell slightly the following year after the town council introduced a parking fee for bicycles.','The parking fee was introduced by the national government.','FALSE','短文说是 the town council（镇议会）收的停车费，不是国家政府。'],
+ [3,'When the Brennan Museum removed its entrance fee in 2015, visitor numbers rose by almost half. Critics had predicted that the museum would lose money, but donations and café sales more than covered the lost ticket income, according to the museum’s annual report.','The museum’s income fell after it stopped charging for entry.','FALSE','短文说捐款和咖啡馆收入 more than covered（足以弥补还有余）门票损失，所以收入没有下降。'],
+ [3,'When the Brennan Museum removed its entrance fee in 2015, visitor numbers rose by almost half. Critics had predicted that the museum would lose money, but donations and café sales more than covered the lost ticket income, according to the museum’s annual report.','Most of the new visitors were tourists.','NOT GIVEN','短文没有说新增的参观者是谁。'],
+ [3,'Some linguists argue that bilingual children develop stronger problem-solving skills, but others contend that the evidence is inconclusive, citing studies that found no measurable difference.','All linguists agree that bilingualism improves problem-solving.','FALSE','短文说 some linguists argue ... but others contend，有人支持也有人反对，并不是所有人都同意。'],
+ [3,'Some linguists argue that bilingual children develop stronger problem-solving skills, but others contend that the evidence is inconclusive, citing studies that found no measurable difference.','Bilingual children learn to read earlier than monolingual children.','NOT GIVEN','短文只谈解决问题的能力，没有谈阅读的早晚。'],
+ [3,'The introduction of congestion charging in a large European city led to an initial reduction in traffic of around 30 per cent. In subsequent years, however, journey times gradually returned to previous levels, partly because road space was reallocated to buses and cyclists.','Journey times stayed permanently lower after the charge was introduced.','FALSE','短文说 journey times gradually returned to previous levels，行程时间后来逐渐回到了原来的水平。'],
+ [3,'The introduction of congestion charging in a large European city led to an initial reduction in traffic of around 30 per cent. In subsequent years, however, journey times gradually returned to previous levels, partly because road space was reallocated to buses and cyclists.','Some road space was given to buses and cyclists.','TRUE','road space was reallocated to buses and cyclists，reallocated 对应 given。']];
+const IELTS=[
+ {id:'ivoc',g:[9],name:'学术词汇',sub:'雅思高频学术词：词义、英文释义',gen(L){const x=lvPick(AWL,IEL,L,3),k=R(1,3),ex=`${x[1]}：${x[2]}。英文释义：${x[3]}。`;
+   if(k===1)return C(`「${x[1]}」的意思是？`,x[2],near(AWL,x,3,y=>y[2]),ex);
+   if(k===2)return C(`Which word means: <i>${x[3]}</i>?`,x[1],near(AWL,x,3,y=>y[1]),ex);
+   return C(`「${x[2]}」用哪个学术词汇表达？`,x[1],near(AWL,x,3,y=>y[1]),ex)}},
+ {id:'ipara',g:[9],name:'同义替换',sub:'阅读、听力最常考的换词',gen(L){const x=lvPick(PARA,IEL,L,3);return C(`Which word or phrase is closest in meaning to “${x[1]}”?`,x[2],near(PARA,x,3,y=>y[2]),`${x[1]} ≈ ${x[2]}。雅思阅读和听力里，题目的用词和原文往往不一样，而是同义替换，认出替换是找到答案的关键。`)}},
+ {id:'igram',g:[9],name:'语法',sub:'时态、从句、虚拟、倒装',gen(L){const x=lvPick(IGRAM,IEL,L,3);return C(x[1],x[2],x[3],x[4])}},
+ {id:'iwrite',g:[9],name:'写作表达',sub:'连接词、固定搭配、图表描述',gen(L){const x=lvPick(IWRITE,IEL,L,3);return C(x[1],x[2],x[3],x[4])}},
+ {id:'ispell',g:[9],name:'拼写',sub:'雅思常拼错的单词，逐字母检查',gen(L){const x=lvPick(ISPELL,IEL,L,3);return Y(`拼写：「${x[2]}」<small>第一个字母是 ${x[1][0]}，一共 ${x[1].length} 个字母</small>`,x[1],'en',`正确拼写：${x[1]}。${doubles(x[1].toLowerCase())}雅思听力和阅读填空题拼错就不得分。`)}},
+ {id:'iread',g:[9],name:'阅读判断',sub:'TRUE / FALSE / NOT GIVEN',gen(L){const x=lvPick(IREAD,IEL,L,3);return {...C(PSG(x[1],`根据短文判断：<b>${x[2]}</b>`),x[3],['TRUE','FALSE','NOT GIVEN'],`${x[4]}${TFNGX}`),opts:['TRUE','FALSE','NOT GIVEN']}}}
+];
+
+const FVOC=[
+ [1,'bonjour','你好'],[1,'merci','谢谢'],[1,'maison','房子'],[1,'famille','家庭'],[1,'manger','吃'],[1,'boire','喝'],[1,'travailler','工作'],[1,'ville','城市'],[1,'voiture','汽车'],[1,"aujourd'hui",'今天'],[1,'demain','明天'],[1,'ami','朋友'],[1,'acheter','买'],[1,'heure','小时；钟点'],[1,'école','学校'],
+ [2,'voyage','旅行'],[2,'rendez-vous','约会；预约'],[2,'louer','租'],[2,'emploi','工作；职位'],[2,'médecin','医生'],[2,'gare','火车站'],[2,'billet','票'],[2,'se lever','起床'],[2,'quartier','街区'],[2,'prix','价格'],[2,'pluie','雨'],[2,'essayer','尝试；试穿'],[2,'oublier','忘记'],[2,'souvent','经常'],[2,'cuisine','厨房；烹饪'],
+ [3,'entretien','面试；访谈'],[3,'logement','住房'],[3,'environnement','环境'],[3,"s'inquiéter",'担心'],[3,'réussir','成功'],[3,'conseil','建议'],[3,'santé','健康'],[3,'se plaindre','抱怨'],[3,'augmenter','增加'],[3,'quotidien','日常的'],[3,'échec','失败'],[3,'permettre','允许；使能够'],[3,'soutenir','支持'],[3,'avenir','未来'],[3,'loisirs','休闲活动'],
+ [4,'enjeu','关键问题；利害关系'],[4,'croissance','增长'],[4,'mesure','措施'],[4,'défi','挑战'],[4,'inégalité','不平等'],[4,'débat','辩论；讨论'],[4,'chômage','失业'],[4,"s'engager",'承诺；投身'],[4,'souligner','强调'],[4,'atteindre','达到'],[4,'efficace','有效的'],[4,'ressource','资源'],[4,'citoyen','公民'],[4,'réduire','减少'],[4,'favoriser','促进；有利于'],
+ [5,'pérenne','持久的'],[5,'entraver','阻碍'],[5,'prôner','提倡；鼓吹'],[5,'enrayer','遏制'],[5,'aléa','意外风险'],[5,'désormais','从今以后'],[5,'bouleverser','颠覆；打乱'],[5,'susciter','引起；激起'],[5,'envisager','考虑；设想'],[5,'pallier','弥补；缓解'],[5,"d'emblée",'一开始就'],[5,'inéluctable','不可避免的'],[5,'éphémère','短暂的'],[5,'foncièrement','根本上'],[5,'néanmoins','然而；不过'],
+ [6,'atermoiement','拖延'],[6,'idoine','合适的'],[6,'pléthore','过多；过剩'],[6,'gageure','难以办到的事'],[6,'obvier','防止'],[6,'sibyllin','晦涩难懂的'],[6,'vétille','琐事'],[6,'incurie','玩忽职守'],[6,'laconique','简洁的；言简意赅的'],[6,'péremptoire','不容置辩的'],[6,'prolixe','冗长的'],[6,'velléité','一时的念头'],[6,'circonspect','谨慎的'],[6,'abscons','深奥难懂的'],[6,'nonobstant','尽管']];
+const FGRAM=[
+ [1,'Je ___ étudiant.','suis','es|est|ai','être 的变位：je suis, tu es, il est。“我是学生”用 je suis。'],
+ [1,"Elle n'aime ___ le café.",'pas','ne|rien|non','否定结构 ne ... pas，ne 已经在动词前（n’aime），空里填 pas。'],
+ [1,"C'est une ___ maison.",'belle','beau|bel|beaux','maison 是阴性单数，beau 的阴性是 belle。'],
+ [1,'Nous ___ à Paris.','habitons','habitez|habitent|habite','以 -er 结尾的动词，nous 的词尾是 -ons。'],
+ [1,"J'ai ___ frère et une sœur.",'un','une|des|le','frère 是阳性单数，“一个”用 un。'],
+ [1,'Tu ___ quel âge ?','as','es|a|ai','法语问年龄用 avoir：tu as quel âge ?（你几岁？）tu 对应 as。'],
+ [2,'Hier, je ___ au cinéma.','suis allé','ai allé|vais|allais','复合过去时中，aller 用 être 作助动词：je suis allé(e)。'],
+ [2,'Elle ___ ses devoirs hier soir.','a fait','est fait|fera|fais','昨晚已经完成的动作用复合过去时；faire 用 avoir 作助动词：elle a fait。'],
+ [2,'Je vais ___ demain.','partir','parti|pars|partirai','最近将来时：aller + 动词原形，表示马上要做的事。'],
+ [2,'Tu veux ___ pain ?','du','de la|des|le','pain 是阳性，表示“一些面包”用部分冠词 du。'],
+ [2,'Tu connais Marie ? Oui, je ___ connais.','la','le|lui|les','直接宾语代词：Marie 是阴性单数，用 la，放在动词前面。'],
+ [2,"Il n'y a plus ___ lait.",'de','du|le|des','否定句里，部分冠词 du / de la / des 要变成 de。'],
+ [3,'Quand j’étais petit, je ___ souvent chez mes grands-parents.','allais','suis allé|irai|vais','描述过去的习惯（souvent、quand j’étais petit）用未完成过去时 imparfait。'],
+ [3,'Je lisais quand le téléphone ___.','a sonné','sonnait|sonne|sonnera','背景用 imparfait（je lisais），突然发生的一次性动作用复合过去时（a sonné）。'],
+ [3,'Tu vas à Lyon ? Oui, j’___ vais demain.','y','en|le|lui','代词 y 代替“à + 地点”。'],
+ [3,'Tu as des enfants ? Oui, j’___ ai deux.','en','y|les|leur','代词 en 代替“de + 名词”或数量后面的名词：j’en ai deux（我有两个）。'],
+ [3,'C’est le livre ___ je t’ai parlé.','dont','que|qui|où','parler de quelque chose，“de + 先行词”用关系代词 dont。'],
+ [3,'Si j’ai le temps, je ___ te voir.','viendrai','viendrais|venais|vienne','si + 现在时（真实条件），主句用简单将来时。'],
+ [4,'Il faut que tu ___ patient.','sois','es|seras|étais','il faut que 后面用虚拟式；être 的虚拟式：que tu sois。'],
+ [4,'Si j’avais su, je ___ venu.','serais','aurais|étais|serai','与过去事实相反：si + 愈过去时，主句用条件式过去时；venir 用 être：je serais venu。'],
+ [4,'Bien qu’il ___ fatigué, il continue à travailler.','soit','est|était|sera','bien que（尽管）后面要用虚拟式。'],
+ [4,'C’est en ___ qu’on devient forgeron.','forgeant','forger|forgé|forge','副动词 gérondif：en + 现在分词，表示方式（这是一句谚语：熟能生巧）。'],
+ [4,'La raison pour ___ il est parti reste inconnue.','laquelle','lequel|quoi|qui','介词后面指物用复合关系代词；raison 是阴性单数，用 laquelle。'],
+ [4,'Je doute qu’il ___ raison.','ait','a|aura|avait','douter que 表示怀疑，从句用虚拟式；avoir 的虚拟式：qu’il ait。'],
+ [5,'Les lettres que j’ai ___ sont arrivées.','écrites','écrit|écrite|écrits','用 avoir 的复合时态，如果直接宾语在动词前面（que = les lettres，阴性复数），过去分词要和它配合：écrites。'],
+ [5,'Je partirai avant qu’il ne ___.','pleuve','pleut|pleuvra|pleuvait','avant que 后面用虚拟式；这里的 ne 是赘词（ne explétif），不表示否定。'],
+ [5,'Quand je suis arrivé, il ___ déjà parti.','était','avait|est|a','“他已经走了”发生在“我到达”之前，用愈过去时；partir 用 être 作助动词：il était parti。'],
+ [5,'Le projet a été ___ par le conseil.','approuvé','approuver|approuvant|approuvait','被动语态：être + 过去分词。'],
+ [5,'___ qu’il soit, il devra respecter les règles.','Quel','Quelque|Quoique|Tel','quel que + être 的虚拟式，表示“不管他是谁”；quel 要和主语配合（il → quel）。'],
+ [5,'Pour peu qu’on lui ___ confiance, il réussira.','fasse','fait|fera|faisait','pour peu que（只要稍微）后面用虚拟式；faire 的虚拟式：qu’on fasse。'],
+ [6,'Il ___ la porte et sortit sans un mot.','ouvrit','ouvra|ouvrut|ouvrisse','书面叙事用简单过去时（sortit）；ouvrir 的简单过去时是 il ouvrit，不是 ouvra。'],
+ [6,'Il fallait qu’il ___ prêt avant l’aube.','fût','fut|serait|était','文学语体中，主句是过去时，虚拟式用未完成过去时：qu’il fût。注意带音调符号的 fût 是虚拟式，fut 是简单过去时。'],
+ [6,'___ que vous fassiez, faites-le bien.','Quoi','Quoique|Quel|Quelque','quoi que 分开写，意思是“不管什么”；连在一起的 quoique 是“尽管”（= bien que）。'],
+ [6,'Ils se sont ___ des cadeaux.','offert','offerts|offertes|offrir','代词式动词里 se 是间接宾语（offrir à quelqu’un），直接宾语 des cadeaux 在后面，所以过去分词不配合。'],
+ [6,'Les efforts qu’il a ___ pour réussir étaient immenses.','fallu','fallus|fallue|falloir','falloir 是无人称动词，过去分词 fallu 永远不变。'],
+ [6,'___ elle fût riche, elle vivait modestement.','Quoiqu’','Quoi qu’|Quand|Puisqu’','这里的意思是“尽管她很富有”，用 quoique（= bien que），后接虚拟式，遇元音省音成 quoiqu’。']];
+const FCONJ=[
+ [1,'je','être','直陈式现在时','suis'],[1,'tu','avoir','直陈式现在时','as'],[1,'nous','aller','直陈式现在时','allons'],[1,'vous','faire','直陈式现在时','faites'],[1,'ils','être','直陈式现在时','sont'],[1,'nous','parler','直陈式现在时','parlons'],[1,'ils','aller','直陈式现在时','vont'],[1,'vous','dire','直陈式现在时','dites'],
+ [2,'(participe passé)','faire','过去分词','fait'],[2,'(participe passé)','prendre','过去分词','pris'],[2,'(participe passé)','voir','过去分词','vu'],[2,'(participe passé)','venir','过去分词','venu'],[2,'(participe passé)','mettre','过去分词','mis'],[2,'(participe passé)','boire','过去分词','bu'],[2,'(participe passé)','écrire','过去分词','écrit'],[2,'(participe passé)','ouvrir','过去分词','ouvert'],
+ [3,'nous','aller','未完成过去时','allions'],[3,'je','être','未完成过去时','étais'],[3,'tu','avoir','简单将来时','auras'],[3,'je','aller','简单将来时','irai'],[3,'nous','faire','简单将来时','ferons'],[3,'ils','venir','简单将来时','viendront'],[3,'vous','pouvoir','简单将来时','pourrez'],[3,'il','voir','简单将来时','verra'],
+ [4,'que je','être','虚拟式现在时','sois'],[4,'que tu','avoir','虚拟式现在时','aies'],[4,'que nous','faire','虚拟式现在时','fassions'],[4,"qu'il",'pouvoir','虚拟式现在时','puisse'],[4,"que j'",'aller','虚拟式现在时','aille'],[4,"qu'elle",'savoir','虚拟式现在时','sache'],[4,'je','vouloir','条件式现在时','voudrais'],[4,'nous','devoir','条件式现在时','devrions'],
+ [5,'que vous','venir','虚拟式现在时','veniez'],[5,"qu'ils",'croire','虚拟式现在时','croient'],[5,'nous','recevoir','直陈式现在时','recevons'],[5,'ils','résoudre','直陈式现在时','résolvent'],[5,'ils','craindre','直陈式现在时','craignent'],[5,'vous','acquérir','简单将来时','acquerrez'],[5,'je','mourir','条件式现在时','mourrais'],[5,'nous','envoyer','简单将来时','enverrons'],
+ [6,'il','faire','简单过去时','fit'],[6,'ils','venir','简单过去时','vinrent'],[6,'il','avoir','简单过去时','eut'],[6,'elle','naître','简单过去时','naquit'],[6,'ils','dire','简单过去时','dirent'],[6,"qu'il",'être','虚拟式未完成过去时','fût'],[6,'nous','vivre','简单过去时','vécûmes'],[6,'il','prendre','简单过去时','prit']];
+const FCONN=[
+ [3,'Il pleuvait ; ___, nous sommes sortis.','pourtant','donc|parce que|ainsi','下雨了，“可是”我们还是出门了，表示转折用 pourtant。'],
+ [3,"Il était malade, ___ il n'est pas venu.",'donc','pourtant|mais|cependant','生病是原因，没来是结果，用 donc（所以）。'],
+ [3,"J'ai du mal ___ me concentrer.",'à','de|pour|en','avoir du mal à faire quelque chose（做某事有困难）。'],
+ [3,'Je me suis rendu ___ de mon erreur.','compte','conte|comte|compté','se rendre compte de（意识到）；注意 compte、conte（故事）、comte（伯爵）同音。'],
+ [4,'Le projet est coûteux ; ___, il est indispensable.','néanmoins','par conséquent|en effet|ainsi que','前后让步转折（虽然贵，但是不可或缺），用 néanmoins。'],
+ [4,'Il faut faire ___ à la crise.','face','place|preuve|part','faire face à（应对、面对）。'],
+ [4,"Les ventes ont baissé ; ___, l'entreprise a réduit ses coûts.",'par conséquent','pourtant|en revanche|bien que','销量下降是原因，削减成本是结果，用 par conséquent。'],
+ [4,'Paris est cher ; Lyon, ___, est plus abordable.','en revanche','par conséquent|en effet|de plus','两者对比用 en revanche（相反地）。'],
+ [5,'Il est parti ___ que je puisse lui parler.','sans','pour|parce|dès','sans que + 虚拟式（没等……就）。'],
+ [5,'Cette mesure vise ___ réduire le chômage.','à','de|en|par','viser à faire quelque chose（旨在做某事）。'],
+ [5,'___ de temps, nous avons abandonné le projet.','Faute','Grâce|Malgré|Afin','faute de（由于缺少）。'],
+ [5,'Il a réussi ___ de nombreuses difficultés.','en dépit','grâce|à cause|faute','en dépit de（尽管有）= malgré。'],
+ [6,'___ les apparences, il est très timide.','Nonobstant','Néanmoins|Pourtant|Toutefois','nonobstant 可以作介词（= malgré），直接接名词；其他三个是副词，不能直接接名词。'],
+ [6,"Il travaille d'arrache-___ pour finir sa thèse.",'pied','main|cœur|bras','travailler d’arrache-pied（拼命地工作）。'],
+ [6,"Ce n'est pas la ___ à boire.",'mer','mère|maire|mers','习语 ce n’est pas la mer à boire：没那么难。注意 mer、mère、maire 同音。'],
+ [6,'Il faut battre le fer tant qu’il est ___.','chaud','froid|rouge|dur','习语 battre le fer tant qu’il est chaud：趁热打铁。']];
+const FFAUX=[
+ [3,'« actuellement » 的意思是','目前；现在','实际上|确实地|最终','actuellement = 目前、现在。英语的 actually（实际上）在法语里是 en fait。'],
+ [3,'« une librairie » 是','书店','图书馆|书架|出版社','librairie 是书店；图书馆是 bibliothèque。'],
+ [3,'« sensible » 的意思是','敏感的','明智的|理性的|实用的','sensible = 敏感的；“明智的”是 sensé 或 raisonnable。'],
+ [4,'« assister à une réunion » 的意思是','出席会议','协助会议|组织会议|取消会议','assister à = 出席、参加；“帮助”是 aider。'],
+ [4,'« éventuellement » 的意思是','可能；必要时','最终|突然|显然','éventuellement = 可能、必要时；英语 eventually（最终）在法语里是 finalement。'],
+ [4,'« rester » 的意思是','留下；待着','休息|恢复|保持安静','rester = 留下、保持；“休息”是 se reposer。'],
+ [5,'« une location » 的意思是','租赁','位置|当地|选址','location = 租赁；“位置”是 emplacement。'],
+ [5,'« achever » 的意思是','完成','获得成就|到达|开始','achever = 完成（= finir）；“取得、实现”是 réaliser 或 atteindre。'],
+ [5,'« formidable » 现在通常的意思是','极好的','可怕的|正式的|狡猾的','formidable 现代法语里多指“极好的、了不起的”。']];
+const FREAD=[
+ [1,"Je m'appelle Paul. J'habite à Lyon avec ma femme et mes deux enfants. Je travaille dans une banque.","Combien d'enfants a Paul ?",'deux','un|trois|quatre','原文说 mes deux enfants（我的两个孩子）。'],
+ [1,"Je m'appelle Paul. J'habite à Lyon avec ma femme et mes deux enfants. Je travaille dans une banque.",'Où travaille Paul ?','dans une banque','dans une école|à la maison|dans un hôpital','原文说 je travaille dans une banque。'],
+ [2,"Samedi dernier, Claire est allée au marché. Elle a acheté des légumes et du fromage, mais elle a oublié le pain. Le soir, elle a préparé une soupe pour ses amis.","Qu'est-ce que Claire a oublié ?",'le pain','le fromage|les légumes|la soupe','mais elle a oublié le pain（但是她忘了买面包）。'],
+ [3,"Depuis qu'il travaille à domicile, Marc gagne une heure par jour car il n'a plus besoin de prendre le train. En revanche, il se sent parfois seul et regrette les pauses café avec ses collègues.","Quel inconvénient du télétravail Marc mentionne-t-il ?",'la solitude','la perte de temps|le coût du train|le manque de travail','il se sent parfois seul（他有时感到孤独），en revanche 引出缺点。'],
+ [4,"Face à la hausse des loyers, de plus en plus de jeunes actifs choisissent la colocation. Si cette solution permet de réduire les dépenses, elle exige aussi des compromis : partager les tâches ménagères, respecter le rythme des autres et accepter une vie privée plus limitée.",'Selon le texte, la colocation…',"permet d'économiser mais demande des compromis",'est surtout choisie par les retraités|garantit une grande vie privée|fait augmenter les loyers','permet de réduire les dépenses（能减少开支），elle exige aussi des compromis（也需要妥协）。'],
+ [5,"Si l'essor du numérique a indéniablement facilité l'accès au savoir, il n'en a pas pour autant démocratisé la capacité à l'exploiter : encore faut-il savoir trier, hiérarchiser et vérifier une information devenue surabondante.","Quelle est l'idée principale ?","Avoir accès à l'information ne suffit pas : il faut savoir l'analyser.",'Le numérique a rendu le savoir moins accessible.|Les informations en ligne sont toujours fiables.|Il y a aujourd’hui trop peu d’informations.','il n’en a pas pour autant démocratisé la capacité à l’exploiter（但并没有因此让人人都会利用知识），encore faut-il…（还得会筛选、排序、核实）。'],
+ [6,"Loin de constituer une entrave à la créativité, la contrainte formelle en serait, à en croire certains écrivains, le ressort même : c'est en s'imposant des règles arbitraires que l'on échapperait aux automatismes de la pensée.","D'après ce passage, pour ces écrivains, les contraintes…",'stimulent la créativité','empêchent toute création|sont toujours inutiles|rendent l’écriture automatique','loin de constituer une entrave（远不是阻碍），… le ressort même（正是创造力的源泉）。条件式 serait 表示转述他人的观点。']];
+const FADULT=[
+ {id:'fvoc',g:[9],name:'词汇 Vocabulaire',sub:'按 A1～C2 水平的常用词',gen(L){const x=lvPick(FVOC,FRL,L,6);return R(0,1)?C(`「${x[1]}」的意思是？`,x[2],near(FVOC,x,3,y=>y[2]),`${x[1]}（${FRN[x[0]]}）：${x[2]}。`):C(`「${x[2]}」用法语怎么说？`,x[1],near(FVOC,x,3,y=>y[1]),`「${x[2]}」= ${x[1]}（${FRN[x[0]]} 词汇）。`)}},
+ {id:'fgram',g:[9],name:'语法 Grammaire',sub:'冠词、时态、代词、虚拟式……',gen(L){const x=lvPick(FGRAM,FRL,L,6);return C(x[1],x[2],x[3],`（${FRN[x[0]]}）${x[4]}`)}},
+ {id:'fconj',g:[9],name:'动词变位 Conjugaison',sub:'自己拼出变位形式',gen(L){const x=lvPick(FCONJ,FRL,L,6),pp=x[1].startsWith('(');return Y(pp?`写出 <b>${x[2]}</b> 的过去分词`:`<b>${x[1]}</b>（${x[2]}，${x[3]}）→ ${x[1]} ____`,x[4],'fr',`${x[2]} 的${x[3]}${pp?'':'，'+x[1]+' 的形式'}是 ${x[4]}。（${FRN[x[0]]}）`)}},
+ {id:'fconn',g:[9],name:'连接词与习语',sub:'B1 起：表达逻辑关系、固定说法',gen(L){const x=lvPick(FCONN,Math.max(3,FRL),L,6);return C(x[1],x[2],x[3],`（${FRN[x[0]]}）${x[4]}`)}},
+ {id:'ffaux',g:[9],name:'易混词 Faux amis',sub:'看着像英语、意思不一样的词',gen(L){const x=lvPick(FFAUX,Math.min(5,Math.max(3,FRL)),L,5);return C(x[1],x[2],x[3],x[4])}},
+ {id:'fread',g:[9],name:'阅读 Compréhension',sub:'按水平的短文理解',gen(L){const x=lvPick(FREAD,FRL,L,6);return C(PSG(x[1],x[2]),x[3],x[4],`（${FRN[x[0]]}）${x[5]}`)}}
+];
+
 const GMAP={add:[3,4],sub:[3,4],mix:[3,4],m1:[4],m2:[4],ks:[4],len:[4],ang:[4],time:[3,4],word:[3,4],pat:[3,4],dap:[4],
  wr:[3,4],ld:[3,4],py:[3,4],lc:[3,4],fy:[3,4],xz:[4],bs:[3,4],gs:[3,4],jz:[3,4],
  abc:[3,4,5],enw:[3,4,5,6],enl:[3,4,5,6],esp:[4,5,6],esk:[3,4,5,6],enn:[3,4,5,6],ens:[4,5,6],
  frw:[3,4,5,6],frl:[3,4,5,6],fsp:[4,5,6],fsk:[3,4,5,6],art:[4,5,6],conj:[4,5,6],plh:[4,5,6],frn:[3,4,5,6]};
 for(const T of [MATH,CHN,ENG,FRA])for(const t of T)t.g=GMAP[t.id]||[4];
-MATH.unshift(...KMATH);CHN.unshift(...KCN);ENG.unshift(...KEN);FRA.unshift(...KFR);
-const SUBJ={math:{name:'数学',en:'数数、计算、图形、时间',c:'#1f6feb',t:MATH},logic:{name:'小侦探',en:'规律、找不同、分类',c:'#0b8a7a',t:LOGIC},cn:{name:'语文',en:'识字、拼音、古诗',c:'#e5484d',t:CHN},en:{name:'英语',en:'字母、单词、句子',c:'#e8590c',t:ENG},fr:{name:'法语',en:'mots, verbes, nombres',c:'#3a49c9',t:FRA}};
-function topicsFor(s,g){const all=SUBJ[s].t,T=all.filter(t=>t.g.includes(g));if(T.length||s==='logic')return {T,from:g};for(let d=1;d<9;d++)for(const h of [g-d,g+d]){const U=all.filter(t=>t.g.includes(h));if(U.length)return {T:U,from:h}}return {T:[],from:g}}
+MATH.unshift(...KMATH);CHN.unshift(...KCN);ENG.unshift(...KEN);FRA.unshift(...KFR);FRA.push(...FADULT);
+const SUBJ={math:{name:'数学',en:'数数、计算、图形、时间',c:'#1f6feb',t:MATH},logic:{name:'小侦探',en:'规律、找不同、分类',c:'#0b8a7a',t:LOGIC},cn:{name:'语文',en:'识字、拼音、古诗',c:'#e5484d',t:CHN},en:{name:'英语',en:'字母、单词、句子',c:'#e8590c',t:ENG},ielts:{name:'雅思英语',en:'词汇、语法、阅读、写作',c:'#7048e8',t:IELTS},fr:{name:'法语',en:'mots, verbes, nombres',c:'#3a49c9',t:FRA}};
+function topicsFor(s,g){const all=SUBJ[s].t,T=all.filter(t=>t.g.includes(g));if(T.length||s==='logic'||g===9)return {T,from:g};for(let d=1;d<9;d++)for(const h of [g-d,g+d]){if(h===9)continue;const U=all.filter(t=>t.g.includes(h));if(U.length)return {T:U,from:h}}return {T:[],from:g}}
 const subjsFor=g=>Object.keys(SUBJ).filter(s=>topicsFor(s,g).T.length);
 
 const LV=['自动','简单','中等','困难'];
@@ -901,12 +1085,12 @@ const KEY=new Set(['add','sub','m1','m2','word','wr','py','enw','esp','frw','con
 const DAY=864e5,today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 const ymd=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
-const COLORS=['#1f6feb','#e5484d','#e8590c','#3a49c9','#12a150','#9c36b5'],GRADES=['幼儿园小班','幼儿园中班','幼儿园大班','一年级','二年级','三年级','四年级','五年级','六年级'],WD='日一二三四五六',ALLD=[0,1,2,3,4,5,6];
+const COLORS=['#1f6feb','#e5484d','#e8590c','#3a49c9','#12a150','#9c36b5'],GRADES=['幼儿园小班','幼儿园中班','幼儿园大班','一年级','二年级','三年级','四年级','五年级','六年级','成人'],WD='日一二三四五六',ALLD=[0,1,2,3,4,5,6];
 const PRESET=['读绘本 15 分钟','阅读 20 分钟','练字一页','背一首古诗','跳绳 100 下','户外活动 30 分钟','帮忙做家务','练琴 20 分钟','画一幅画'];
 let subj='math',sel={},level=2,count=20,qs=[],idx=0,tries=0,cur='',correct=0,locked=false,mode='normal',t0=0,restShown=false,W8=null,curTask=null;
 for(const k in SUBJ)sel[k]=new Set(SUBJ[k].t.map(t=>t.id));
 let uidN=Date.now();const uid=()=>(uidN++).toString(36)+Math.random().toString(36).slice(2,6);
-const defaultTasks=g=>{const c=Date.now(),d=()=>ALLD.slice();g=g??4;if(g<=2)return [{id:uid(),c,k:'p',subj:'logic',mode:'smart',count:8,level:0,topics:[],days:d()},{id:uid(),c,k:'p',subj:'math',mode:'smart',count:8,level:0,topics:[],days:d()},{id:uid(),c,k:'t',title:'和爸爸妈妈读绘本 15 分钟',days:d()}];return [{id:uid(),c,k:'p',subj:'math',mode:'smart',count:20,level:0,topics:[],days:d()},{id:uid(),c,k:'p',subj:'cn',mode:'smart',count:15,level:0,topics:[],days:d()},{id:uid(),c,k:'t',title:'阅读 20 分钟',days:d()}]};
+const defaultTasks=g=>{const c=Date.now(),d=()=>ALLD.slice();g=g??4;if(g===9)return [{id:uid(),c,k:'p',subj:'ielts',mode:'smart',count:20,level:0,topics:[],days:d()},{id:uid(),c,k:'p',subj:'fr',mode:'smart',count:20,level:0,topics:[],days:d()},{id:uid(),c,k:'t',title:'背单词 15 分钟',days:d()}];if(g<=2)return [{id:uid(),c,k:'p',subj:'logic',mode:'smart',count:8,level:0,topics:[],days:d()},{id:uid(),c,k:'p',subj:'math',mode:'smart',count:8,level:0,topics:[],days:d()},{id:uid(),c,k:'t',title:'和爸爸妈妈读绘本 15 分钟',days:d()}];return [{id:uid(),c,k:'p',subj:'math',mode:'smart',count:20,level:0,topics:[],days:d()},{id:uid(),c,k:'p',subj:'cn',mode:'smart',count:15,level:0,topics:[],days:d()},{id:uid(),c,k:'t',title:'阅读 20 分钟',days:d()}]};
 const newData=g=>({m:{},book:{},log:[],tasks:defaultTasks(g)});
 function migrate(o){const id=uid();return {v:4,ts:o.ts||0,kids:[{id,name:'宝贝',color:COLORS[0],grade:4}],cur:null,data:{[id]:{...newData(),m:o.m||{},book:o.book||{}}}}}
 let DB={v:4,ts:0,kids:[],cur:null,data:{}};
@@ -967,18 +1151,18 @@ function show(id){
 const visible=()=>SECS.find(s=>!$(s).classList.contains('hide'));
 function refresh(){const v=visible();if(v==='who')drawWho();else if(!ST){drawWho();show('who')}else if(v==='kid')drawKid();else if(v==='home')drawHome();else if(v==='parent')drawParent()}
 function ask(msg,ok,cb,no,ncb){$('mNo').classList.remove('hide');$('mNo').textContent=no||'取消';$('mMsg').textContent=msg;$('mOk').textContent=ok;$('modal').classList.remove('hide');$('mOk').onclick=()=>{$('modal').classList.add('hide');cb()};$('mNo').onclick=()=>{$('modal').classList.add('hide');if(ncb)ncb()}}
-function pickKid(id){DB.cur=id;ST=DB.data[id];for(const k in ST.book)if(ST.book[k].q.t==='speak')delete ST.book[k];setGR(kid().grade);saveDB(false);drawKid();show('kid')}
+function pickKid(id){DB.cur=id;ST=DB.data[id];{const K=DB.kids.find(k=>k.id===id);setLv(K.frl,K.ie)}for(const k in ST.book)if(ST.book[k].q.t==='speak')delete ST.book[k];setGR(kid().grade);saveDB(false);drawKid();show('kid')}
 
 /* ---------- 谁来学习 ---------- */
 let nk={name:'',grade:4,color:COLORS[0]};
-function kidForm(id,title,btn){return `<div class="form" id="${id}"><b style="font-size:20px">${title}</b><label>名字</label><input type="text" class="kName" maxlength="10" value="${esc(nk.name)}" placeholder="孩子的名字或小名"><label>年级</label><select class="kGrade">${GRADES.map((g,i)=>`<option value="${i}"${i===nk.grade?' selected':''}>${g}</option>`).join('')}</select><label>颜色</label><div class="row" style="margin:0">${COLORS.map(c=>`<button class="sw${c===nk.color?' on':''}" data-c="${c}" style="background:${c}" aria-label="颜色"></button>`).join('')}</div><p class="note">题目会按年级出。目前有幼儿园小班、中班、大班和一、二年级的内容，三年级以上正在制作，暂时先用二年级的内容。</p><div class="row"><button class="big alt kSave">${btn}</button></div></div>`}
+function kidForm(id,title,btn){return `<div class="form" id="${id}"><b style="font-size:20px">${title}</b><label>名字</label><input type="text" class="kName" maxlength="10" value="${esc(nk.name)}" placeholder="名字或小名"><label>年级</label><select class="kGrade">${GRADES.map((g,i)=>`<option value="${i}"${i===nk.grade?' selected':''}>${g}</option>`).join('')}</select><div class="adultLv${nk.grade===9?'':' hide'}"><label>法语水平</label><select class="kFr">${FRN.slice(1).map((n,i)=>`<option value="${i+1}"${i+1===(nk.frl||3)?' selected':''}>${n}${['（入门）','（初级）','（中级）','（中高级）','（高级）','（精通）'][i]}</option>`).join('')}</select><label>雅思目标分</label><select class="kIe">${['5.5 及以下','6～6.5','7 及以上'].map((n,i)=>`<option value="${i+1}"${i+1===(nk.ie||2)?' selected':''}>${n}</option>`).join('')}</select></div><label>颜色</label><div class="row" style="margin:0">${COLORS.map(c=>`<button class="sw${c===nk.color?' on':''}" data-c="${c}" style="background:${c}" aria-label="颜色"></button>`).join('')}</div><p class="note">题目会按年级出。目前有幼儿园小班、中班、大班，一、二年级，以及成人（雅思英语、法语 A1～C2）的内容；三年级以上正在制作，暂时先用二年级的内容。</p><div class="row"><button class="big alt kSave">${btn}</button></div></div>`}
 function drawWho(){
-  $('kids').innerHTML=DB.kids.map(k=>`<button class="kid" data-k="${k.id}"><div class="av" style="background:${k.color}">${esc(k.name.slice(0,1))}</div>${esc(k.name)}<small>${GRADES[k.grade]||''}</small></button>`).join('')+`<button class="kid add" id="kAddBtn"><div class="av">+</div>添加孩子</button>`;
+  $('kids').innerHTML=DB.kids.map(k=>`<button class="kid" data-k="${k.id}"><div class="av" style="background:${k.color}">${esc(k.name.slice(0,1))}</div>${esc(k.name)}<small>${GRADES[k.grade]||''}${k.grade===9?`<br>法语 ${FRN[k.frl||3]} · 雅思 ${IEN[k.ie||2]}`:''}</small></button>`).join('')+`<button class="kid add" id="kAddBtn"><div class="av">+</div>添加学习者</button>`;
   $('addKid').innerHTML=DB.kids.length?'':kidForm('kNew','先添加孩子吧','添加');
   if(!DB.kids.length)$('kAddBtn').classList.add('hide');
 }
-function readKidForm(box){return {name:box.querySelector('.kName').value.trim(),grade:+box.querySelector('.kGrade').value,color:(box.querySelector('.sw.on')||{}).dataset?.c||COLORS[0]}}
-function addKid(f){const id=uid();DB.kids.push({id,name:f.name||'宝贝',grade:f.grade,color:f.color});DB.data[id]=newData(f.grade);saveDB(true);return id}
+function readKidForm(box){return {name:box.querySelector('.kName').value.trim(),grade:+box.querySelector('.kGrade').value,frl:+box.querySelector('.kFr').value,ie:+box.querySelector('.kIe').value,color:(box.querySelector('.sw.on')||{}).dataset?.c||COLORS[0]}}
+function addKid(f){const id=uid();DB.kids.push({id,name:f.name||'宝贝',grade:f.grade,frl:f.frl,ie:f.ie,color:f.color});DB.data[id]=newData(f.grade);saveDB(true);return id}
 
 /* ---------- 孩子的今天 ---------- */
 function drawKid(){
@@ -1015,7 +1199,7 @@ function drawHome(){
   $('levels').innerHTML=[0,1,2,3].map(l=>`<button class="pill${l===level?' on':''}" data-l="${l}">${LV[l]}<small>${['按掌握程度','基础题','课本水平','提高题'][l]}</small></button>`).join('');
   $('counts').innerHTML=[10,20,30,50].map(n=>`<button class="pill${n===count?' on':''}" data-n="${n}">${n} 题</button>`).join('');
   $('cNum').textContent=count+' 题';
-  $('cNote').textContent=`大约需要 ${Math.max(3,Math.round(count*(GR<=2?.5:.6)))} 分钟。${GR<=2?'幼儿园建议每次 5～10 分钟（约 8～10 题）。':GR===3?'一年级建议每次 10～15 分钟。':'二年级建议每次 15～20 分钟（约 20～30 题）。'}`;
+  $('cNote').textContent=`大约需要 ${Math.max(3,Math.round(count*(GR<=2?.5:.6)))} 分钟。${GR===9?'建议每次 20～30 分钟，每天坚持比偶尔突击效果好。':GR<=2?'幼儿园建议每次 5～10 分钟（约 8～10 题）。':GR===3?'一年级建议每次 10～15 分钟。':'二年级建议每次 15～20 分钟（约 20～30 题）。'}`;
   const due=dueOf(subj).length,all=bookOf(subj).length,weak=TF.T.filter(t=>{const a=acc(subj,t.id);return a.n>=5&&a.p<70}).map(t=>t.name);
   $('smartInfo').textContent=`${due?`错题本里有 ${due} 道${SUBJ[subj].name}题今天该复习了。`:'今天没有要复习的错题。'}${weak.length?`「${weak.slice(0,3).join('」「')}」掌握得还不够好，会多出这些题。`:'会把各个内容穿插着出，每个内容按掌握程度选难度。'}`;
   $('bookBtn').textContent=all?`错题本（${all} 道）`:'';$('bookBtn').classList.toggle('hide',!all);
@@ -1043,10 +1227,10 @@ function drawParent(){
   if(!DB.kids.length){$('pKids').innerHTML='';$('pTabs').innerHTML='';nk={name:'',grade:4,color:COLORS[0]};$('pBody').innerHTML=kidForm('kNew','先添加孩子吧','添加');return}
   if(!DB.kids.some(k=>k.id===pKid))pKid=DB.cur&&kid()?DB.cur:DB.kids[0].id;
   if(!F)F=newF();
-  $('pKids').innerHTML=DB.kids.map(k=>`<button class="pill${k.id===pKid?' on':''}" data-pk="${k.id}">${esc(k.name)}</button>`).join('')+`<button class="pill" data-pk="+">＋ 添加孩子</button>`;
+  $('pKids').innerHTML=DB.kids.map(k=>`<button class="pill${k.id===pKid?' on':''}" data-pk="${k.id}">${esc(k.name)}</button>`).join('')+`<button class="pill" data-pk="+">＋ 添加学习者</button>`;
   $('pTabs').innerHTML=[['tasks','推荐任务'],['stats','学习统计'],['kid','孩子档案'],['backup','数据备份']].map(([k,n])=>`<button class="chip${k===pTab?' on':''}" data-pt="${k}">${n}</button>`).join('');
   const D=DB.data[pKid],K=DB.kids.find(k=>k.id===pKid);
-  if(pTab==='add'){nk={name:'',grade:4,color:COLORS[0]};$('pBody').innerHTML=kidForm('kNew','添加孩子','添加');return}
+  if(pTab==='add'){nk={name:'',grade:4,color:COLORS[0]};$('pBody').innerHTML=kidForm('kNew','添加学习者','添加');return}
   if(pTab==='tasks')$('pBody').innerHTML=tasksPanel(D,K);
   else if(pTab==='stats')$('pBody').innerHTML=statsPanel(D,K);
   else if(pTab==='kid'){nk={...K};$('pBody').innerHTML=kidForm('kEdit',`${esc(K.name)}的档案`,'保存')+`<div class="row"><button class="mini" id="kDel" style="color:var(--red)">删除这个孩子和他的全部记录</button></div>`}
@@ -1163,7 +1347,7 @@ function drawFig(f){
   }
   return '';
 }
-const KB='abcdefghijklmnopqrstuvwxyz'.split(''),ACC='é è ê à ç ù â î ô œ'.split(' ');
+const KB='abcdefghijklmnopqrstuvwxyz'.split(''),ACC='é è ê à ç ù â î ô û ë ï œ'.split(' ');
 const RT=['done','ok','firstOk','tries','wrongPicks','first','firstWrong','err','miss','typed','hintAt'];
 /* ---------- 声音与动画反馈 ---------- */
 let combo=0,best=0,SND=true;try{SND=localStorage.getItem('hxsnd')!=='0'}catch(e){}
@@ -1337,7 +1521,7 @@ function finish(){
 }
 
 /* ---------- 事件 ---------- */
-$('kids').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){pickKid(b.dataset.k);return}if(e.target.closest('#kAddBtn')){nk={name:'',grade:4,color:COLORS[0]};$('addKid').innerHTML=kidForm('kNew','添加孩子','添加');$('kNew').scrollIntoView({behavior:'smooth'})}});
+$('kids').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){pickKid(b.dataset.k);return}if(e.target.closest('#kAddBtn')){nk={name:'',grade:4,color:COLORS[0]};$('addKid').innerHTML=kidForm('kNew','添加学习者','添加');$('kNew').scrollIntoView({behavior:'smooth'})}});
 document.addEventListener('click',e=>{
   const sw=e.target.closest('.sw');if(sw){sw.parentElement.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===sw));return}
   const ks=e.target.closest('.kSave');if(!ks)return;
@@ -1382,6 +1566,7 @@ $('pBody').addEventListener('click',e=>{
   if(e.target.closest('#bCopy')){navigator.clipboard.writeText(JSON.stringify(DB)).then(()=>{$('bMsg').textContent='已复制。可以粘贴到备忘录，或发给自己保存。'}).catch(()=>{$('bMsg').textContent='复制没有成功，请再试一次。'});return}
   if(e.target.closest('#bImp')){const v=$('bTxt').value.trim();if(v)doImport(v);return}
 });
+document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('kGrade')){const b=e.target.closest('.form').querySelector('.adultLv');if(b)b.classList.toggle('hide',e.target.value!=='9')}});
 $('pBody').addEventListener('change',e=>{if(e.target.id==='bFile'&&e.target.files[0]){e.target.files[0].text().then(doImport)}});
 $('subjs').addEventListener('click',e=>{const b=e.target.closest('.sj');if(!b)return;subj=b.dataset.s;save();drawHome()});
 $('topics').addEventListener('click',e=>{const b=e.target.closest('.tp');if(!b)return;const id=b.dataset.id,S=sel[subj];S.has(id)?S.delete(id):S.add(id);save();drawHome()});
