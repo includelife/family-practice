@@ -31,7 +31,7 @@ header p{margin:4px 0 0;opacity:.85;font-size:16px}
 #kidchip{display:flex;align-items:center;gap:8px;font-size:18px}#kidchip i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:400 22px "ZCOOL KuaiLe",sans-serif;font-style:normal;border:2px solid #fff}
 </style>
 <header><div class="hw">
-  <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><rect x="4" y="8" width="64" height="58" rx="12" fill="#ffd23f"/><rect x="4" y="8" width="64" height="16" rx="8" fill="#ff5a5f"/><text x="36" y="56" text-anchor="middle" font-size="26" font-weight="700" fill="#14213d">学</text></svg>
+  <svg class="logo" width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><rect x="4" y="8" width="64" height="58" rx="12" fill="#ffd23f"/><rect x="4" y="8" width="64" height="16" rx="8" fill="#ff5a5f"/><text x="36" y="56" text-anchor="middle" font-size="26" font-weight="700" fill="#14213d">学</text></svg>
   <div style="flex:1"><h1>家庭练习</h1><p>每天的推荐任务 · 自由练习 · 学习记录 · 数学 语文 英语 法语</p></div>
   <span id="kidchip" class="hide"></span><button id="home-btn" class="hb hide">今天的任务</button><button id="who-btn" class="hb hide">换人</button>
 </div></header>
@@ -320,6 +320,45 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
 </section>
 </main>
 
+<style>
+@media (max-width:600px){
+ header{padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))}
+ header p{display:none}
+ header h1{font-size:24px;white-space:nowrap}
+ .hw{gap:8px;flex-wrap:nowrap}.hw>div{min-width:max-content}
+ .logo{width:40px;height:40px;flex:none}
+ .hb{padding:6px 10px;min-height:40px;font-size:15px;white-space:nowrap}
+ #kidchip span{display:none}#kidchip i{width:34px;height:34px;font-size:18px}
+ main{padding:12px 12px 28px}
+ .sec h2{font-size:21px;margin:14px 0 8px}
+ #quiz{gap:10px}
+ .bar{gap:6px}.bar .track{order:9;flex-basis:100%;height:10px}
+ .nav{min-height:40px;padding:4px 11px;font-size:15px}
+ .cnt{font-size:14px;margin-left:auto}
+ .bar2{margin-top:0;font-size:13px}.stats{gap:10px}.stats b{font-size:16px}
+ .dots{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;margin-top:0;scrollbar-width:none}
+ .dot{flex:none;width:30px;height:30px;font-size:12px;border-radius:8px}
+ .qcard{padding:14px;min-height:0;border-radius:20px;gap:10px}
+ .qtext{font-size:25px}.qtext.long{font-size:19px}
+ .fb{min-height:44px;font-size:18px}
+ .ex{font-size:16px;padding:12px}
+ .pad{gap:8px}.pad button{min-height:54px;font-size:27px}.pad .go{font-size:23px}
+ .opts{gap:8px}.opts button{min-height:60px;font-size:21px}.opts.one button{font-size:18px;min-height:54px}
+ .opts.pics button{min-height:104px}
+ .kbd{gap:5px}.kbd button{min-height:44px;font-size:21px;border-radius:10px}
+ .sl{width:28px;height:42px;font-size:24px}
+ .py{font-size:26px}
+ .psg{font-size:16px;padding:10px 12px}
+ .task{padding:12px;gap:10px}.task b{font-size:17px}.task .big{padding:8px 14px;min-height:46px;font-size:17px}
+ .task .ck{width:36px;height:36px;font-size:20px}
+ .smart{padding:14px}.smart h3{font-size:22px}
+ .big{padding:12px 24px;min-height:56px;font-size:21px}
+ .score{font-size:56px}
+ .rec{font-size:13px}
+ #comboBadge{top:12px;right:12px;font-size:18px}
+}
+
+</style>
 <script src="hw.js"></script>
 <script>
 {
@@ -1142,7 +1181,7 @@ function show(id){
   for(const s of SECS)$(s).classList.toggle('hide',s!==id);
   const k=kid(),inKid=k&&id!=='who'&&id!=='parent';
   $('kidchip').classList.toggle('hide',!inKid);
-  if(inKid)$('kidchip').innerHTML=`<i style="background:${k.color}">${esc(k.name.slice(0,1))}</i>${esc(k.name)}`;
+  if(inKid)$('kidchip').innerHTML=`<i style="background:${k.color}">${esc(k.name.slice(0,1))}</i><span>${esc(k.name)}</span>`;
   $('home-btn').classList.toggle('hide',!(k&&id!=='kid'&&id!=='who'));
   $('home-btn').textContent=id==='parent'?'返回':'首页';
   $('who-btn').classList.toggle('hide',id==='who');$('who-btn').textContent=id==='parent'&&!k?'返回':'换人';
@@ -1324,14 +1363,40 @@ let CH=null;
 const chP=fetch('chars.json').then(r=>r.json()).then(d=>{CH=d}).catch(()=>{CH={}});
 function startWriter(q,help){
   const el=$('hz');if(!el)return;
-  const s=Math.min(300,Math.max(220,el.parentElement.clientWidth-10));el.style.width=el.style.height=s+'px';el.innerHTML='';
+  const s=Math.min(340,Math.max(220,el.parentElement.clientWidth-10));el.style.width=el.style.height=s+'px';el.innerHTML='';
   if(!CH){el.textContent='…';chP.then(()=>{if(qs[idx]===q)startWriter(q,help)});return}
   if(!window.HanziWriter||!CH[q.a]){
     el.innerHTML='';$('wNote').textContent='手写批改加载不了。请在本子上写这个字，写好后点「对一对」。';
     $('wBtns').innerHTML='<button class="pill" id="wShow">对一对</button>';return}
   W8=HanziWriter.create(el,q.a,{width:s,height:s,padding:14,showCharacter:false,showOutline:!!(q.outline||help),strokeColor:'#14213d',outlineColor:'#d9e0ee',drawingColor:'#1f6feb',highlightColor:'#ffb400',drawingWidth:Math.round(s/13),strokeAnimationSpeed:1,delayBetweenStrokes:300,charDataLoader:(c,ok)=>ok(CH[c])});
-  W8.quiz({showHintAfterMisses:2,leniency:1.2,onComplete:r=>{if(locked||qs[idx]!==q)return;if(r.totalMistakes<=2)check(q.a);else{check('✗',null,`有 ${r.totalMistakes} 笔写错了。这次有淡淡的字帮你，再写一遍！`);if(!locked)setTimeout(()=>startWriter(q,true),700)}}});
+  W8.quiz({showHintAfterMisses:2,leniency:GR<=4?1.5:1.3,onComplete:r=>{if(locked||qs[idx]!==q)return;if(r.totalMistakes<=2)check(q.a);else{check('✗',null,`有 ${r.totalMistakes} 笔写错了。这次有淡淡的字帮你，再写一遍！`);if(!locked)setTimeout(()=>startWriter(q,true),700)}}});
 }
+/* 只跟踪在田字格里落下的那一根手指：手掌搭在屏幕上不影响书写 */
+let penId=null;
+const penSvg=()=>{const h=$('hz');return h&&h.querySelector('svg')};
+const mouseAt=(type,t,target)=>target.dispatchEvent(new MouseEvent(type,{clientX:t.clientX,clientY:t.clientY,bubbles:true,cancelable:true,view:window}));
+function findTouch(list,id){for(const t of list)if(t.identifier===id)return t;return null}
+window.addEventListener('touchstart',e=>{
+  const h=$('hz'),sv=penSvg();if(!h||!sv)return;
+  const r=h.getBoundingClientRect(),inside=t=>t.clientX>=r.left&&t.clientX<=r.right&&t.clientY>=r.top&&t.clientY<=r.bottom;
+  const t=[...e.changedTouches].find(inside);if(!t)return;
+  e.preventDefault();e.stopPropagation();
+  if(penId!==null&&findTouch(e.touches,penId))return;
+  penId=t.identifier;mouseAt('mousedown',t,sv);
+},{capture:true,passive:false});
+window.addEventListener('touchmove',e=>{
+  if(penId===null)return;const t=findTouch(e.touches,penId),sv=penSvg();
+  e.preventDefault();e.stopPropagation();if(t&&sv)mouseAt('mousemove',t,sv);
+},{capture:true,passive:false});
+const penEnd=e=>{
+  if(!penSvg())return;
+  e.stopPropagation();
+  if(penId===null)return;
+  const t=findTouch(e.changedTouches,penId);if(!t)return;
+  penId=null;mouseAt('mouseup',t,document);
+};
+window.addEventListener('touchend',penEnd,{capture:true});
+window.addEventListener('touchcancel',penEnd,{capture:true});
 function writeEx(q){const n=CH&&CH[q.a]?CH[q.a].strokes.length:0;return `「${q.a}」，组词：${q.word}（${q.py}）。${n?`一共 ${n} 画。`:''}点「看笔顺」跟着动画看一遍，再在本子上写三遍。笔顺规则：先横后竖、先撇后捺、从上到下、从左到右、先外后内。`}
 
 /* ---------- 出题界面 ---------- */
