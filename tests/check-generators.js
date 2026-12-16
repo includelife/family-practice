@@ -1,0 +1,35 @@
+// 题库自检：每个内容、每档难度随机生成若干道题，检查答案、选项和讲解。
+// 用法：node tests/check-generators.js [每档题数，默认 500]
+const fs = require('fs');
+const path = require('path');
+const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
+const start = html.indexOf('<script>\n{');
+const stop = html.indexOf('/* ---------- 数据：孩子档案');
+if (start < 0 || stop < 0) { console.error('找不到题库代码'); process.exit(1); }
+const code = html.slice(start + '<script>\n{'.length, stop);
+const N = +process.argv[2] || 500;
+const run = new Function(code + '; return { SUBJ };');
+const { SUBJ } = run();
+let bad = 0, total = 0;
+const fail = (msg, k, t, L, q) => { bad++; if (bad <= 30) console.log(`✗ ${msg} [${k}/${t.id}/难度${L}]`, JSON.stringify({ q: q.q, a: q.a, opts: q.opts }).slice(0, 200)); };
+for (const k in SUBJ) for (const t of SUBJ[k].t) for (const L of [1, 2, 3]) for (let i = 0; i < N; i++) {
+  let q;
+  try { q = t.gen(L); } catch (e) { bad++; console.log(`✗ 出题出错 [${k}/${t.id}/难度${L}]`, e.message); break; }
+  total++;
+  const text = (q.ex || '') + q.q + q.a + (q.opts || []).join();
+  if (/undefined|NaN/.test(text)) fail('含 undefined/NaN', k, t, L, q);
+  if (!q.ex && q.t !== 'write') fail('缺少讲解', k, t, L, q);
+  if (q.t === 'num') {
+    if (!/^\d{1,3}$/.test(q.a)) fail('数字答案格式不对', k, t, L, q);
+    const m = q.q.replace(/<[^>]+>/g, '').match(/^([\d +−×()]+)= $/);
+    if (m && eval(m[1].replace(/−/g, '-').replace(/×/g, '*')) != +q.a) fail('算式答案错误', k, t, L, q);
+  } else if (q.t === 'choice') {
+    if (!q.opts.includes(q.a)) fail('正确答案不在选项里', k, t, L, q);
+    if (q.opts.length < 2) fail('选项太少', k, t, L, q);
+    if (new Set(q.opts).size !== q.opts.length) fail('选项重复', k, t, L, q);
+  } else if (q.t === 'type') { if (!q.a || !q.lang) fail('拼写题缺字段', k, t, L, q); }
+  else if (q.t === 'speak') { if (!q.text) fail('朗读题缺原文', k, t, L, q); }
+  else if (q.t === 'write') { if (!q.q.includes('□')) fail('写字题缺方框', k, t, L, q); }
+}
+console.log(`检查了 ${total} 道题，发现 ${bad} 个问题。`);
+process.exit(bad ? 1 : 0);
