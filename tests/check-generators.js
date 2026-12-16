@@ -8,8 +8,9 @@ const stop = html.indexOf('/* ---------- 数据：孩子档案');
 if (start < 0 || stop < 0) { console.error('找不到题库代码'); process.exit(1); }
 const code = html.slice(start + '<script>\n{'.length, stop);
 const N = +process.argv[2] || 500;
-const run = new Function(code + '; return { SUBJ, setGR, ic, setLv };');
-const { SUBJ, setGR, ic, setLv } = run();
+const run = new Function(code + '; return { SUBJ, setGR, ic, setLv, setVOC };');
+const { SUBJ, setGR, ic, setLv, setVOC } = run();
+setVOC(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'app', 'vocab.json'), 'utf8')));
 let bad = 0, total = 0, G = 4;
 const fail = (msg, k, t, L, q) => { bad++; if (bad <= 30) console.log(`✗ ${msg} [${k}/${t.id}/年级${G}/难度${L}]`, JSON.stringify({ q: q.q, a: q.a, opts: q.opts }).slice(0, 200)); };
 for (const k in SUBJ) for (const t of SUBJ[k].t) for (G of t.g) for (const L of [1, 2, 3]) for (let i = 0; i < N; i++) {

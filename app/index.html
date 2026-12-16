@@ -279,6 +279,7 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
 .figrow .op{font-size:44px;font-weight:800;color:#14213d;padding:0 6px}
 .cross{position:relative;display:inline-block;opacity:.45}.cross::after{content:"";position:absolute;left:4px;right:4px;top:50%;border-top:5px solid #e5484d;transform:rotate(-30deg)}
 .psg{background:var(--bg);border-left:5px solid #7048e8;border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:18px;line-height:1.65;font-weight:400}
+.newtag{display:inline-block;background:var(--red);color:#fff;border-radius:8px;padding:0 8px;font-size:.6em;vertical-align:middle}
 .gnote{background:var(--exbg);border-radius:14px;padding:10px 14px;margin-top:12px;font-size:16px}
 </style>
 <section id="quiz" class="hide">
@@ -1000,7 +1001,44 @@ const IREAD=[
  [3,'Some linguists argue that bilingual children develop stronger problem-solving skills, but others contend that the evidence is inconclusive, citing studies that found no measurable difference.','Bilingual children learn to read earlier than monolingual children.','NOT GIVEN','短文只谈解决问题的能力，没有谈阅读的早晚。'],
  [3,'The introduction of congestion charging in a large European city led to an initial reduction in traffic of around 30 per cent. In subsequent years, however, journey times gradually returned to previous levels, partly because road space was reallocated to buses and cyclists.','Journey times stayed permanently lower after the charge was introduced.','FALSE','短文说 journey times gradually returned to previous levels，行程时间后来逐渐回到了原来的水平。'],
  [3,'The introduction of congestion charging in a large European city led to an initial reduction in traffic of around 30 per cent. In subsequent years, however, journey times gradually returned to previous levels, partly because road space was reallocated to buses and cyclists.','Some road space was given to buses and cyclists.','TRUE','road space was reallocated to buses and cyclists，reallocated 对应 given。']];
+/* ---------- 背单词：考试词汇 + 间隔复习 ---------- */
+let VOC=null;const setVOC=v=>{VOC=v};
+try{fetch('vocab.json').then(r=>r.json()).then(d=>{VOC=d}).catch(()=>{})}catch(e){}
+let SESS={used:new Set(),nw:0,k:0,q2:[]};const newSess=()=>{SESS={used:new Set(),nw:0,k:0,q2:[]}};
+const SRS=[0,1,2,4,7,15,30],NEWMAX=10;
+function vwStore(){return (typeof ST!=='undefined'&&ST)?(ST.vw||(ST.vw={})):{}}
+const vkey=(lang,w)=>lang+':'+w;
+const clozeRe=w=>new RegExp("(?<![\\wÀ-ÿ'’])"+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+"(?![\\wÀ-ÿ])",'i');
+function vocabQ(lang,base,L,max){
+  const all=(VOC&&VOC[lang])||[];if(!all.length)return null;
+  SESS.k++;
+  const lv=(L===1?[base-1,base]:L===3?[base,base+1]:[base]).filter(x=>x>=1&&x<=max);
+  const V=vwStore(),now=Date.now(),rec=y=>V[vkey(lang,y[1])],free=y=>!SESS.used.has(y[1]);
+  let x=all.filter(y=>{const r=rec(y);return r&&r[1]<=now&&free(y)}).sort((a,b)=>rec(a)[1]-rec(b)[1])[0];
+  if(!x&&SESS.nw<NEWMAX){x=all.find(y=>lv.includes(y[0])&&!rec(y)&&free(y));if(x){SESS.nw++;SESS.q2.push([x,SESS.k])}}
+  if(!x){const j=SESS.q2.findIndex(e=>SESS.k-e[1]>=3);if(j>=0)return vocabMake(lang,SESS.q2.splice(j,1)[0][0],2,all,true)}
+  if(!x){const learned=all.filter(y=>rec(y)&&free(y)).sort((a,b)=>(lv.includes(b[0])-lv.includes(a[0]))||rec(a)[0]-rec(b)[0]);x=learned.length?learned[R(0,Math.min(4,learned.length-1))]:null}
+  if(!x){const rest=all.filter(y=>lv.includes(y[0])&&free(y));x=rest.length?rest[0]:pick(all)}
+  SESS.used.add(x[1]);
+  const r=rec(x);return vocabMake(lang,x,r?r[0]:-1,all);
+}
+function vocabMake(lang,x,st,all,again){
+  const [l,w,pos,zh,ex]=x,same=all.filter(y=>y!==x&&Math.abs(y[0]-l)<=1);
+  const dz=shuf(same).map(y=>y[3]).filter((v,i,a)=>a.indexOf(v)===i&&v!==zh).slice(0,3);
+  const dw=shuf(same.filter(y=>y[2]===pos)).concat(shuf(same)).map(y=>y[1]).filter((v,i,a)=>a.indexOf(v)===i&&v!==w).slice(0,3);
+  const lvn=lang==='fr'?'法语 '+FRN[l]:'雅思 '+IEN[l],exp=`${w}（${pos}）：${zh}。例句：${ex}`,o={vw:vkey(lang,w),vst:st,again:!!again};
+  if(st<0)return C(`<span class="newtag">新词</span> <b>${esc(w)}</b> <small>${pos} · ${lvn}</small><div class="psg">${esc(ex)}</div>根据例句猜一猜，它的意思是？`,zh,dz,exp,o);
+  if(st<=1)return C(`<b>${esc(w)}</b> <small>${pos}</small> 的意思是？`,zh,dz,exp,o);
+  if(st===2)return C(`「${zh}」<small>${pos}</small> 是哪个词？`,w,dw,exp,o);
+  if(st===3&&clozeRe(w).test(ex))return C(`选词填空：<div class="psg">${esc(ex.replace(clozeRe(w),'_____'))}</div><small>意思：${zh}</small>`,w,dw,exp,o);
+  if(!/[…\s]/.test(w)&&w.length<=16)return Y(`拼写：「${zh}」<small>${pos}${st<=4?` · 第一个字母是 ${w[0]}，一共 ${w.length} 个字母`:''}</small>`,w,lang,exp,o);
+  return C(`「${zh}」<small>${pos}</small> 是哪个词？`,w,dw,exp,o);
+}
+function vocabOrder(list){const seen=new Set(),out=[],later=[];for(const q of list){if(q.again&&!seen.has(q.vw))later.push(q);else{out.push(q);if(q.vw)seen.add(q.vw)}}
+  for(const q of later){const i=out.findIndex(y=>y.vw===q.vw);out.splice(Math.min(out.length,i+3),0,q)}return out}
+function vocabStat(lang,lv,V){const all=((VOC&&VOC[lang])||[]).filter(x=>!lv||x[0]===lv),now=Date.now();let learned=0,solid=0,due=0;for(const x of all){const r=V[vkey(lang,x[1])];if(r){learned++;if(r[0]>=5)solid++;if(r[1]<=now)due++}}return {n:all.length,learned,solid,due}}
 const IELTS=[
+ {id:'ivw',g:[9],vocab:['ielts',3],name:'背单词（雅思考试词汇）',sub:'间隔复习：认 → 想 → 例句填空 → 拼写',gen(L){return vocabQ('ielts',IEL,L,3)||IELTS[1].gen(L)}},
  {id:'ivoc',g:[9],name:'学术词汇',sub:'雅思高频学术词：词义、英文释义',gen(L){const x=lvPick(AWL,IEL,L,3),k=R(1,3),ex=`${x[1]}：${x[2]}。英文释义：${x[3]}。`;
    if(k===1)return C(`「${x[1]}」的意思是？`,x[2],near(AWL,x,3,y=>y[2]),ex);
    if(k===2)return C(`Which word means: <i>${x[3]}</i>?`,x[1],near(AWL,x,3,y=>y[1]),ex);
@@ -1099,7 +1137,7 @@ const FREAD=[
  [5,"Si l'essor du numérique a indéniablement facilité l'accès au savoir, il n'en a pas pour autant démocratisé la capacité à l'exploiter : encore faut-il savoir trier, hiérarchiser et vérifier une information devenue surabondante.","Quelle est l'idée principale ?","Avoir accès à l'information ne suffit pas : il faut savoir l'analyser.",'Le numérique a rendu le savoir moins accessible.|Les informations en ligne sont toujours fiables.|Il y a aujourd’hui trop peu d’informations.','il n’en a pas pour autant démocratisé la capacité à l’exploiter（但并没有因此让人人都会利用知识），encore faut-il…（还得会筛选、排序、核实）。'],
  [6,"Loin de constituer une entrave à la créativité, la contrainte formelle en serait, à en croire certains écrivains, le ressort même : c'est en s'imposant des règles arbitraires que l'on échapperait aux automatismes de la pensée.","D'après ce passage, pour ces écrivains, les contraintes…",'stimulent la créativité','empêchent toute création|sont toujours inutiles|rendent l’écriture automatique','loin de constituer une entrave（远不是阻碍），… le ressort même（正是创造力的源泉）。条件式 serait 表示转述他人的观点。']];
 const FADULT=[
- {id:'fvoc',g:[9],name:'词汇 Vocabulaire',sub:'按 A1～C2 水平的常用词',gen(L){const x=lvPick(FVOC,FRL,L,6);return R(0,1)?C(`「${x[1]}」的意思是？`,x[2],near(FVOC,x,3,y=>y[2]),`${x[1]}（${FRN[x[0]]}）：${x[2]}。`):C(`「${x[2]}」用法语怎么说？`,x[1],near(FVOC,x,3,y=>y[1]),`「${x[2]}」= ${x[1]}（${FRN[x[0]]} 词汇）。`)}},
+ {id:'fvw',g:[9],vocab:['fr',6],name:'背单词 Vocabulaire',sub:'A1～C2 考试词汇，间隔复习',gen(L){const q=vocabQ('fr',FRL,L,6);if(q)return q;const x=lvPick(FVOC,FRL,L,6);return R(0,1)?C(`「${x[1]}」的意思是？`,x[2],near(FVOC,x,3,y=>y[2]),`${x[1]}（${FRN[x[0]]}）：${x[2]}。`):C(`「${x[2]}」用法语怎么说？`,x[1],near(FVOC,x,3,y=>y[1]),`「${x[2]}」= ${x[1]}（${FRN[x[0]]} 词汇）。`)}},
  {id:'fgram',g:[9],name:'语法 Grammaire',sub:'冠词、时态、代词、虚拟式……',gen(L){const x=lvPick(FGRAM,FRL,L,6);return C(x[1],x[2],x[3],`（${FRN[x[0]]}）${x[4]}`)}},
  {id:'fconj',g:[9],name:'动词变位 Conjugaison',sub:'自己拼出变位形式',gen(L){const x=lvPick(FCONJ,FRL,L,6),pp=x[1].startsWith('(');return Y(pp?`写出 <b>${x[2]}</b> 的过去分词`:`<b>${x[1]}</b>（${x[2]}，${x[3]}）→ ${x[1]} ____`,x[4],'fr',`${x[2]} 的${x[3]}${pp?'':'，'+x[1]+' 的形式'}是 ${x[4]}。（${FRN[x[0]]}）`)}},
  {id:'fconn',g:[9],name:'连接词与习语',sub:'B1 起：表达逻辑关系、固定说法',gen(L){const x=lvPick(FCONN,Math.max(3,FRL),L,6);return C(x[1],x[2],x[3],`（${FRN[x[0]]}）${x[4]}`)}},
@@ -1120,7 +1158,7 @@ const subjsFor=g=>Object.keys(SUBJ).filter(s=>topicsFor(s,g).T.length);
 const LV=['自动','简单','中等','困难'];
 
 /* ---------- 数据：孩子档案、推荐任务、学习记录 ---------- */
-const KEY=new Set(['add','sub','m1','m2','word','wr','py','enw','esp','frw','conj','fsp','kcount','kpat']);
+const KEY=new Set(['add','sub','m1','m2','word','wr','py','enw','esp','frw','conj','fsp','kcount','kpat','ivw','fvw']);
 const DAY=864e5,today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 const ymd=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
@@ -1129,7 +1167,7 @@ const PRESET=['读绘本 15 分钟','阅读 20 分钟','练字一页','背一首
 let subj='math',sel={},level=2,count=20,qs=[],idx=0,tries=0,cur='',correct=0,locked=false,mode='normal',t0=0,restShown=false,W8=null,curTask=null;
 for(const k in SUBJ)sel[k]=new Set(SUBJ[k].t.map(t=>t.id));
 let uidN=Date.now();const uid=()=>(uidN++).toString(36)+Math.random().toString(36).slice(2,6);
-const defaultTasks=g=>{const c=Date.now(),d=()=>ALLD.slice();g=g??4;if(g===9)return [{id:uid(),c,k:'p',subj:'ielts',mode:'smart',count:20,level:0,topics:[],days:d()},{id:uid(),c,k:'p',subj:'fr',mode:'smart',count:20,level:0,topics:[],days:d()},{id:uid(),c,k:'t',title:'背单词 15 分钟',days:d()}];if(g<=2)return [{id:uid(),c,k:'p',subj:'logic',mode:'smart',count:8,level:0,topics:[],days:d()},{id:uid(),c,k:'p',subj:'math',mode:'smart',count:8,level:0,topics:[],days:d()},{id:uid(),c,k:'t',title:'和爸爸妈妈读绘本 15 分钟',days:d()}];return [{id:uid(),c,k:'p',subj:'math',mode:'smart',count:20,level:0,topics:[],days:d()},{id:uid(),c,k:'p',subj:'cn',mode:'smart',count:15,level:0,topics:[],days:d()},{id:uid(),c,k:'t',title:'阅读 20 分钟',days:d()}]};
+const defaultTasks=g=>{const c=Date.now(),d=()=>ALLD.slice();g=g??4;if(g===9)return [{id:uid(),c,k:'p',subj:'ielts',mode:'pick',count:20,level:0,topics:['ivw'],days:d()},{id:uid(),c,k:'p',subj:'fr',mode:'pick',count:20,level:0,topics:['fvw'],days:d()},{id:uid(),c,k:'p',subj:'ielts',mode:'smart',count:15,level:0,topics:[],days:d()}];if(g<=2)return [{id:uid(),c,k:'p',subj:'logic',mode:'smart',count:8,level:0,topics:[],days:d()},{id:uid(),c,k:'p',subj:'math',mode:'smart',count:8,level:0,topics:[],days:d()},{id:uid(),c,k:'t',title:'和爸爸妈妈读绘本 15 分钟',days:d()}];return [{id:uid(),c,k:'p',subj:'math',mode:'smart',count:20,level:0,topics:[],days:d()},{id:uid(),c,k:'p',subj:'cn',mode:'smart',count:15,level:0,topics:[],days:d()},{id:uid(),c,k:'t',title:'阅读 20 分钟',days:d()}]};
 const newData=g=>({m:{},book:{},log:[],tasks:defaultTasks(g)});
 function migrate(o){const id=uid();return {v:4,ts:o.ts||0,kids:[{id,name:'宝贝',color:COLORS[0],grade:4}],cur:null,data:{[id]:{...newData(),m:o.m||{},book:o.book||{}}}}}
 let DB={v:4,ts:0,kids:[],cur:null,data:{}};
@@ -1166,6 +1204,7 @@ const bkey=q=>q.subj+'|'+q.tid+'|'+q.q+'|'+q.a+'|'+(q.fig||'');
 function clean(q){const c={...q};for(const k of RT.concat(['fromBook']))delete c[k];if(c.t==='write')c.ex='';return c}
 function record(q,ok){
   const k=tkey(q.subj,q.tid),a=(ST.m[k]||[]).concat(ok?1:0).slice(-20);ST.m[k]=a;
+  if(q.vw){const V=ST.vw||(ST.vw={}),r=V[q.vw]||[-1,0,0];if(ok){r[0]=Math.min(6,r[0]+1);if(r[0]<1)r[0]=1}else{r[0]=1;r[2]++}r[1]=today0()+SRS[r[0]]*DAY;V[q.vw]=r;saveDB(false);return}
   const b=bkey(q),it=ST.book[b];
   if(ok){if(it&&q.fromBook){it.box++;if(it.box>=3)delete ST.book[b];else it.due=today0()+[1,3,7][it.box]*DAY}}
   else ST.book[b]={q:clean(q),box:0,due:today0()+DAY,added:Date.now()};
@@ -1234,7 +1273,7 @@ function drawHome(){
   $('gNote').innerHTML=TF.from!==GR?`<div class="gnote">${GRADES[GR]}的${SUBJ[subj].name}内容正在制作中，先显示${GRADES[TF.from]}的内容。</div>`:'';
   $('subjs').innerHTML=SL.map(k=>[k,SUBJ[k]]).map(([k,s])=>`<button class="sj${k===subj?' on':''}" data-s="${k}" style="${k===subj?'background:'+s.c:''}">${s.name}<small>${s.en}</small></button>`).join('');
   $('topics').innerHTML=TF.T.map(t=>{const a=acc(subj,t.id),col=a.p>=85?'var(--ok)':a.p>=60?'var(--yel)':'var(--red)';
-    return `<button class="tp${sel[subj].has(t.id)?' on':''}" data-id="${t.id}"><i></i><span><b>${esc(t.name)}${KEY.has(t.id)?'<em>重点</em>':''}</b><small>${esc(t.sub)}</small><span class="mb">${a.n>=5?`<span><i style="width:${a.p}%;background:${col}"></i></span>最近正确率 ${a.p}%`:'还没怎么练过'}</span></span></button>`}).join('');
+    return `<button class="tp${sel[subj].has(t.id)?' on':''}" data-id="${t.id}"><i></i><span><b>${esc(t.name)}${KEY.has(t.id)?'<em>重点</em>':''}</b><small>${esc(t.sub)}</small><span class="mb">${t.vocab?vocabLine(t):a.n>=5?`<span><i style="width:${a.p}%;background:${col}"></i></span>最近正确率 ${a.p}%`:'还没怎么练过'}</span></span></button>`}).join('');
   $('levels').innerHTML=[0,1,2,3].map(l=>`<button class="pill${l===level?' on':''}" data-l="${l}">${LV[l]}<small>${['按掌握程度','基础题','课本水平','提高题'][l]}</small></button>`).join('');
   $('counts').innerHTML=[10,20,30,50].map(n=>`<button class="pill${n===count?' on':''}" data-n="${n}">${n} 题</button>`).join('');
   $('cNum').textContent=count+' 题';
@@ -1243,17 +1282,18 @@ function drawHome(){
   $('smartInfo').textContent=`${due?`错题本里有 ${due} 道${SUBJ[subj].name}题今天该复习了。`:'今天没有要复习的错题。'}${weak.length?`「${weak.slice(0,3).join('」「')}」掌握得还不够好，会多出这些题。`:'会把各个内容穿插着出，每个内容按掌握程度选难度。'}`;
   $('bookBtn').textContent=all?`错题本（${all} 道）`:'';$('bookBtn').classList.toggle('hide',!all);
 }
+function vocabLine(t){const [lang]=t.vocab,lv=lang==='fr'?FRL:IEL,s=vocabStat(lang,lv,ST.vw||{}),d=vocabStat(lang,0,ST.vw||{}).due;return `${lang==='fr'?FRN[lv]:'雅思 '+IEN[lv]} 共 ${s.n} 词 · 已学 ${s.learned} · 牢固 ${s.solid}${d?` · <b style="color:var(--red)">待复习 ${d}</b>`:''}`}
 function mk(t,L){const q=t.gen(L);q.topic=t.name;q.tid=t.id;q.subj=subj;return q}
 function fill(out,seen,n,picker){let g=0,fail=0;while(out.length<n&&g++<3000){const [t,L]=picker(g,fail);const q=mk(t,L),k=q.q+(q.fig||'')+q.a+(q.text||'');if(seen.has(k)){fail++;continue}fail=0;seen.add(k);out.push(q)}}
-function build(T,lv,n){const out=[];fill(out,new Set(),n,(g,fail)=>{const t=T[g%T.length];return [t,fail>25?R(1,3):lv||autoLevel(subj,t.id)]});return shuf(out)}
+function build(T,lv,n){newSess();const out=[];fill(out,new Set(),n,(g,fail)=>{const t=T[g%T.length];return [t,fail>25?R(1,3):lv||autoLevel(subj,t.id)]});return vocabOrder(shuf(out))}
 function smartBuild(T,n){
-  const seen=new Set();
+  newSess();const seen=new Set();
   const rev=dueOf(subj).sort((a,b)=>a[1].due-b[1].due).slice(0,Math.round(n*.4)).map(([k,b])=>({...b.q,fromBook:k}));
   rev.forEach(q=>seen.add(q.q+(q.fig||'')+q.a+(q.text||'')));
   const w=T.map(t=>{const a=acc(subj,t.id);return (a.n<5?1.3:1+(100-a.p)/25)*(KEY.has(t.id)?1.5:1)}),sum=w.reduce((x,y)=>x+y,0);
   const out=rev.slice();
   fill(out,seen,n,(g,fail)=>{let r=Math.random()*sum,i=0;while(r>w[i]&&i<T.length-1)r-=w[i++];return [T[i],fail>25?R(1,3):autoLevel(subj,T[i].id)]});
-  return shuf(out);
+  return vocabOrder(shuf(out));
 }
 function reviewBuild(n){const items=bookOf(subj).sort((a,b)=>a[1].due-b[1].due).slice(0,Math.max(n,10));return shuf(items.map(([k,b])=>({...b.q,fromBook:k})))}
 let runLevel=2;
@@ -1314,9 +1354,13 @@ function statsPanel(D,K){
    <h2>需要加强的内容</h2>${weak.length?weak.slice(0,8).map(t=>`<div class="hb2" style="grid-template-columns:minmax(0,1fr) auto"><small style="font-size:16px">${esc(t.name)}</small><b style="color:var(--red)">${t.p}%</b></div>`).join(''):'<p class="note">暂时没有明显的薄弱内容（每个内容至少做 5 题才统计）。</p>'}
    ${good.length?`<h2>掌握得好的内容</h2><p>${good.slice(0,8).map(t=>esc(t.name)+' '+t.p+'%').join('，')}</p>`:''}
    <p class="note">错题本：${books||'空'}。错题会按 1、3、7 天间隔复习，连续答对 3 次毕业。</p>
+   ${K.grade===9?vocabPanel(D,K):''}
    <h2>学习记录</h2>${rec.length?`<table class="rec"><tr><th>时间</th><th>内容</th><th>结果</th><th>来源</th></tr>${rec.map(e=>`<tr><td>${e.d.slice(5)} ${hm(e.ts)}</td><td>${esc(e.title)}</td><td>${e.k==='p'?`${e.c}/${e.n}，${e.min} 分钟`:'完成'}</td><td>${e.own?'自选':'推荐'}</td></tr>`).join('')}</table>`:'<p class="note">还没有记录。</p>'}
    <p class="note">学习记录只增不改，孩子和家长都不能删除单条记录。</p>`;
 }
+function vocabPanel(D,K){const V=D.vw||{},row=(lab,s)=>`<div class="hb2" style="grid-template-columns:7em minmax(0,1fr) auto"><b>${lab}</b><span><i style="width:${s.n?Math.round(s.learned/s.n*100):0}%"></i></span><small>已学 ${s.learned}/${s.n} · 牢固 ${s.solid}</small></div>`;
+  const ie=[1,2,3].map(l=>row('雅思 '+IEN[l],vocabStat('ielts',l,V))).join(''),fr=[1,2,3,4,5,6].map(l=>row('法语 '+FRN[l],vocabStat('fr',l,V))).join(''),due=vocabStat('ielts',0,V).due+vocabStat('fr',0,V).due;
+  return `<h2>词汇掌握情况</h2><p class="note">“牢固”是指连续答对 5 次以上、复习间隔已到 15 天的词。今天待复习：${due} 个。</p>${ie}${fr}`}
 function backupPanel(){
   return `<h2>数据备份</h2><p>所有孩子的档案、推荐任务、学习记录和错题本都保存在这台设备上${REF?'，同时同步到您的 Claude 账号':''}。建议每隔一段时间导出一次备份，换设备或浏览器数据被清除时可以恢复。</p>
   <div class="form"><b>导出</b><div class="row"><button class="big alt" id="bExp">导出备份文件</button><button class="pill" id="bCopy">复制备份内容</button></div><p class="note" id="bMsg"></p></div>
@@ -1499,7 +1543,7 @@ function typeDone(q){
   goodFx(q);
   if(!q.firstOk){$('fb').textContent=`拼对了！中间错了 ${q.err} 次，这个词已放进错题本。`;}
   if(q.sayAfter)speak(q.sayAfter,q.lang);
-  if(q.firstOk)setTimeout(()=>{if(qs[idx]===q&&visible()==='quiz')goNext()},1100);else{explain(q);nextBtn()}
+  if(q.firstOk){if(q.vw)explain(q);setTimeout(()=>{if(qs[idx]===q&&visible()==='quiz')goNext()},q.vw?2600:1100)}else{explain(q);nextBtn()}
 }
 function showWriter(q){
   const el=$('hz');if(!el)return;const s=Math.min(300,Math.max(220,el.parentElement.clientWidth-10));el.style.width=el.style.height=s+'px';el.innerHTML='';
@@ -1526,7 +1570,7 @@ function check(val,btn,msg){
     goodFx(q,btn);
     if(q.sayAfter)speak(q.sayAfter,q.lang);
     if(q.t==='write'&&W8)try{W8.showCharacter()}catch(e){}
-    if(tries>0||q.t==='write'){explain(q);nextBtn()}else setTimeout(()=>{if(qs[idx]===q&&visible()==='quiz')goNext()},q.sayAfter?1300:950);
+    if(tries>0||q.t==='write'){explain(q);nextBtn()}else if(q.vw){explain(q);setTimeout(()=>{if(qs[idx]===q&&visible()==='quiz')goNext()},2600)}else setTimeout(()=>{if(qs[idx]===q&&visible()==='quiz')goNext()},q.sayAfter?1300:950);
     return;
   }
   tries++;q.tries=tries;if(btn){btn.classList.add('wrong');btn.disabled=true;anim(btn,'shake')}
