@@ -854,7 +854,7 @@ const LOGIC=[
    const Q=[['animal','哪个是动物？'],['food','哪个能吃？'],['vehicle','哪个是交通工具？'],['sky','哪个在天上？']],[c,q]=pick(Q),a=objs(1,null,k=>OBJN[k][3]===c)[0],w=objs(nW(),null,k=>OBJN[k][3]!==c&&!(c==='sky'&&(k==='bird'||k==='balloon')));
    return PIC(q,'obj:'+a,w.map(k=>'obj:'+k),`${OBJN[a][0]}是${CATZ[c]}。${w.map(k=>OBJN[k][0]).join('、')}不是。`)}},
  {id:'kshadow',g:[1,2],name:'找影子',sub:'哪个是它的影子？',gen(L){
-   const t=pick(KOBJ.filter(k=>!['ball','sun'].includes(k))),w=GR===2?objs(3,[t,'ball','sun'],k=>OBJN[k][3]===OBJN[t][3]||Math.random()<.4):objs(nW(),[t,'ball','sun']);
+   const t=pick(KOBJ.filter(k=>!['ball','sun'].includes(k))),ex=[t,'ball','sun'],same=GR===2?objs(3,ex,k=>OBJN[k][3]===OBJN[t][3]):[],w=same.concat(objs(nW(),ex.concat(same))).slice(0,nW());
    return PIC('哪个是它的影子？','shadow:'+t,w.map(k=>'shadow:'+k),`影子和${OBJN[t][0]}的样子一模一样，只是黑黑的。看轮廓：边上的形状都要对得上。`,null,{fig:['ic','obj:'+t]})}},
  {id:'kmatch',g:[0],name:'找一样的',sub:'哪个和它一模一样？',gen(L){
    const s=pick(['circle','square','triangle','star','heart']),c=pick(['red','blue','yellow','green']),c2=pick(['red','blue','yellow','green'].filter(x=>x!==c)),s2=pick(['circle','square','triangle','star','heart'].filter(x=>x!==s));
