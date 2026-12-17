@@ -129,3 +129,13 @@ revoke all on function public.kid_board(text, int) from public, anon;
 revoke all on function public.family_board(text) from public, anon;
 grant execute on function public.kid_board(text, int) to authenticated;
 grant execute on function public.family_board(text) to authenticated;
+
+-- 注销账号：删除自己的登录账号，家庭的所有数据会跟着删除（v0.13 新增）
+create or replace function public.delete_me() returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then raise exception 'not signed in'; end if;
+  delete from auth.users where id = auth.uid();
+end $$;
+revoke all on function public.delete_me() from public, anon;
+grant execute on function public.delete_me() to authenticated;

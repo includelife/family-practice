@@ -33,7 +33,7 @@ header p{margin:4px 0 0;opacity:.85;font-size:16px}
 <header><div class="hw">
   <svg class="logo" width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><rect x="4" y="8" width="64" height="58" rx="12" fill="#ffd23f"/><rect x="4" y="8" width="64" height="16" rx="8" fill="#ff5a5f"/><text x="36" y="56" text-anchor="middle" font-size="26" font-weight="700" fill="#14213d">学</text></svg>
   <div style="flex:1"><h1>家庭练习</h1><p>每天的推荐任务 · 自由练习 · 学习记录 · 数学 语文 英语 法语</p></div>
-  <span id="kidchip" class="hide"></span><button id="home-btn" class="hb hide">今天的任务</button><button id="acct-btn" class="hb hide">登录</button><button id="who-btn" class="hb hide">换人</button>
+  <button id="back-btn" class="hb hide">‹ 返回</button><span id="kidchip" class="hide"></span><button id="acct-btn" class="hb">家长中心</button>
 </div></header>
 
 <style>
@@ -94,7 +94,7 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
   <h2 style="font-size:34px;margin-top:4px">谁来学习？</h2>
   <div class="kids" id="kids"></div>
   <div id="addKid"></div>
-  <button class="plink" id="toParent1">家长区：设置推荐任务、看学习记录</button>
+  <button class="plink" id="toParent1">家长中心：推荐任务、学习统计、账号和数据</button>
 </section>
 
 <style>
@@ -121,7 +121,7 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
 </style>
 <section id="kid" class="sec hide">
   <div class="hello"><div id="kidAv"></div><div style="flex:1"><h2 id="kidHi"></h2><p id="kidDate"></p></div></div>
-  <div class="ptsbox" id="kidPts"></div>
+  <div class="ptsbox" id="kidPts"></div><div id="kidTrial"></div>
   <div class="prog"><i id="kidProg"></i></div><p class="note" id="kidProgT" style="margin:0"></p>
   <h2>今天的推荐任务</h2>
   <div class="tasks" id="kidTasks"></div>
@@ -132,7 +132,7 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
   <div id="kidCheer"></div>
   <h2>今天做过的事</h2>
   <div class="loglist" id="kidLog"></div>
-  <button class="plink" id="toParent2">家长区</button>
+  <button class="plink" id="toParent2">家长中心</button>
 </section>
 
 <style>
@@ -160,9 +160,9 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
 .modal p{font-size:18px;margin:0 0 16px}
 </style>
 <section id="parent" class="sec hide">
-  <h2 style="font-size:34px;margin-top:4px">家长区</h2>
+  <h2 style="font-size:34px;margin-top:4px">家长中心</h2>
+  <div class="ptabs" id="pTabs"></div>
   <div class="tabs" id="pKids"></div>
-  <div class="tabs" id="pTabs"></div>
   <div id="pBody"></div>
 </section>
 <div id="modal" class="modal hide"><div><p id="mMsg"></p><div class="row" style="justify-content:flex-end"><button class="pill" id="mNo">取消</button><button class="big" id="mOk" style="min-height:52px;font-size:20px;padding:8px 24px">确定</button></div></div></div>
@@ -176,12 +176,31 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
 .bav{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font:400 20px "ZCOOL KuaiLe",sans-serif;font-style:normal;flex:none}
 .bn{flex:1;min-width:0}.bn b{display:block;font-size:18px}.bn small{color:var(--soft)}
 .bp{font-size:24px;font-weight:800}.bp small{font-size:14px;color:var(--soft);font-weight:400}
+.seg{display:inline-flex;background:var(--card);border-radius:999px;padding:4px;gap:4px}
+.seg button{border:0;background:none;border-radius:999px;padding:8px 18px;min-height:44px;font-size:17px;color:var(--ink)}
+.seg button.on{background:var(--blue);color:#fff;font-weight:700}
+.authbox .seg{display:flex;margin-bottom:6px}.authbox .seg button{flex:1}
+.ptabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:6px 0 4px;border-bottom:2px solid var(--line)}
+.ptabs button{border:0;background:none;padding:10px 14px;min-height:48px;font-size:18px;color:var(--soft);border-bottom:4px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.ptabs button.on{color:var(--ink);font-weight:700;border-bottom-color:var(--blue)}
+.gate{background:var(--yel);color:#14213d;border-radius:16px;padding:12px 16px;font-size:17px;margin-top:8px}
+.authwrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:700px){.authwrap{grid-template-columns:1fr}}
+.feats{margin:10px 0 0;padding-left:1.2em;font-size:17px;line-height:1.8}
+.ckl{display:flex!important;gap:10px;align-items:flex-start;color:var(--ink)!important;font-size:16px!important;margin:12px 0!important}
+.ckl input{width:24px;height:24px;flex:none;margin:0}
+.kv{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0}.kv span{color:var(--soft);min-width:5em}.kv b{flex:1}
+.form.danger{border:2px solid color-mix(in srgb,var(--red) 45%,transparent)}
+.dangerbtn{color:var(--red);border-color:color-mix(in srgb,var(--red) 50%,transparent)!important}
+.sel{font-size:16px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.trialbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:color-mix(in srgb,var(--yel) 35%,var(--card));border-radius:16px;padding:10px 14px;margin-top:10px;font-size:16px}
+.trialbar span{flex:1 1 220px}
 .form input[type=password]{font:inherit;font-size:18px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);-webkit-user-select:text;user-select:text;width:100%;max-width:420px}
 </style>
-<section id="acct" class="sec hide"><h2 style="font-size:34px;margin-top:4px">我的账号</h2><div id="acctBody"></div></section>
+<section id="acct" class="sec hide"><h2 style="font-size:34px;margin-top:4px">家长登录</h2><div id="acctBody"></div></section>
 <section id="board" class="sec hide"><h2 style="font-size:34px;margin-top:4px">排行榜</h2><div id="boardBody"></div></section>
 <section id="home" class="sec hide">
-  <div class="row" style="margin-top:0"><button class="pill" id="homeBack">返回首页</button></div>
+  <div class="row" style="margin-top:0"><button class="pill" id="homeBack">返回首页</button></div><div id="homeTrial"></div>
   <h2 style="margin-top:4px">自由练习 · 1. 选科目</h2>
   <div class="subjs" id="subjs"></div>
   <div id="examBox"></div>
@@ -234,7 +253,8 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
 .confetti i{position:absolute;top:-14px;width:10px;height:14px;border-radius:2px;animation:fall 1.6s ease-in forwards}
 @keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
 .stars svg{animation:pop .45s backwards}.stars svg:nth-child(2){animation-delay:.15s}.stars svg:nth-child(3){animation-delay:.3s}
-#home-btn{background:#fff;color:#1f6feb;font-weight:700}
+#acct-btn{background:#fff;color:#1f6feb;font-weight:700}
+#back-btn{font-weight:700}
 .nav{min-height:48px;padding:6px 18px;font-size:17px;border:2px solid var(--line)}.nav:disabled{opacity:.35}
 .track{flex:1;height:16px;background:var(--card);border-radius:99px;overflow:hidden}
 .fill{height:100%;width:0;background:var(--yel);border-radius:99px;transition:width .3s}
@@ -312,7 +332,7 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
 .gnote{background:var(--exbg);border-radius:14px;padding:10px 14px;margin-top:12px;font-size:16px}
 </style>
 <section id="quiz" class="hide">
-  <div class="bar"><button class="pill nav" id="quitQ">首页</button><button class="pill nav" id="prevQ">上一题</button><div class="track"><div class="fill" id="fill"></div></div><span class="cnt" id="cnt"></span><button class="pill nav" id="nextQ">下一题</button></div>
+  <div class="bar"><button class="pill nav" id="quitQ">退出</button><button class="pill nav" id="prevQ">上一题</button><div class="track"><div class="fill" id="fill"></div></div><span class="cnt" id="cnt"></span><button class="pill nav" id="nextQ">下一题</button></div>
   <div class="bar2"><div class="stats"><span>用时 <b id="stTime">00:00</b></span><span>一次答对率 <b id="stAcc">—</b></span><span>连对 <b id="stCombo">0</b></span></div><button class="mini" id="sndBtn"></button></div>
   <div class="dots" id="dots"></div>
   <div class="qcard">
@@ -1168,9 +1188,20 @@ function record(q,ok){
 const bookOf=(s,D)=>Object.entries((D||ST).book).filter(([k,b])=>b.q.subj===s);
 const dueOf=s=>bookOf(s).filter(([k,b])=>b.due<=Date.now());
 
-/* ---------- 账号与排行榜（Supabase） ---------- */
-const CFG=Object.assign({},window.FP_CONFIG||{});CFG.supabaseUrl=String(CFG.supabaseUrl||'').trim().replace(/\/(rest|auth)\/v1.*$/,'').replace(/\/+$/,'');CFG.supabaseAnonKey=String(CFG.supabaseAnonKey||'').trim();const sbOn=()=>!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
-let SB=null,SBU=null,sbBusy=false,sbTimer=null,sbMsg='',acctMode='login',acctErr='',bKind='kid',bPer='week',bGrade=null;
+/* ---------- 账号、体验次数与排行榜（Supabase） ---------- */
+const CFG=Object.assign({},window.FP_CONFIG||{});CFG.supabaseUrl=String(CFG.supabaseUrl||'').trim().replace(/\/(rest|auth)\/v1.*$/,'').replace(/\/+$/,'');CFG.supabaseAnonKey=String(CFG.supabaseAnonKey||'').trim();
+const sbOn=()=>!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
+let SB=null,SBU=null,sbBusy=false,sbTimer=null,sbMsg='',acctMode='login',acctErr='',acctOk='',gateMsg='',afterLogin=null,bKind='kid',bPer='week',bGrade=null;
+const TRIAL=3;
+function storedSession(){try{for(let i=0;i<localStorage.length;i++){if(/^sb-.+-auth-token$/.test(localStorage.key(i)))return true}}catch(e){}return false}
+/* 没有开通账号（比如 claude.ai 版）时不限制；开通后需要登录。离线时只要这台设备上还保存着登录状态，也算已登录。 */
+const member=()=>!sbOn()||!!SBU||storedSession();
+const trialUsed=()=>{try{return +localStorage.getItem('hxtrial')||0}catch(e){return 0}};
+const trialLeft=()=>Math.max(0,TRIAL-trialUsed());
+function useTrial(){try{localStorage.setItem('hxtrial',String(trialUsed()+1))}catch(e){}}
+/* 需要登录：记下登录后要去哪里，然后打开登录页 */
+function needLogin(msg,target){gateMsg=msg;afterLogin=target||null;acctMode=(()=>{try{return localStorage.getItem('hxseen')?'login':'reg'}catch(e){return 'reg'}})();acctErr='';acctOk='';drawAcct();show('acct')}
+function gate(msg,target){if(member())return true;needLogin(msg,target);return false}
 const uuid4=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 async function sbInit(){
@@ -1178,29 +1209,48 @@ async function sbInit(){
   try{
     if(!window.supabase)await loadScript('vendor/supabase.js');
     SB=supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-    SB.auth.onAuthStateChange((ev,ses)=>{const was=SBU;SBU=ses?ses.user:null;acctBtn();
-      if(ev==='PASSWORD_RECOVERY'){acctMode='newpw';drawAcct();show('acct');return}
-      if(SBU&&!was)sbSync();if(visible()==='acct')drawAcct();if(visible()==='board')drawBoard()});
-    const {data}=await SB.auth.getSession();SBU=data.session?data.session.user:null;acctBtn();if(SBU)sbSync();
-  }catch(e){SB=null;acctBtn()}
+    SB.auth.onAuthStateChange((ev,ses)=>{const was=SBU;SBU=ses?ses.user:null;
+      if(ev==='PASSWORD_RECOVERY'){acctMode='newpw';acctErr='';drawAcct();show('acct');return}
+      if(SBU){try{localStorage.setItem('hxseen','1')}catch(e){}}
+      if(SBU&&!was)sbSync();
+      paint(visible(),true);});
+    const {data}=await SB.auth.getSession();SBU=data.session?data.session.user:null;if(SBU)sbSync();
+  }catch(e){SB=null}
+  paint(visible(),true);refresh();
 }
-function acctBtn(){const b=$('acct-btn');if(!b)return;b.classList.toggle('hide',!sbOn()||visible()==='quiz');b.textContent=SBU?'我的账号':'登录'}
+/* 登录成功后回到原来要去的地方 */
+function loggedIn(){const t=afterLogin;afterLogin=null;gateMsg='';
+  if(t==='parent'){pTab=pTab==='acct2'?'acct2':pTab;drawParent();replaceTop('parent');return}
+  if(t==='board'){bGrade=null;drawBoard();replaceTop('board');return}
+  if(t==='kid'&&kid()){drawKid();replaceTop('kid');return}
+  if(STK.length>1)history.back();else{drawWho();replaceTop('who')}}
 function sbQueue(){if(!SB||!SBU)return;clearTimeout(sbTimer);sbTimer=setTimeout(sbSync,2500)}
+/* 第一次在这台设备上登录这个账号时，把设备上的孩子和云端的孩子合在一起，谁的数据都不丢 */
+function mergeDB(C,L){
+  const out=JSON.parse(JSON.stringify(C));out.kids=out.kids||[];out.data=out.data||{};
+  for(const k of L.kids){const b=L.data[k.id];if(!b)continue;
+    if(!out.kids.some(x=>x.id===k.id)){out.kids.push(k);out.data[k.id]=b;continue}
+    const a=out.data[k.id];if(!a){out.data[k.id]=b;continue}
+    const seen=new Set((a.log||[]).map(e=>e.ts+'|'+e.title));for(const e of b.log||[])if(!seen.has(e.ts+'|'+e.title))a.log.push(e);a.log.sort((x,y)=>x.ts-y.ts);
+    if(b.pts&&b.pts.q&&b.pts.q.length){a.pts=a.pts||{t:0,log:[],q:[]};a.pts.q=(a.pts.q||[]).concat(b.pts.q);a.pts.t=(a.pts.t||0)+b.pts.q.reduce((s,e)=>s+e.p,0)}}
+  if(!out.family&&L.family)out.family=L.family;return out}
 async function sbSync(){
   if(!SB||!SBU||sbBusy)return;sbBusy=true;
   try{
     const uid=SBU.id;
     const pr=await SB.from('profiles').select('nickname').eq('id',uid).maybeSingle();
-    if(pr.data){if(!DB.family)DB.family=pr.data.nickname}else{const r=await SB.from('profiles').upsert({id:uid,nickname:(DB.family||SBU.user_metadata&&SBU.user_metadata.nickname||'家长').slice(0,20)});if(r.error)throw r.error}
+    if(pr.data){if(!DB.family||DB.acct!==uid)DB.family=pr.data.nickname}else{const r=await SB.from('profiles').upsert({id:uid,nickname:(DB.family||SBU.user_metadata&&SBU.user_metadata.nickname||'家长').slice(0,20)});if(r.error)throw r.error}
     const st=await SB.from('app_state').select('data').eq('family_id',uid).maybeSingle();
-    if(st.data&&st.data.data&&(st.data.data.ts||0)>DB.ts){
-      const queues={};for(const k of DB.kids){const D=DB.data[k.id];if(D&&D.pts&&D.pts.q&&D.pts.q.length)queues[k.id]=D.pts.q}
-      const cur=DB.cur;DB=st.data.data;
-      for(const id in queues){const D=DB.data[id];if(D){D.pts=D.pts||{t:0,log:[],q:[]};D.pts.q=(D.pts.q||[]).concat(queues[id])}}
-      DB.cur=DB.kids.some(k=>k.id===cur)?cur:null;ST=DB.cur?DB.data[DB.cur]:null;if(ST)setGR(kid().grade);
-      try{localStorage.setItem('hx4',JSON.stringify(DB))}catch(e){}
-      refresh();
+    const C=st.data&&st.data.data&&Array.isArray(st.data.data.kids)?st.data.data:null;
+    if(C&&(DB.acct!==uid||(C.ts||0)>DB.ts)){
+      const cur=DB.cur;let N;
+      if(DB.acct!==uid)N=mergeDB(C,DB);
+      else{N=C;for(const k of DB.kids){const D=DB.data[k.id],Q=D&&D.pts&&D.pts.q;if(Q&&Q.length&&N.data[k.id]){const E=N.data[k.id];E.pts=E.pts||{t:0,log:[],q:[]};E.pts.q=(E.pts.q||[]).concat(Q)}}}
+      DB=N;DB.cur=DB.kids.some(k=>k.id===cur)?cur:null;ST=DB.cur?DB.data[DB.cur]:null;if(ST)setGR(kid().grade);
+      DB.acct=uid;try{localStorage.setItem('hx4',JSON.stringify(DB))}catch(e){}
+      if(visible()!=='quiz')refresh();
     }
+    DB.acct=uid;
     for(const k of DB.kids)if(!k.cid)k.cid=uuid4();
     const rows=DB.kids.filter(k=>k.grade<=8).map(k=>({id:k.cid,family_id:uid,nickname:(k.name||'宝贝').slice(0,12),grade:k.grade,color:/^#[0-9a-f]{6}$/i.test(k.color)?k.color:'#1f6feb',on_board:k.board!==false}));
     if(rows.length){const r=await SB.from('kids').upsert(rows);if(r.error)throw r.error}
@@ -1211,64 +1261,106 @@ async function sbSync(){
       const r=await SB.from('points').insert(batch);if(r.error)throw r.error;D.pts.q=Q.slice(batch.length)}
     DB.ts=Date.now();try{localStorage.setItem('hx4',JSON.stringify(DB))}catch(e){}
     const w=await SB.from('app_state').upsert({family_id:uid,data:DB,updated_at:new Date().toISOString()});if(w.error)throw w.error;
-    sbMsg='已同步（'+hm(Date.now())+'）';
-  }catch(e){sbMsg='同步没有成功，联网后会自动再试。'}
-  sbBusy=false;if(visible()==='acct')drawAcct();
+    sbMsg='已同步 '+hm(Date.now());
+  }catch(e){sbMsg='同步没有成功，联网后会自动再试'}
+  sbBusy=false;const m=$('syncMsg');if(m)m.textContent=sbMsg;
 }
-const AUTHERR=m=>/Invalid login/i.test(m)?'邮箱或密码不对。':/not confirmed/i.test(m)?'还没有确认邮箱：请到邮箱里点确认链接，再回来登录。':/already registered|already exists/i.test(m)?'这个邮箱已经注册过了，请直接登录。':/at least 6|password should/i.test(m)?'密码至少要 6 位。':/rate limit|too many/i.test(m)?'操作太频繁了，请过一会儿再试。':/invalid.*email|email.*invalid/i.test(m)?'邮箱格式不对。':'没有成功：'+m;
-function drawAcct(){const keep={};for(const id of ['aEmail','aPw','aNick']){const e=$(id);if(e)keep[id]=e.value}
-  _drawAcct();for(const id in keep){const e=$(id);if(e&&!e.value)e.value=keep[id]}}
+const AUTHERR=m=>/Invalid login/i.test(m)?'邮箱或密码不对。':/not confirmed/i.test(m)?'还没有确认邮箱：请到邮箱里点确认链接，再回来登录。':/already registered|already exists/i.test(m)?'这个邮箱已经注册过了，请直接登录。':/at least 6|password should/i.test(m)?'密码至少要 6 位。':/same.*password|different from the old/i.test(m)?'新密码不能和旧密码一样。':/rate limit|too many/i.test(m)?'操作太频繁了，请过一会儿再试。':/invalid.*email|email.*invalid/i.test(m)?'邮箱格式不对。':/fetch|network/i.test(m)?'连不上服务器，请检查网络。':'没有成功：'+m;
+const FEATS=['不限次数的练习和期末模拟测试','家长设置每天的推荐任务','学习统计、学习记录和错题本','积分排行榜，看看其他小朋友','添加多个孩子','换手机、换 iPad 记录不丢'];
+/* 登录页：只负责登录、注册、找回密码 */
+function drawAcct(){const keep={};for(const id of ['aEmail','aPw','aNick']){const e=$(id);if(e)keep[id]=e.value}_drawAcct();for(const id in keep){const e=$(id);if(e&&!e.value)e.value=keep[id]}}
 function _drawAcct(){
   const B=$('acctBody');
-  if(!sbOn()){B.innerHTML='<p>账号和排行榜还没有开通。开通方法见项目里的 docs/SETUP-SUPABASE.md。</p>';return}
-  if(!SB){B.innerHTML='<p>正在连接……如果一直没有反应，请检查网络。</p>';return}
-  const err=acctErr?`<p class="fb no" style="margin:8px 0">${esc(acctErr)}</p>`:'';
-  if(acctMode==='newpw'){B.innerHTML=`<div class="form"><b>设置新密码</b><label>新密码（至少 6 位）</label><input type="password" id="aPw" autocomplete="new-password"><div class="row"><button class="big alt" id="aNewPw">保存新密码</button></div>${err}</div>`;return}
-  if(!SBU){
-    const reg=acctMode==='reg';
-    B.innerHTML=`<div class="tabs"><button class="chip${reg?'':' on'}" data-am="login">登录</button><button class="chip${reg?' on':''}" data-am="reg">注册</button></div>
-    <div class="form"><p class="note" style="margin-top:0">账号由家长注册。孩子不需要自己的账号，在家长账号下用昵称参加排行榜。</p>
-    <label>邮箱</label><input type="text" id="aEmail" inputmode="email" autocomplete="email" placeholder="家长的邮箱">
-    <label>密码${reg?'（至少 6 位）':''}</label><input type="password" id="aPw" autocomplete="${reg?'new-password':'current-password'}">
-    ${reg?`<label>家庭昵称（排行榜上显示，不要用真名）</label><input type="text" id="aNick" maxlength="20" placeholder="比如：小雨家">
-    <label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink)"><input type="checkbox" id="aOk" style="width:24px;height:24px;flex:none">我是家长（已满 18 岁）。我同意孩子的昵称、年级和积分显示在排行榜上，可以随时在“我的账号”里关闭。</label>`:''}
-    <div class="row"><button class="big alt" id="${reg?'aReg':'aLogin'}">${reg?'注册':'登录'}</button>${reg?'':'<button class="mini" id="aForgot">忘记密码</button>'}</div>${err}</div>`;
-    return}
-  const kids=DB.kids.filter(k=>k.grade<=8);
-  B.innerHTML=`<div class="form"><b>已登录：${esc(SBU.email||'')}</b><p class="note">学习记录、推荐任务和积分会同步到账号，换设备登录也能接着用。${esc(sbMsg)}</p>
-  <label>家庭昵称（排行榜上显示）</label><div class="row" style="margin:0"><input type="text" id="aNick" maxlength="20" value="${esc(DB.family||'')}" style="flex:1"><button class="pill" id="aNickSave">保存</button></div>
-  <div class="row"><button class="pill" id="aSync">立即同步</button><button class="pill" id="aOut">退出登录</button></div></div>
-  <div class="form"><b>谁参加排行榜</b><p class="note">排行榜上只显示孩子的昵称、年级、头像颜色、家庭昵称和积分，不显示真名、邮箱或学习细节。</p>
-  ${kids.map(k=>`<label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:18px"><input type="checkbox" data-kb="${k.id}" ${k.board!==false?'checked':''} style="width:24px;height:24px">${esc(k.name)}（${GRADES[k.grade]}）</label>`).join('')||'<p class="note">还没有孩子档案。</p>'}
-  <p class="note">提示：孩子档案里的名字会作为排行榜昵称，建议用小名或昵称。</p></div>
-  <div class="form"><b>删除云端数据</b><p class="note">会删除这个账号在服务器上的家庭资料、孩子昵称、积分和同步的学习记录。这台设备上的记录不受影响。</p><button class="mini" id="aDel" style="color:var(--red)">删除云端数据并退出</button></div>`;
+  const msg=(acctErr?`<p class="fb no">${esc(acctErr)}</p>`:'')+(acctOk?`<p class="fb ok">${esc(acctOk)}</p>`:'');
+  if(!sbOn()){B.innerHTML='<p>账号还没有开通。</p>';return}
+  if(acctMode==='newpw'){B.innerHTML=`<div class="form"><b>设置新密码</b><label>新密码（至少 6 位）</label><input type="password" id="aPw" autocomplete="new-password"><div class="row"><button class="big alt" id="aNewPw">保存新密码</button></div>${msg}</div>`;return}
+  if(SBU){B.innerHTML=`<div class="form"><b>已登录：${esc(SBU.email||'')}</b><div class="row"><button class="big alt" id="aGoParent">打开家长中心</button></div></div>`;return}
+  if(!SB){B.innerHTML='<div class="form"><p>正在连接服务器……如果一直没有反应，请检查网络后刷新。</p></div>';return}
+  const reg=acctMode==='reg',fg=acctMode==='forgot';
+  B.innerHTML=`${gateMsg?`<div class="gate">${esc(gateMsg)}</div>`:''}
+  <div class="authwrap"><div class="form authbox">
+   ${fg?`<b style="font-size:20px">找回密码</b><p class="note">填写注册用的邮箱，我们会发一封重设密码的邮件。</p>`:`<div class="seg"><button class="${reg?'':'on'}" data-am="login">登录</button><button class="${reg?'on':''}" data-am="reg">注册</button></div>`}
+   <label>家长邮箱</label><input type="text" id="aEmail" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="name@example.com">
+   ${fg?'':`<label>密码${reg?'（至少 6 位）':''}</label><input type="password" id="aPw" autocomplete="${reg?'new-password':'current-password'}">`}
+   ${reg?`<label>家庭昵称（排行榜上显示，不要用真名）</label><input type="text" id="aNick" maxlength="20" placeholder="比如：小雨家">
+   <label class="ckl"><input type="checkbox" id="aOk">我是家长（已满 18 岁）。我同意孩子的昵称、年级和积分显示在排行榜上，可以随时在家长中心关闭。</label>`:''}
+   <div class="row"><button class="big alt" id="${fg?'aSend':reg?'aReg':'aLogin'}" style="flex:1">${fg?'发送邮件':reg?'注册':'登录'}</button></div>
+   ${msg}
+   <div class="row" style="justify-content:space-between">${fg?'<button class="mini" data-am="login">返回登录</button>':reg?'<button class="mini" data-am="login">已经有账号？登录</button>':'<button class="mini" data-am="forgot">忘记密码</button><button class="mini" data-am="reg">没有账号？注册</button>'}</div>
+  </div>
+  <div class="form authside"><b style="font-size:20px">登录后可以使用</b><ul class="feats">${FEATS.map(f=>`<li>${f}</li>`).join('')}</ul>
+   <p class="note">账号由家长注册，孩子不需要自己的账号。${trialLeft()?`没有登录时可以免费体验 ${TRIAL} 次练习，还剩 ${trialLeft()} 次。`:`免费体验的 ${TRIAL} 次练习已经用完。`}</p></div></div>`;
 }
 async function acctAct(id){
-  acctErr='';const v=x=>($(x)||{}).value||'';
+  acctErr='';acctOk='';const v=x=>($(x)||{}).value||'';
+  const busy=$(id);if(busy){busy.disabled=true;busy.dataset.t=busy.textContent;busy.textContent='请稍等…'}
   try{
-    if(id==='aLogin'){const r=await SB.auth.signInWithPassword({email:v('aEmail').trim(),password:v('aPw')});if(r.error)throw r.error;acctMode='login'}
-    else if(id==='aReg'){if(!$('aOk').checked){acctErr='请先勾选家长同意。';drawAcct();return}const nick=v('aNick').trim()||'家长';
+    if(id==='aGoParent'){pTab='acct2';drawParent();replaceTop('parent');return}
+    if(id==='aLogin'){if(!v('aEmail').trim()||!v('aPw')){acctErr='请填写邮箱和密码。';drawAcct();return}const r=await SB.auth.signInWithPassword({email:v('aEmail').trim(),password:v('aPw')});if(r.error)throw r.error;SBU=r.data&&r.data.user||SBU;try{localStorage.setItem('hxseen','1')}catch(e){}sbSync();loggedIn();return}
+    if(id==='aReg'){if(!$('aOk').checked){acctErr='请先勾选家长同意。';drawAcct();return}const nick=v('aNick').trim()||'家长';
       const r=await SB.auth.signUp({email:v('aEmail').trim(),password:v('aPw'),options:{data:{nickname:nick},emailRedirectTo:location.origin+location.pathname}});if(r.error)throw r.error;
-      DB.family=nick;saveDB(false);if(!r.data.session){acctMode='login';acctErr='';drawAcct();$('acctBody').insertAdjacentHTML('afterbegin','<p class="fb ok">注册成功！请到邮箱里点确认链接，然后回来登录。</p>');return}}
-    else if(id==='aForgot'){const em=v('aEmail').trim();if(!em){acctErr='请先填写邮箱。';drawAcct();return}const r=await SB.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});if(r.error)throw r.error;acctErr='';drawAcct();$('acctBody').insertAdjacentHTML('afterbegin','<p class="fb ok">已发送重设密码的邮件，请查收。</p>');return}
-    else if(id==='aNewPw'){const r=await SB.auth.updateUser({password:v('aPw')});if(r.error)throw r.error;acctMode='login';$('acctBody').insertAdjacentHTML('afterbegin','<p class="fb ok">新密码已保存。</p>')}
-    else if(id==='aNickSave'){DB.family=v('aNick').trim().slice(0,20)||'家长';saveDB(false);const r=await SB.from('profiles').update({nickname:DB.family}).eq('id',SBU.id);if(r.error)throw r.error;sbMsg='家庭昵称已保存。'}
-    else if(id==='aSync'){await sbSync()}
-    else if(id==='aOut'){await SB.auth.signOut();SBU=null;acctMode='login';sbMsg=''}
-    else if(id==='aDel'){ask('确定删除这个账号在服务器上的所有数据吗？不能恢复。这台设备上的记录会保留。','删除',async()=>{const r=await SB.from('profiles').delete().eq('id',SBU.id);if(r.error){acctErr=AUTHERR(r.error.message);drawAcct();return}for(const k of DB.kids)delete k.cid;saveDB(false);await SB.auth.signOut();SBU=null;acctBtn();drawAcct()});return}
+      DB.family=nick;saveDB(false);if(!r.data.session){acctMode='login';acctOk='注册成功！请到邮箱里点确认链接，然后回来登录。';drawAcct();return}
+      sbSync();loggedIn();return}
+    if(id==='aSend'){const em=v('aEmail').trim();if(!em){acctErr='请先填写邮箱。';drawAcct();return}const r=await SB.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});if(r.error)throw r.error;acctMode='login';acctOk='已发送重设密码的邮件，请查收（也看看垃圾邮件）。';drawAcct();return}
+    if(id==='aNewPw'){const r=await SB.auth.updateUser({password:v('aPw')});if(r.error)throw r.error;acctMode='login';acctOk='新密码已保存。';if(SBU){pTab='acct2';drawParent();replaceTop('parent');return}drawAcct();return}
   }catch(e){acctErr=AUTHERR(e.message||String(e))}
-  acctBtn();drawAcct();
+  drawAcct();
+}
+/* 家长中心 → 账号 */
+function acctPanel(){
+  if(!SBU)return `<div class="form"><b>还没有登录</b><p class="note">登录后可以多设备同步、参加排行榜。</p><div class="row"><button class="big alt" id="pLogin">登录 / 注册</button></div></div>`;
+  const kids=DB.kids.filter(k=>k.grade<=8);
+  return `<div class="form"><div class="kv"><span>登录邮箱</span><b>${esc(SBU.email||'')}</b></div><div class="kv"><span>同步</span><b id="syncMsg">${esc(sbMsg||'—')}</b><button class="pill" id="aSync">立即同步</button></div></div>
+  <div class="form"><b>家庭昵称</b><p class="note">在家庭榜上显示，也会显示在孩子名字下面。请不要用真名。</p><div class="row" style="margin:0"><input type="text" id="pNick" maxlength="20" value="${esc(DB.family||'')}" style="flex:1"><button class="pill" id="aNickSave">保存</button></div><p class="note" id="nickMsg"></p></div>
+  <div class="form"><b>排行榜</b><p class="note">排行榜上只显示孩子的名字（请用小名）、年级、头像颜色、家庭昵称和积分，不显示邮箱和学习细节。关掉后这个孩子就不出现在排行榜上。</p>
+  ${kids.map(k=>`<label class="ckl"><input type="checkbox" data-kb="${k.id}" ${k.board!==false?'checked':''}>${esc(k.name)}（${GRADES[k.grade]}）参加排行榜</label>`).join('')||'<p class="note">还没有孩子档案。</p>'}</div>
+  <div class="form"><b>修改密码</b><label>新密码（至少 6 位）</label><input type="password" id="pPw" autocomplete="new-password"><div class="row"><button class="pill" id="aPwSave">保存新密码</button></div><p class="note" id="pwMsg"></p></div>
+  <div class="form"><b>退出登录</b><p class="note">退出后，这台设备上的记录还在；没有登录时只能体验 ${TRIAL} 次练习。如果这是别人的设备，请到「数据」里选择“退出并清除这台设备上的数据”。</p><div class="row"><button class="pill" id="aOut">退出登录</button></div></div>
+  <div class="form danger"><b>注销账号</b><p class="note">永久删除这个账号，以及服务器上的家庭昵称、孩子昵称、积分和同步的学习记录。这台设备上的记录会保留。不能恢复。</p><div class="row"><button class="pill dangerbtn" id="aDelAcct">注销账号</button></div></div>`;
+}
+/* 家长中心 → 数据 */
+function dataPanel(){
+  return `<div class="form"><b>备份</b><p class="note">${SBU?'已登录：记录会自动同步到账号。':'所有记录保存在这台设备上。'}也可以导出一份备份文件自己保存。</p><div class="row"><button class="big alt" id="bExp">导出备份文件</button><button class="pill" id="bCopy">复制备份内容</button></div><p class="note" id="bMsg"></p></div>
+  <div class="form"><b>从备份恢复</b><p class="note">会用备份里的内容替换这台设备上的全部数据${SBU?'，并同步到账号':''}。</p><label>选择备份文件</label><input type="file" id="bFile" accept=".json,application/json"><label>或者粘贴备份内容</label><textarea id="bTxt" placeholder="把复制的备份内容粘贴到这里"></textarea><div class="row"><button class="pill" id="bImp">导入粘贴的内容</button></div></div>
+  <div class="form danger"><b>删除数据</b>
+   ${SBU?`<p class="note"><b>退出并清除这台设备上的数据</b>：适合在别人的设备上用过之后。账号里的数据不受影响，下次登录会恢复。</p><div class="row"><button class="pill dangerbtn" id="dLocalOut">退出并清除这台设备上的数据</button></div>
+   <p class="note" style="margin-top:16px"><b>删除云端数据</b>：删除服务器上的孩子昵称、积分和同步的记录，账号保留，排行榜上的分数会清零。这台设备上的记录会保留，下次同步时重新上传（积分从零开始）。</p><div class="row"><button class="pill dangerbtn" id="dCloud">删除云端数据</button></div>`
+   :`<p class="note">删除这台设备上所有孩子的档案、推荐任务、学习记录、错题本和积分。不能恢复，建议先导出备份。</p><div class="row"><button class="pill dangerbtn" id="dLocal">删除这台设备上的全部数据</button></div>`}
+   <p class="note" style="margin-top:16px">只删除某一个孩子：到「孩子档案」里操作。</p></div>`;
+}
+function wipeLocal(){for(const k of ['hx4','hx'])try{localStorage.removeItem(k)}catch(e){}DB={v:4,ts:Date.now(),kids:[],cur:null,data:{}};ST=null;pKid=null}
+async function parentAct(id){
+  const v=x=>($(x)||{}).value||'';
+  try{
+    if(id==='pLogin'){needLogin('',`parent`);return true}
+    if(id==='aSync'){$('syncMsg').textContent='同步中…';await sbSync();return true}
+    if(id==='aNickSave'){DB.family=v('pNick').trim().slice(0,20)||'家长';saveDB(false);const r=await SB.from('profiles').update({nickname:DB.family}).eq('id',SBU.id);$('nickMsg').textContent=r.error?'没有保存成功，请检查网络。':'已保存。';return true}
+    if(id==='aPwSave'){const p=v('pPw');if(p.length<6){$('pwMsg').textContent='密码至少要 6 位。';return true}const r=await SB.auth.updateUser({password:p});$('pwMsg').textContent=r.error?AUTHERR(r.error.message):'新密码已保存，下次登录用新密码。';if(!r.error)$('pPw').value='';return true}
+    if(id==='aOut'){ask('退出登录吗？这台设备上的记录会保留。','退出登录',async()=>{await SB.auth.signOut();SBU=null;drawWho();show('who')});return true}
+    if(id==='aDelAcct'){ask('确定注销账号吗？服务器上这个家庭的所有数据都会被永久删除，不能恢复。这台设备上的记录会保留。','永久注销',async()=>{
+      let r=await SB.rpc('delete_me');let full=!r.error;
+      if(r.error){r=await SB.from('profiles').delete().eq('id',SBU.id);if(r.error){alertMsg('注销没有成功：'+AUTHERR(r.error.message));return}}
+      for(const k of DB.kids)delete k.cid;delete DB.acct;saveDB(false);await SB.auth.signOut();SBU=null;drawWho();show('who');
+      alertMsg(full?'账号已注销，服务器上的数据已全部删除。':'服务器上的数据已删除。登录邮箱暂时还在，需要管理员运行数据库更新后才能彻底注销。')});return true}
+    if(id==='dLocal'){ask('确定删除这台设备上的全部数据吗？所有孩子的档案和记录都会被永久删除，不能恢复。','永久删除',()=>{wipeLocal();drawWho();show('who');alertMsg('已删除这台设备上的全部数据。')});return true}
+    if(id==='dLocalOut'){ask('退出登录，并清除这台设备上的全部数据？账号里的数据不受影响，下次登录会恢复。','退出并清除',async()=>{await SB.auth.signOut();SBU=null;wipeLocal();drawWho();show('who')});return true}
+    if(id==='dCloud'){ask('确定删除服务器上的数据吗？孩子昵称、积分和同步的记录都会被删除，排行榜分数清零。账号和这台设备上的记录会保留。','删除云端数据',async()=>{
+      const r=await SB.from('kids').delete().eq('family_id',SBU.id);const r2=await SB.from('app_state').delete().eq('family_id',SBU.id);
+      if(r.error||r2.error){alertMsg('没有删除成功，请检查网络后再试。');return}
+      for(const k of DB.kids){delete k.cid;const D=DB.data[k.id];if(D&&D.pts)D.pts.q=[]}saveDB(false);sbMsg='云端数据已删除';drawParent();alertMsg('服务器上的数据已删除。以后同步时会重新上传孩子档案和学习记录，积分从零开始。')});return true}
+  }catch(e){alertMsg(AUTHERR(e.message||String(e)));return true}
+  return false;
 }
 async function drawBoard(){
   const B=$('boardBody');
   if(!sbOn()){B.innerHTML='<p>排行榜还没有开通。</p>';return}
-  if(!SBU){B.innerHTML='<p>排行榜需要家长先登录账号。</p><button class="big alt" id="bLogin">去登录</button>';return}
-  if(bGrade===null&&kid())bGrade=kid().grade;
-  B.innerHTML=`<div class="tabs">${[['kid','孩子榜'],['family','家庭榜']].map(([k,n])=>`<button class="chip${bKind===k?' on':''}" data-bk="${k}">${n}</button>`).join('')}<span style="width:12px"></span>${[['week','本周'],['all','总榜']].map(([k,n])=>`<button class="chip${bPer===k?' on':''}" data-bp="${k}">${n}</button>`).join('')}
-  ${bKind==='kid'?`<select id="bGrade" style="font-size:16px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"><option value="-1">全部年级</option>${GRADES.map((g,i)=>`<option value="${i}"${i===bGrade?' selected':''}>${g}</option>`).join('')}</select>`:''}</div><div id="bList"><p class="note">正在加载……</p></div>`;
+  if(!SBU){B.innerHTML=SB?'<div class="form"><p>排行榜需要家长先登录。</p><button class="big alt" id="bLogin">登录 / 注册</button></div>':'<div class="form"><p>正在连接服务器……没有网络时看不到排行榜。</p></div>';return}
+  if(bGrade===null)bGrade=kid()?kid().grade:-1;
+  B.innerHTML=`<div class="tabs"><div class="seg">${[['kid','孩子榜'],['family','家庭榜']].map(([k,n])=>`<button class="${bKind===k?'on':''}" data-bk="${k}">${n}</button>`).join('')}</div><div class="seg">${[['week','本周'],['all','总榜']].map(([k,n])=>`<button class="${bPer===k?'on':''}" data-bp="${k}">${n}</button>`).join('')}</div>
+  ${bKind==='kid'?`<select id="bGrade" class="sel"><option value="-1">全部年级</option>${GRADES.map((g,i)=>`<option value="${i}"${i===bGrade?' selected':''}>${g}</option>`).join('')}</select>`:''}</div><div id="bList"><p class="note">正在加载……</p></div>`;
   const r=bKind==='kid'?await SB.rpc('kid_board',{period:bPer,grade_filter:bGrade>=0?bGrade:null}):await SB.rpc('family_board',{period:bPer});
   const L=$('bList');if(!L)return;
-  if(r.error){L.innerHTML=`<p class="fb no">加载失败：${esc(r.error.message)}</p>`;return}
+  if(r.error){L.innerHTML=`<p class="fb no">加载失败：${esc(AUTHERR(r.error.message))}</p>`;return}
   const rows=r.data||[];
   if(!rows.length){L.innerHTML=`<p class="note">${bPer==='week'?'这周':'目前'}还没有人上榜。做题、完成任务、打卡都能得到积分！</p>`;return}
   L.innerHTML=`<div class="blist">${rows.map(x=>`<div class="brow${x.mine?' me':''}"><span class="rk rk${Math.min(x.rank,4)}">${x.rank}</span>${bKind==='kid'?`<i class="bav" style="background:${/^#[0-9a-f]{6}$/i.test(x.color)?x.color:'#1f6feb'}">${esc(String(x.nickname).slice(0,1))}</i><span class="bn"><b>${esc(x.nickname)}</b><small>${GRADES[x.grade]||''} · ${esc(x.family)}${x.days>1?` · 学习 ${x.days} 天`:''}</small></span>`:`<span class="bn"><b>${esc(x.family)}</b><small>${x.kids} 个孩子参加</small></span>`}<span class="bp">${x.points}<small> 分</small></span></div>`).join('')}</div><p class="note">${bPer==='week'?'本周从星期一开始计算。':''}只显示参加排行榜的孩子，最多显示前 100 名。</p>`;
@@ -1303,21 +1395,44 @@ function addPts(p,why){
 }
 const STAR='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="#ffd23f" stroke="#e0a800" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 
-/* ---------- 页面切换 ---------- */
+/* ---------- 页面切换（支持浏览器和 iPad 的返回手势） ---------- */
 const SECS=['who','kid','home','quiz','result','parent','acct','board'];
-function show(id){
+let STK=['who'],navLock=0,pend=[],HIST=true;
+function paint(id,keep){
   for(const s of SECS)$(s).classList.toggle('hide',s!==id);
-  const k=kid(),inKid=k&&id!=='who'&&id!=='parent';
+  const k=kid(),inKid=k&&['kid','home','quiz','result','board'].includes(id);
   $('kidchip').classList.toggle('hide',!inKid);
   if(inKid)$('kidchip').innerHTML=`<i style="background:${k.color}">${esc(k.name.slice(0,1))}</i><span>${esc(k.name)}</span>`;
-  $('home-btn').classList.toggle('hide',!(k&&id!=='kid'&&id!=='who'));
-  $('home-btn').textContent=id==='parent'?'返回':'首页';
-  $('who-btn').classList.toggle('hide',id==='who');{const b=$('acct-btn');b.classList.toggle('hide',!sbOn()||id==='quiz');b.textContent=SBU?'我的账号':'登录'}
-  if(!k&&(id==='acct'||id==='board')){$('home-btn').classList.add('hide')}$('who-btn').textContent=(id==='parent'||id==='acct'||id==='board')&&!k?'返回':'换人';
-  window.scrollTo(0,0);
+  const bb=$('back-btn');bb.classList.toggle('hide',id==='who'||id==='quiz');bb.textContent=id==='kid'?'‹ 换人':'‹ 返回';
+  const ab=$('acct-btn');ab.classList.toggle('hide',['quiz','parent','acct'].includes(id));ab.textContent=sbOn()&&!member()?'家长登录':'家长中心';
+  if(!keep)window.scrollTo(0,0);
 }
+function hpush(){const n=STK.length-1,f=()=>{try{history.pushState({fp:n},'')}catch(e){HIST=false}};if(navLock)pend.push(f);else f()}
+function show(id){
+  const cur=STK[STK.length-1];
+  if(id===cur){paint(id);return}
+  const i=STK.lastIndexOf(id);
+  if(i>=0){const n=STK.length-1-i;STK.length=i+1;if(HIST){navLock++;setTimeout(()=>{if(navLock){navLock=0;flush()}},1500);history.go(-n)}paint(id);return}
+  if((cur==='quiz'&&id==='result')||(cur==='result'&&id==='quiz')){replaceTop(id);return}
+  STK.push(id);hpush();paint(id);
+}
+function flush(){const f=pend;pend=[];f.forEach(x=>x())}
+function replaceTop(id){const i=STK.lastIndexOf(id);if(i>=0&&i<STK.length-1){show(id);return}STK[STK.length-1]=id;try{history.replaceState({fp:STK.length-1},'')}catch(e){}paint(id)}
+function drawPage(id){
+  if((id==='kid'||id==='home'||id==='result')&&!ST)id='who';
+  if(id==='who')drawWho();else if(id==='kid')drawKid();else if(id==='home')drawHome();else if(id==='parent')drawParent();else if(id==='acct')drawAcct();else if(id==='board')drawBoard();
+  return id}
+function goBack(){const cur=visible();if(cur==='quiz'){leaveQuiz();return}if(STK.length>1&&HIST){history.back();return}const up={kid:'who',home:'kid',result:'kid',board:kid()?'kid':'who'}[cur]||(kid()?'kid':'who');STK.length=Math.max(1,STK.length-1);drawPage(up);STK[STK.length-1]=up;paint(up)}
+addEventListener('popstate',e=>{
+  if(navLock){navLock--;if(!navLock)flush();return}
+  const n=e.state&&e.state.fp!=null?e.state.fp:0,top=STK.length-1;
+  if(n>=top){try{history.replaceState({fp:top},'')}catch(x){}return}
+  if(!$('modal').classList.contains('hide'))$('modal').classList.add('hide');
+  if(STK[top]==='quiz'){hpush();leaveQuiz();return}
+  stopAudio();STK.length=n+1;const id=drawPage(STK[n]);STK[n]=id;paint(id);
+});
 const visible=()=>SECS.find(s=>!$(s).classList.contains('hide'));
-function refresh(){const v=visible();if(v==='acct'){drawAcct();return}if(v==='board'){drawBoard();return}if(v==='who')drawWho();else if(!ST){drawWho();show('who')}else if(v==='kid')drawKid();else if(v==='home')drawHome();else if(v==='parent')drawParent()}
+function refresh(){const v=visible();if(v==='quiz'||v==='result')return;const id=drawPage(v);if(id!==v)replaceTop(id)}
 function ask(msg,ok,cb,no,ncb){$('mNo').classList.remove('hide');$('mNo').textContent=no||'取消';$('mMsg').textContent=msg;$('mOk').textContent=ok;$('modal').classList.remove('hide');$('mOk').onclick=()=>{$('modal').classList.add('hide');cb()};$('mNo').onclick=()=>{$('modal').classList.add('hide');if(ncb)ncb()}}
 function pickKid(id){{const K=DB.kids.find(k=>k.id===id);if(K&&K.grade>8){ask(`「${K.name}」是成人档案，成人内容已经移除。请在家长区把年级改成孩子的年级，或者删除这个档案。`,'去家长区',()=>{pKid=id;pTab='kid';drawParent();show('parent')});return}}DB.cur=id;ST=DB.data[id];for(const k in ST.book)if(ST.book[k].q.t==='speak')delete ST.book[k];setGR(kid().grade);saveDB(false);drawKid();show('kid')}
 
@@ -1339,9 +1454,10 @@ function drawKid(){
   $('kidHi').textContent=`${k.name}，${d.getHours()<12?'早上好':d.getHours()<18?'下午好':'晚上好'}！`;
   $('kidDate').textContent=`${d.getMonth()+1}月${d.getDate()}日 星期${WD[d.getDay()]}`;
   {const P=ptsOf(),L=lvlOf(P.t),sk=streakOf();$('kidPts').innerHTML=`${STAR}<b>${P.t}</b> 积分 <span class="lv">${L.name}</span><span>本周 ${P.w} 分</span><span>连续学习 ${sk} 天</span>${L.next?`<span class="note" style="margin:0">再得 ${L.next[0]-P.t} 分升级为「${L.next[1]}」</span>`:''}<button class="pill" id="boardBtn" style="margin-left:auto">排行榜</button>`}
+  $('kidTrial').innerHTML=trialBar();
   const done=tt.filter(t=>doneToday(t).length).length;
   $('kidProg').style.width=(tt.length?done/tt.length*100:0)+'%';
-  $('kidProgT').textContent=tt.length?(done===tt.length?`推荐任务全部完成啦！一共 ${tt.length} 项。`:`推荐任务完成了 ${done} / ${tt.length} 项`):'今天没有推荐任务，可以自己选想做的事。';
+  $('kidProgT').textContent=tt.length?(done===tt.length?`推荐任务全部完成啦！一共 ${tt.length} 项。`:`推荐任务完成了 ${done} / ${tt.length} 项`):(member()?'今天没有推荐任务，可以自己选想做的事。':'家长登录后可以设置每天的推荐任务。现在可以自己选想做的事。');
   $('kidTasks').innerHTML=tt.map(t=>{const ev=doneToday(t),ok=ev.length>0;
     if(t.k==='p'){const best=ok?Math.max(...ev.map(e=>Math.round(e.c/e.n*100))):0;return `<div class="task${ok?' done':''}"><span class="ck">${ok?'✓':''}</span><div class="tx"><b>${esc(taskTitle(t))}</b><small>${ok?`已完成 ${ev.length} 次，最好 ${best} 分`:'做完自动打勾'}</small></div><button class="big ${ok?'alt':''}" data-run="${t.id}">${ok?'再练一次':'开始'}</button></div>`}
     return `<div class="task${ok?' done':''}"><span class="ck">${ok?'✓':''}</span><div class="tx"><b>${esc(t.title)}</b><small>${ok?`${hm(ev[0].ts)} 完成`:'做完了就点右边'}</small></div>${ok?'':`<button class="big" data-tick="${t.id}">我完成了</button>`}</div>`}).join('')||'';
@@ -1350,6 +1466,7 @@ function drawKid(){
   $('kidCheer').innerHTML=own?`<div class="cheer">今天自己多完成了 ${own} 项，真了不起！</div>`:'';
   $('kidLog').innerHTML=lg.length?lg.map(e=>`<div><time>${hm(e.ts)}</time><span style="flex:1">${esc(e.title)}${e.own?'<span class="tag">自选</span>':''}</span><span>${e.k==='p'?`${e.c}/${e.n} · ${e.min} 分钟`:'✓'}</span></div>`).join(''):'<p class="note">还没有记录，开始今天的第一项吧！</p>';
 }
+function trialBar(){if(member())return '';const n=trialLeft();return `<div class="trialbar"><span>${n?`体验模式：还可以免费练习 <b>${n}</b> 次。`:'免费体验的练习次数已经用完。'}家长登录后不限次数，记录也不会丢。</span><button class="pill" data-login="1">家长登录</button></div>`}
 function runTask(t){
   subj=t.subj;const all=topicsFor(subj,GR).T;if(!all.length){alertMsg('这个年级暂时没有这项内容，请家长在家长区调整推荐任务。');return}let T=all.filter(x=>t.topics.includes(x.id));if(!T.length)T=all;
   curTask=t.id;
@@ -1360,6 +1477,7 @@ function runTask(t){
 
 /* ---------- 自由练习首页 ---------- */
 function drawHome(){
+  $('homeTrial').innerHTML=trialBar();
   const SL=subjsFor(GR);if(!SL.includes(subj))subj=SL[0];const TF=topicsFor(subj,GR);
   $('gNote').innerHTML=TF.from!==GR?`<div class="gnote">${GRADES[GR]}的${SUBJ[subj].name}内容正在制作中，先显示${GRADES[TF.from]}的内容。</div>`:'';
   $('subjs').innerHTML=SL.map(k=>[k,SUBJ[k]]).map(([k,s])=>`<button class="sj${k===subj?' on':''}" data-s="${k}" style="${k===subj?'background:'+s.c:''}">${s.name}<small>${s.en}</small></button>`).join('');
@@ -1388,23 +1506,25 @@ function smartBuild(T,n){
 }
 function reviewBuild(n){const items=bookOf(subj).sort((a,b)=>a[1].due-b[1].due).slice(0,Math.max(n,10));return shuf(items.map(([k,b])=>({...b.q,fromBook:k})))}
 let runLevel=2;
-function start(list,m,lv){if(!list.length)return;sessPts=0;qs=list.map(q=>{const c={...q};for(const k of RT)delete c[k];return c});idx=0;correct=0;mode=m||'normal';runLevel=lv??level;t0=Date.now();restShown=false;show('quiz');render()}
+function start(list,m,lv){if(!list.length)return;if(!member()){if(!trialLeft()){needLogin(`免费体验的 ${TRIAL} 次练习已经用完。请家长登录或注册，就可以继续练习，记录也会保存在账号里。`);return}useTrial()}sessPts=0;qs=list.map(q=>{const c={...q};for(const k of RT)delete c[k];return c});idx=0;correct=0;mode=m||'normal';runLevel=lv??level;t0=Date.now();restShown=false;show('quiz');render()}
 
 /* ---------- 家长区 ---------- */
 let pKid=null,pTab='tasks',F=null;
 const newF=()=>({k:'p',subj:'math',mode:'smart',topics:[],level:2,count:20,title:'',days:ALLD.slice()});
 function drawParent(){
-  if(!DB.kids.length){$('pKids').innerHTML='';$('pTabs').innerHTML='';nk={name:'',grade:4,color:COLORS[0]};$('pBody').innerHTML=kidForm('kNew','先添加孩子吧','添加');return}
+  const TABS=[['tasks','推荐任务'],['stats','学习统计'],['kid','孩子档案']].concat(sbOn()?[['acct2','账号']]:[]).concat([['data','数据']]);
+  if(pTab!=='add'&&!TABS.some(t=>t[0]===pTab))pTab='tasks';
+  $('pTabs').innerHTML=TABS.map(([k,n])=>`<button class="${k===pTab||(pTab==='add'&&k==='kid')?'on':''}" data-pt="${k}">${n}</button>`).join('');
+  if(pTab==='acct2'||pTab==='data'){$('pKids').innerHTML='';$('pBody').innerHTML=pTab==='acct2'?acctPanel():dataPanel();return}
+  if(!DB.kids.length){$('pKids').innerHTML='';nk={name:'',grade:4,color:COLORS[0]};$('pBody').innerHTML=kidForm('kNew','先添加孩子吧','添加');return}
   if(!DB.kids.some(k=>k.id===pKid))pKid=DB.cur&&kid()?DB.cur:DB.kids[0].id;
   if(!F)F=newF();
-  $('pKids').innerHTML=DB.kids.map(k=>`<button class="pill${k.id===pKid?' on':''}" data-pk="${k.id}">${esc(k.name)}</button>`).join('')+`<button class="pill" data-pk="+">＋ 添加学习者</button>`;
-  $('pTabs').innerHTML=[['tasks','推荐任务'],['stats','学习统计'],['kid','孩子档案'],['backup','数据备份']].map(([k,n])=>`<button class="chip${k===pTab?' on':''}" data-pt="${k}">${n}</button>`).join('');
+  $('pKids').innerHTML=DB.kids.map(k=>`<button class="pill${k.id===pKid?' on':''}" data-pk="${k.id}">${esc(k.name)}</button>`).join('')+`<button class="pill" data-pk="+">＋ 添加孩子</button>`;
   const D=DB.data[pKid],K=DB.kids.find(k=>k.id===pKid);
   if(pTab==='add'){nk={name:'',grade:4,color:COLORS[0]};$('pBody').innerHTML=kidForm('kNew','添加学习者','添加');return}
   if(pTab==='tasks')$('pBody').innerHTML=tasksPanel(D,K);
   else if(pTab==='stats')$('pBody').innerHTML=statsPanel(D,K);
   else if(pTab==='kid'){nk={...K};$('pBody').innerHTML=kidForm('kEdit',`${esc(K.name)}的档案`,'保存')+`<div class="row"><button class="mini" id="kDel" style="color:var(--red)">删除这个孩子和他的全部记录</button></div>`}
-  else $('pBody').innerHTML=backupPanel();
 }
 function tasksPanel(D,K){
   const SL=subjsFor(K.grade);if(!SL.includes(F.subj)){F.subj=SL[0];F.topics=[]}const S={t:topicsFor(F.subj,K.grade).T};
@@ -1448,11 +1568,6 @@ function statsPanel(D,K){
    <h2>学习记录</h2>${rec.length?`<table class="rec"><tr><th>时间</th><th>内容</th><th>结果</th><th>来源</th></tr>${rec.map(e=>`<tr><td>${e.d.slice(5)} ${hm(e.ts)}</td><td>${esc(e.title)}</td><td>${e.k==='p'?`${e.c}/${e.n}，${e.min} 分钟`:'完成'}</td><td>${e.own?'自选':'推荐'}</td></tr>`).join('')}</table>`:'<p class="note">还没有记录。</p>'}
    <p class="note">学习记录只增不改，孩子和家长都不能删除单条记录。</p>`;
 }
-function backupPanel(){
-  return `<h2>数据备份</h2><p>所有孩子的档案、推荐任务、学习记录和错题本都保存在这台设备上${REF?'，同时同步到您的 Claude 账号':''}。建议每隔一段时间导出一次备份，换设备或浏览器数据被清除时可以恢复。</p>
-  <div class="form"><b>导出</b><div class="row"><button class="big alt" id="bExp">导出备份文件</button><button class="pill" id="bCopy">复制备份内容</button></div><p class="note" id="bMsg"></p></div>
-  <div class="form"><b>导入</b><p class="note">导入会用备份里的内容替换这台设备上的全部数据。</p><label>选择备份文件</label><input type="file" id="bFile" accept=".json,application/json"><label>或者粘贴备份内容</label><textarea id="bTxt" placeholder="把复制的备份内容粘贴到这里"></textarea><div class="row"><button class="pill" id="bImp">导入粘贴的内容</button></div></div>`;
-}
 let DL=null;if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
 function doExport(){
   const txt=JSON.stringify(DB),fn=`学习记录备份 ${ymd()}.json`,msg=m=>{$('bMsg').textContent=m};
@@ -1464,7 +1579,7 @@ function doImport(txt){
   let p;try{p=JSON.parse(txt)}catch(e){alertMsg('备份内容不完整，无法导入。');return}
   if(p&&!p.kids&&p.m)p=migrate(p);
   if(!p||!Array.isArray(p.kids)||!p.data){alertMsg('这不是本应用的备份内容。');return}
-  ask(`备份里有 ${p.kids.length} 个孩子的记录。导入会替换这台设备上现在的全部数据，确定吗？`,'导入',()=>{DB=p;DB.cur=null;ST=null;saveDB(true);drawWho();show('who')});
+  ask(`备份里有 ${p.kids.length} 个孩子的记录。导入会替换这台设备上现在的全部数据，确定吗？`,'导入',()=>{DB=p;DB.cur=null;ST=null;if(SBU)DB.acct=SBU.id;saveDB(true);drawWho();show('who');if(SBU)sbSync()});
 }
 function alertMsg(m){ask(m,'知道了',()=>{});$('mNo').classList.add('hide')}
 
@@ -1775,9 +1890,10 @@ function logSession(partial){
 }
 function leaveQuiz(){
   const d=qs.filter(x=>x.done).length;
-  const go=()=>{if(d)logSession(true);curTask=null;stopAudio();drawKid();show('kid')};
-  if(d===qs.length){go();return}
-  ask(d?`这次练习还没做完（做了 ${d} / ${qs.length} 题）。回到首页吗？做过的题会记录下来。`:'这次练习还没开始做，回到首页吗？','回到首页',go,'继续做');
+  const prev=STK[STK.length-2]==='home'?'home':'kid';
+  const go=()=>{if(d)logSession(true);curTask=null;stopAudio();if(prev==='home')drawHome();else drawKid();show(prev)};
+  if(!d||d===qs.length){go();return}
+  ask(d?`这次练习还没做完（做了 ${d} / ${qs.length} 题）。先离开吗？做过的题会记录下来。`:'','先离开',go,'继续做');
 }
 
 function star(on){return `<svg width="64" height="64" viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="${on?'#ffd23f':'none'}" stroke="${on?'#e0a800':'#a9b6d3'}" stroke-width="1.5" stroke-linejoin="round"/></svg>`}
@@ -1803,7 +1919,7 @@ function finish(){
 }
 
 /* ---------- 事件 ---------- */
-$('kids').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){pickKid(b.dataset.k);return}if(e.target.closest('#kAddBtn')){nk={name:'',grade:4,color:COLORS[0]};$('addKid').innerHTML=kidForm('kNew','添加学习者','添加');$('kNew').scrollIntoView({behavior:'smooth'})}});
+$('kids').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){pickKid(b.dataset.k);return}if(e.target.closest('#kAddBtn')){if(DB.kids.length&&!gate('添加更多孩子需要家长登录。',null))return;nk={name:'',grade:4,color:COLORS[0]};$('addKid').innerHTML=kidForm('kNew','添加学习者','添加');$('kNew').scrollIntoView({behavior:'smooth'})}});
 document.addEventListener('click',e=>{
   const sw=e.target.closest('.sw');if(sw){sw.parentElement.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===sw));return}
   const ks=e.target.closest('.kSave');if(!ks)return;
@@ -1813,19 +1929,22 @@ document.addEventListener('click',e=>{
   const id=addKid(f);
   if(visible()==='parent'){pKid=id;pTab='tasks';drawParent()}else pickKid(id);
 });
-$('toParent1').onclick=$('toParent2').onclick=()=>{pKid=DB.cur;pTab='tasks';drawParent();show('parent')};
-$('who-btn').onclick=()=>{stopAudio();drawWho();show('who')};
-$('acct-btn').onclick=()=>{acctErr='';drawAcct();show('acct')};
+const PACT=new Set(['pLogin','aSync','aNickSave','aPwSave','aOut','aDelAcct','dLocal','dLocalOut','dCloud']);
+function openParent(tab){pKid=DB.cur||pKid;if(tab)pTab=tab;if(!gate('家长中心需要登录：设置推荐任务、看学习统计、管理账号和数据。','parent'))return;drawParent();show('parent')}
+$('toParent1').onclick=$('toParent2').onclick=()=>openParent('tasks');
+$('back-btn').onclick=goBack;
+document.addEventListener('click',e=>{if(e.target.closest('[data-login]'))needLogin('',null)});
+$('acct-btn').onclick=()=>{if(sbOn()&&!member()){needLogin('',null);return}openParent(DB.cur?'tasks':(sbOn()?'acct2':'tasks'))};
 $('acctBody').addEventListener('click',e=>{const m=e.target.closest('[data-am]');if(m){acctMode=m.dataset.am;acctErr='';drawAcct();return}const b=e.target.closest('button[id]');if(b)acctAct(b.id)});
-$('acctBody').addEventListener('change',e=>{const c=e.target.closest('[data-kb]');if(c){const K=DB.kids.find(k=>k.id===c.dataset.kb);if(K){K.board=c.checked;saveDB(false);sbSync()}}});
-$('boardBody').addEventListener('click',e=>{if(e.target.closest('#bLogin')){drawAcct();show('acct');return}const k=e.target.closest('[data-bk]');if(k){bKind=k.dataset.bk;drawBoard();return}const p=e.target.closest('[data-bp]');if(p){bPer=p.dataset.bp;drawBoard()}});
+$('pBody').addEventListener('change',e=>{const c=e.target.closest('[data-kb]');if(c){const K=DB.kids.find(k=>k.id===c.dataset.kb);if(K){K.board=c.checked;saveDB(false);sbSync()}}});
+$('acctBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){const b=$('acctBody').querySelector('.big');if(b)b.click()}});
+$('boardBody').addEventListener('click',e=>{if(e.target.closest('#bLogin')){needLogin('','board');return}const k=e.target.closest('[data-bk]');if(k){bKind=k.dataset.bk;drawBoard();return}const p=e.target.closest('[data-bp]');if(p){bPer=p.dataset.bp;drawBoard()}});
 $('boardBody').addEventListener('change',e=>{if(e.target.id==='bGrade'){bGrade=+e.target.value;drawBoard()}});
-$('kid').addEventListener('click',e=>{if(e.target.closest('#boardBtn')){bGrade=null;drawBoard();show('board')}});
+$('kid').addEventListener('click',e=>{if(e.target.closest('#boardBtn')){if(!gate('排行榜需要家长登录后才能看。','board'))return;bGrade=null;drawBoard();show('board')}});
 $('homeBack').onclick=()=>{drawKid();show('kid')};
 $('quitQ').onclick=()=>leaveQuiz();
 $('sndBtn').onclick=()=>{SND=!SND;try{localStorage.setItem('hxsnd',SND?'1':'0')}catch(e){}sndIcon();if(SND)sfx.ok()};sndIcon();
 $('dots').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)goTo(+b.dataset.q)});
-$('home-btn').onclick=()=>{if(visible()==='quiz'){leaveQuiz();return}stopAudio();if(!kid()){drawWho();show('who');return}if(kid()&&ST){drawKid();show('kid')}else{drawWho();show('who')}};
 $('backKid').onclick=()=>{drawKid();show('kid')};
 $('freeBtn').onclick=()=>{drawHome();show('home')};
 $('kidTasks').addEventListener('click',e=>{
@@ -1834,9 +1953,10 @@ $('kidTasks').addEventListener('click',e=>{
 });
 $('ownChips').addEventListener('click',e=>{const c=e.target.closest('[data-own]');if(!c)return;$('ownIn').value=c.dataset.own});
 $('ownAdd').onclick=()=>{const v=$('ownIn').value.trim();if(!v){$('ownIn').focus();return}logEv({k:'t',tid:null,own:true,title:v});addPts(2,'自选打卡');$('ownIn').value='';sfx.ok();confetti(24);drawKid()};
-$('pKids').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;if(b.dataset.pk==='+'){pTab='add'}else{pKid=b.dataset.pk;if(pTab==='add')pTab='tasks'}F=null;drawParent()});
+$('pKids').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;if(b.dataset.pk==='+'){if(!gate('添加更多孩子需要家长登录。','parent'))return;pTab='add'}else{pKid=b.dataset.pk;if(pTab==='add')pTab='tasks'}F=null;drawParent()});
 $('pTabs').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!b)return;pTab=b.dataset.pt;drawParent()});
 $('pBody').addEventListener('click',e=>{
+  {const bt=e.target.closest('button[id]');if(bt&&PACT.has(bt.id)){parentAct(bt.id);return}}
   const D=DB.data[pKid];let b;
   if(b=e.target.closest('[data-f]')){const f=b.dataset.f,v=b.dataset.v;if(f==='title'){F.title=v}else F[f]=f==='level'?+v:v;if(f==='subj')F.topics=[];if(f==='mode'&&v==='pick'&&!F.topics.length){const K=DB.kids.find(k=>k.id===pKid);F.topics=[topicsFor(F.subj,K.grade).T[0].id]}drawParent();return}
   if(b=e.target.closest('[data-ft]')){const id=b.dataset.ft;F.topics=F.topics.includes(id)?F.topics.filter(x=>x!==id):F.topics.concat(id);drawParent();return}
@@ -1916,7 +2036,7 @@ document.addEventListener('keydown',e=>{
 });
 try{speechSynthesis.getVoices()}catch(e){}
 try{if('serviceWorker' in navigator&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-DB.cur=null;drawWho();show('who');
+DB.cur=null;drawWho();try{history.replaceState({fp:0},'')}catch(e){HIST=false}paint('who');
 sbInit();
 }
 
