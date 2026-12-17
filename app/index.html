@@ -1169,7 +1169,7 @@ const bookOf=(s,D)=>Object.entries((D||ST).book).filter(([k,b])=>b.q.subj===s);
 const dueOf=s=>bookOf(s).filter(([k,b])=>b.due<=Date.now());
 
 /* ---------- 账号与排行榜（Supabase） ---------- */
-const CFG=window.FP_CONFIG||{},sbOn=()=>!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
+const CFG=Object.assign({},window.FP_CONFIG||{});CFG.supabaseUrl=String(CFG.supabaseUrl||'').trim().replace(/\/(rest|auth)\/v1.*$/,'').replace(/\/+$/,'');CFG.supabaseAnonKey=String(CFG.supabaseAnonKey||'').trim();const sbOn=()=>!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
 let SB=null,SBU=null,sbBusy=false,sbTimer=null,sbMsg='',acctMode='login',acctErr='',bKind='kid',bPer='week',bGrade=null;
 const uuid4=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}

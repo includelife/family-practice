@@ -4,6 +4,6 @@
 //   supabaseAnonKey  = anon public key（这是公开密钥，可以放在网页里；数据安全由数据库规则保证）
 // 两个都留空时，网页里不会显示账号和排行榜。
 window.FP_CONFIG = {
-  supabaseUrl: 'https://tepwsystfvuqhuzwawcl.supabase.co/rest/v1/',
+  supabaseUrl: 'https://tepwsystfvuqhuzwawcl.supabase.co',
   supabaseAnonKey: 'sb_publishable_R8tQ7UZWknbGoAKltvUPvA_2-_zhCAb'
 };
