@@ -33,7 +33,7 @@ header p{margin:4px 0 0;opacity:.85;font-size:16px}
 <header><div class="hw">
   <svg class="logo" width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><rect x="4" y="8" width="64" height="58" rx="12" fill="#ffd23f"/><rect x="4" y="8" width="64" height="16" rx="8" fill="#ff5a5f"/><text x="36" y="56" text-anchor="middle" font-size="26" font-weight="700" fill="#14213d">学</text></svg>
   <div style="flex:1"><h1>家庭练习</h1><p>每天的推荐任务 · 自由练习 · 学习记录 · 数学 语文 英语 法语</p></div>
-  <span id="kidchip" class="hide"></span><button id="home-btn" class="hb hide">今天的任务</button><button id="who-btn" class="hb hide">换人</button>
+  <span id="kidchip" class="hide"></span><button id="home-btn" class="hb hide">今天的任务</button><button id="acct-btn" class="hb hide">登录</button><button id="who-btn" class="hb hide">换人</button>
 </div></header>
 
 <style>
@@ -121,6 +121,7 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
 </style>
 <section id="kid" class="sec hide">
   <div class="hello"><div id="kidAv"></div><div style="flex:1"><h2 id="kidHi"></h2><p id="kidDate"></p></div></div>
+  <div class="ptsbox" id="kidPts"></div>
   <div class="prog"><i id="kidProg"></i></div><p class="note" id="kidProgT" style="margin:0"></p>
   <h2>今天的推荐任务</h2>
   <div class="tasks" id="kidTasks"></div>
@@ -166,10 +167,24 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
 </section>
 <div id="modal" class="modal hide"><div><p id="mMsg"></p><div class="row" style="justify-content:flex-end"><button class="pill" id="mNo">取消</button><button class="big" id="mOk" style="min-height:52px;font-size:20px;padding:8px 24px">确定</button></div></div></div>
 
+<style>
+.blist{display:grid;gap:8px;margin-top:8px}
+.brow{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:10px 14px}
+.brow.me{outline:3px solid var(--yel)}
+.rk{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;flex:none;background:var(--bg);border:2px solid var(--line)}
+.rk1{background:#ffd23f;border-color:#e0a800;color:#14213d}.rk2{background:#d5dbe6;border-color:#a9b4c6;color:#14213d}.rk3{background:#f0b98a;border-color:#c98a55;color:#14213d}
+.bav{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font:400 20px "ZCOOL KuaiLe",sans-serif;font-style:normal;flex:none}
+.bn{flex:1;min-width:0}.bn b{display:block;font-size:18px}.bn small{color:var(--soft)}
+.bp{font-size:24px;font-weight:800}.bp small{font-size:14px;color:var(--soft);font-weight:400}
+.form input[type=password]{font:inherit;font-size:18px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);-webkit-user-select:text;user-select:text;width:100%;max-width:420px}
+</style>
+<section id="acct" class="sec hide"><h2 style="font-size:34px;margin-top:4px">我的账号</h2><div id="acctBody"></div></section>
+<section id="board" class="sec hide"><h2 style="font-size:34px;margin-top:4px">排行榜</h2><div id="boardBody"></div></section>
 <section id="home" class="sec hide">
   <div class="row" style="margin-top:0"><button class="pill" id="homeBack">返回首页</button></div>
   <h2 style="margin-top:4px">自由练习 · 1. 选科目</h2>
   <div class="subjs" id="subjs"></div>
+  <div id="examBox"></div>
   <div class="smart">
     <div><h3>智能练习（推荐）</h3><p id="smartInfo">会自动安排：该复习的错题 + 掌握得不好的内容多出几道 + 每个内容按掌握程度选难度。</p></div>
     <button class="big" id="smartBtn">开始智能练习</button>
@@ -197,7 +212,8 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
 .stats{display:flex;gap:18px;flex-wrap:wrap}.stats b{color:var(--ink);font-size:20px;font-variant-numeric:tabular-nums;margin-left:2px}
 .dots{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:-6px}
 .dot{width:34px;height:34px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-size:13px;color:var(--soft);padding:0}
-.dot.g{background:var(--ok);border-color:var(--ok);color:#fff}.dot.y{background:var(--yel);border-color:var(--yel);color:#14213d}.dot.r{background:var(--red);border-color:var(--red);color:#fff}.dot.cur{outline:3px solid #1f6feb;outline-offset:2px}
+.dot.g{background:var(--ok);border-color:var(--ok);color:#fff}.dot.y{background:var(--yel);border-color:var(--yel);color:#14213d}.dot.r{background:var(--red);border-color:var(--red);color:#fff}.dot.a{background:#7fb0ff;border-color:#7fb0ff;color:#fff}.opts button.picked{border-color:#1f6feb;background:#e3eeff}
+.dot.cur{outline:3px solid #1f6feb;outline-offset:2px}
 .qcard{position:relative}
 #comboBadge{position:absolute;top:16px;right:16px;background:var(--red);color:#fff;font:400 22px "ZCOOL KuaiLe",sans-serif;border-radius:99px;padding:3px 14px}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
@@ -280,6 +296,19 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
 .cross{position:relative;display:inline-block;opacity:.45}.cross::after{content:"";position:absolute;left:4px;right:4px;top:50%;border-top:5px solid #e5484d;transform:rotate(-30deg)}
 .psg{background:var(--bg);border-left:5px solid #7048e8;border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:18px;line-height:1.65;font-weight:400}
 .newtag{display:inline-block;background:var(--red);color:#fff;border-radius:8px;padding:0 8px;font-size:.6em;vertical-align:middle}
+.isolab{display:flex;justify-content:space-between;font-size:14px;color:#5b6785;width:100%;padding:0 8px}
+.figbig svg{max-width:100%}
+.vert{background:#fff;border-radius:14px;padding:10px 22px;font:700 34px/1.25 "Helvetica Neue",Arial,sans-serif;color:#14213d;display:inline-flex;flex-direction:column;align-items:flex-end}
+.vert>div{display:flex}.vert span{width:.75em;text-align:center}.vert .vl{width:100%;border-top:3px solid #14213d;margin:4px 0}
+.grp{display:inline-flex;flex-wrap:wrap;gap:2px;border:2px dashed #7fb0ff;border-radius:12px;padding:4px;max-width:120px;justify-content:center}
+.cset,.rulerw,.ord{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cset svg{touch-action:none;max-width:100%}.rulerw svg{touch-action:none;width:100%}
+.ordline{min-height:64px;width:100%;border:3px dashed var(--line);border-radius:16px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:20px}
+.ordline .chip{background:var(--yel);border-color:var(--yel);color:#14213d}
+.ord .chip{font-size:20px;min-height:52px}
+.dim .cset,.dim .rulerw,.dim .ord{pointer-events:none;opacity:.8}
+.rpts{font-size:22px;display:flex;align-items:center;justify-content:center;gap:6px}.rpts b{color:#e0a800;font-size:28px}
+.ptsbox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border-radius:16px;padding:10px 14px;margin-top:12px;font-size:16px}.ptsbox b{font-size:24px}.ptsbox .lv{background:var(--yel);color:#14213d;border-radius:99px;padding:2px 12px;font-weight:700}
 .gnote{background:var(--exbg);border-radius:14px;padding:10px 14px;margin-top:12px;font-size:16px}
 </style>
 <section id="quiz" class="hide">
@@ -312,6 +341,7 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
   <h2 id="rtitle"></h2>
   <div class="score" id="rscore"></div>
   <p id="rsub" style="color:var(--soft)"></p>
+  <p id="rpts" class="rpts"></p>
   <div class="row" style="justify-content:center;margin-top:16px">
     <button class="big" id="retry">错题再练</button>
     <button class="big alt" id="again">再来一套</button>
@@ -360,6 +390,7 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
 }
 
 </style>
+<script src="config.js"></script>
 <script src="hw.js"></script>
 <script>
 {
@@ -503,7 +534,7 @@ const MATH=[
    [3,'从家到学校有 2 条路，从学校到公园有 3 条路，从家经过学校到公园有几种走法？',6,'种','从家到学校的每一条路，后面都能接 3 条路：2×3=6（种）。','n'],
    [3,'用 1、2、3 三张卡片，每次取两张组成两位数，其中最大的是几？',32,'','十位越大，数就越大。十位放最大的 3，个位放剩下最大的 2，最大是 32。','n']],L)}
 ];
-MATH.splice(5,0,{id:'ks',name:'口算快练',sub:'加、减、乘混在一起练熟练度',gen:L=>pick([MATH[0],MATH[1],MATH[3],MATH[4]]).gen(L)});
+MATH.splice(5,0,{id:'ks',name:'口算快练',sub:'加、减、乘混在一起练熟练度',gen:L=>{const ids=GR>=4?['add','sub','m1','m2']:['add','sub','mix'];const T=ids.map(id=>MATH.find(t=>t.id===id)).filter(Boolean);return pick(T).gen(L)}});
 
 /* ---------- 输出题：写、拼、说 ---------- */
 const W=(c,word,py,L)=>({t:'write',q:`看拼音，写出□里的字<span class="py" style="display:block">${py}</span>${word.replace(c,BX)}`,a:c,word,py,outline:L===1,ex:''});
@@ -822,8 +853,11 @@ const OBJN={apple:['苹果','apple','pomme','food'],banana:['香蕉','banana','b
 const KOBJ=Object.keys(OBJN);
 const CATZ={food:'能吃的东西',animal:'动物',vehicle:'交通工具',toy:'玩具',nature:'植物和花草',sky:'天上的东西',thing:'生活用品'};
 const nameOf=k=>{const p=k.split(':');if(p[0]==='obj')return OBJN[p[1]][0];if(p[0]==='shape')return COLZ[p[2]].replace('色','')+'色的'+SHPZ[p[1]];if(p[0]==='col')return COLZ[p[1]];return p[1]};
+function angPic(d,rot,size){const cx=70,cy=120,L=95,a1=rot*Math.PI/180,a2=(rot+d)*Math.PI/180;const pts=[[cx+L*Math.cos(a1),cy-L*Math.sin(a1)],[cx+L*Math.cos(a2),cy-L*Math.sin(a2)]];const xs=[cx,...pts.map(q=>q[0])],ys=[cy,...pts.map(q=>q[1])],mnx=Math.min(...xs)-10,mny=Math.min(...ys)-10,w=Math.max(...xs)-mnx+10,h=Math.max(...ys)-mny+10;return `<svg viewBox="${mnx.toFixed(0)} ${mny.toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}" width="${size}" height="${size}">${pts.map(q=>`<line x1="${cx}" y1="${cy}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="#1f6feb" stroke-width="6" stroke-linecap="round"/>`).join('')}<circle cx="${cx}" cy="${cy}" r="6" fill="#14213d"/></svg>`}
 function ic(k,size){
-  size=size||88;const p=k.split(':');let inner='',vb='0 0 100 100',extra='';
+  size=size||88;const p=k.split(':');
+  if(p[0]==='grid')return gridSVG(p[1],Math.round(size/4));
+  if(p[0]==='ang')return angPic(+p[1],+p[2],size);let inner='',vb='0 0 100 100',extra='';
   const shadowId='s'+Math.random().toString(36).slice(2,8);
   switch(p[0]){
     case 'obj':inner=OBJ[p[1]];break;
@@ -931,6 +965,147 @@ const GMAP={add:[3,4],sub:[3,4],mix:[3,4],m1:[4],m2:[4],ks:[4],len:[4],ang:[4],t
  frw:[3,4,5,6],frl:[3,4,5,6],fsp:[4,5,6],fsk:[3,4,5,6],art:[4,5,6],conj:[4,5,6],plh:[4,5,6],frn:[3,4,5,6]};
 for(const T of [MATH,CHN,ENG,FRA])for(const t of T)t.g=GMAP[t.id]||[4];
 MATH.unshift(...KMATH);CHN.unshift(...KCN);ENG.unshift(...KEN);FRA.unshift(...KFR);
+/* ---------- 二年级细化：图形与空间 ---------- */
+function lvPick(B,base,L,max){const ls=(L===1?[base-1,base]:L===3?[base,base+1]:[base]).filter(x=>x>=1&&x<=max);let c=B.filter(x=>ls.includes(x[0]));if(!c.length)c=B.filter(x=>x[0]===base);if(!c.length)c=B;return pick(c)}
+const P3=(x,y,z,S)=>[(y-x)*0.866*S,(x+y)*0.5*S-z*S];
+function isoSVG(cubes,w){
+  const S=24;let a=1e9,b=-1e9,c=1e9,d=-1e9;
+  for(const [x,y,z] of cubes)for(const i of[0,1])for(const j of[0,1])for(const k of[0,1]){const [X,Y]=P3(x+i,y+j,z+k,S);a=Math.min(a,X);b=Math.max(b,X);c=Math.min(c,Y);d=Math.max(d,Y)}
+  const poly=(pts,f)=>`<polygon points="${pts.map(p=>{const [X,Y]=P3(p[0],p[1],p[2],S);return (X-a+4).toFixed(1)+','+(Y-c+4).toFixed(1)}).join(' ')}" fill="${f}" stroke="#14213d" stroke-width="1.6" stroke-linejoin="round"/>`;
+  let s='';for(const [x,y,z] of cubes.slice().sort((p,q)=>(p[0]+p[1]+p[2])-(q[0]+q[1]+q[2])||p[2]-q[2])){
+    s+=poly([[x,y,z+1],[x+1,y,z+1],[x+1,y+1,z+1],[x,y+1,z+1]],'#ffd23f');
+    s+=poly([[x+1,y,z],[x+1,y+1,z],[x+1,y+1,z+1],[x+1,y,z+1]],'#7fb0ff');
+    s+=poly([[x,y+1,z],[x+1,y+1,z],[x+1,y+1,z+1],[x,y+1,z+1]],'#1f6feb')}
+  return `<svg viewBox="0 0 ${(b-a+8).toFixed(0)} ${(d-c+8).toFixed(0)}" width="${w||220}" style="max-width:100%;height:auto">${s}</svg>`;
+}
+const hmCubes=h=>{const o=[];h.forEach((r,x)=>r.forEach((v,y)=>{for(let z=0;z<v;z++)o.push([x,y,z])}));return o};
+function trimRows(rows){let r=rows.slice();while(r.length&&!r[0].includes('1'))r.shift();while(r.length&&!r[r.length-1].includes('1'))r.pop();if(!r.length)return['1'];let L=0,Rt=r[0].length-1;while(L<Rt&&r.every(x=>x[L]==='0'))L++;while(Rt>L&&r.every(x=>x[Rt]==='0'))Rt--;return r.map(x=>x.slice(L,Rt+1))}
+function views(h){
+  const X=h.length,Y=h[0].length,Z=Math.max(...h.flat());const fr=[],rt=[],tp=[];
+  for(let z=Z-1;z>=0;z--){let s='',t='';for(let y=0;y<Y;y++)s+=h.some(r=>r[y]>z)?'1':'0';for(let x=X-1;x>=0;x--)t+=h[x].some(v=>v>z)?'1':'0';fr.push(s);rt.push(t)}
+  for(let x=0;x<X;x++)tp.push(h[x].map(v=>v>0?'1':'0').join(''));
+  return {front:trimRows(fr).join('|'),right:trimRows(rt).join('|'),top:trimRows(tp).join('|')};
+}
+const mirrorG=g=>g.split('|').map(r=>[...r].reverse().join('')).join('|');
+const rotG=g=>{const r=g.split('|'),H=r.length,W=r[0].length,o=[];for(let x=0;x<W;x++){let s='';for(let y=H-1;y>=0;y--)s+=r[y][x];o.push(s)}return o.join('|')};
+const rotsG=g=>{const a=[g];for(let i=0;i<3;i++)a.push(rotG(a[a.length-1]));return a};
+function gridSVG(g,cell,col,mw){cell=cell||20;const r=g.split('|');let s='';r.forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')s+=`<rect x="${x*cell+2}" y="${y*cell+2}" width="${cell}" height="${cell}" fill="${col||'#7fb0ff'}" stroke="#14213d" stroke-width="1.6"/>`}));return `<svg viewBox="0 0 ${r[0].length*cell+4} ${r.length*cell+4}" width="${Math.min(mw||110,r[0].length*cell+4)}" style="max-width:100%;height:auto">${s}</svg>`}
+function randPoly(n,box){for(let t=0;t<200;t++){const cells=new Set(['0,0']);while(cells.size<n){const c=pick([...cells]).split(',').map(Number),d=pick([[1,0],[-1,0],[0,1],[0,-1]]),nx=c[0]+d[0],ny=c[1]+d[1];if(Math.abs(nx)<box&&Math.abs(ny)<box)cells.add(nx+','+ny)}const pts=[...cells].map(s=>s.split(',').map(Number)),mx=Math.min(...pts.map(p=>p[0])),my=Math.min(...pts.map(p=>p[1])),W=Math.max(...pts.map(p=>p[0]))-mx+1,H=Math.max(...pts.map(p=>p[1]))-my+1;const rows=Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>cells.has((x+mx)+','+(y+my))?'1':'0').join(''));return rows.join('|')}return '1'}
+function raysSVG(degs){const vx=30,vy=150,r=150;let s=degs.map(d=>`<line x1="${vx}" y1="${vy}" x2="${(vx+r*Math.cos(d*Math.PI/180)).toFixed(1)}" y2="${(vy-r*Math.sin(d*Math.PI/180)).toFixed(1)}" stroke="#1f6feb" stroke-width="5" stroke-linecap="round"/>`).join('');return `<svg class="f" viewBox="0 0 200 165"><rect width="200" height="165" rx="12" fill="#fff"/>${s}<circle cx="${vx}" cy="${vy}" r="6" fill="#14213d"/></svg>`}
+function shapeAngSVG(n){const pts=n===3?[[100,20],[180,150],[20,150]]:n===4?[[30,40],[170,40],[170,140],[30,140]]:[[100,15],[180,75],[150,155],[50,155],[20,75]];return `<svg class="f" viewBox="0 0 200 170"><rect width="200" height="170" rx="12" fill="#fff"/><polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="#e3eeff" stroke="#1f6feb" stroke-width="5" stroke-linejoin="round"/></svg>`}
+function vertHTML(a,b,op){const w=String(Math.max(a,b)).length+1,cells=t=>[...String(t).padStart(w,' ')].map(c=>`<span>${c===' '?'':c}</span>`).join('');return `<div class="vert"><div>${cells(a)}</div><div>${cells(op+String(b).padStart(w-1,' '))}</div><div class="vl"></div><div>${cells('')}</div></div>`}
+
+/* ---------- 二年级细化：数学 ---------- */
+const TF2=[
+ [1,'1 米和 100 厘米一样长。','√','1 米 = 100 厘米，所以一样长。'],
+ [1,'3 + 3 + 3 可以写成 3 × 3。','√','3 个 3 相加，写成乘法是 3 × 3。'],
+ [1,'4 × 5 和 5 × 4 的得数相同。','√','它们都用口诀「四五二十」，得数都是 20。'],
+ [1,'教室的门高约 2 厘米。','×','2 厘米只有指甲盖那么宽，门高约 2 米。'],
+ [2,'角的两条边越长，角就越大。','×','角的大小只看两条边张开得大不大，和边的长短没有关系。'],
+ [2,'钟面上 3 时整，时针和分针组成一个直角。','√','3 时整，分针指 12，时针指 3，正好是直角。'],
+ [2,'一块三角尺上有 2 个直角。','×','一块三角尺只有 1 个直角，另外两个是锐角。'],
+ [2,'6 × 6 和 6 + 6 的结果相同。','×','6 × 6 = 36，6 + 6 = 12，不一样。'],
+ [2,'分针从 12 走到 3，经过了 3 分钟。','×','分针走 1 个大格是 5 分钟，从 12 到 3 是 3 个大格，3 × 5 = 15 分钟。'],
+ [2,'7 个 8 相加的和是 56。','√','7 个 8 相加就是 7 × 8，口诀「七八五十六」。'],
+ [3,'36 + 7 的结果比 40 小。','×','36 + 7 = 43，比 40 大。'],
+ [3,'比直角小的角是锐角，比直角大的角是钝角。','√','这是锐角和钝角的意思。'],
+ [3,'从正面和从右面看同一个物体，看到的形状一定相同。','×','从不同的方向看同一个物体，看到的形状可能不同。'],
+ [3,'5 + 5 + 5 + 4 可以写成 5 × 4 − 1。','√','把 4 看成 5 − 1：5 + 5 + 5 + 5 − 1 = 5 × 4 − 1 = 19。'],
+ [3,'一个数乘 1，还得原来的数。','√','比如 7 × 1 = 7，1 个 7 还是 7。']];
+const G2MATH=[
+ {id:'vert',g:[3,4],name:'笔算（列竖式）',sub:'相同数位对齐，从个位算起',gen(L){
+   let a,b,op=R(0,1)?'+':'−';
+   if(op==='+'){if(L===1){const at=R(1,7),bt=R(1,8-at),ao=R(0,5),bo=R(0,9-ao);a=at*10+ao;b=bt*10+bo}else{const ao=R(2,9),bo=R(10-ao,9),at=R(1,7),bt=R(1,8-at);a=at*10+ao;b=bt*10+bo}}
+   else if(L===1){const at=R(3,9),bt=R(1,at-1),ao=R(2,9),bo=R(0,ao);a=at*10+ao;b=bt*10+bo}
+   else if(L===2){const ao=R(0,8),bo=R(ao+1,9),at=R(3,9),bt=R(1,at-2);a=at*10+ao;b=bt*10+bo}
+   else{const at=R(3,9);a=at*10;b=R(11,a-11)}
+   const ans=op==='+'?a+b:a-b;
+   return N(`列竖式计算：${a} ${op} ${b} = `,ans,'',`${op==='+'?exAdd(a,b):exSub(a,b)}列竖式时，相同数位要对齐：个位对个位，十位对十位，从个位算起。${op==='+'?'个位满十，要向十位进 1，在十位上写个小 1 提醒自己。':'个位不够减，从十位退 1，在十位上点个小圆点提醒自己。'}`,{fig:['vert',a,b,op]})}},
+ {id:'mfig',g:[4],name:'看图学乘法',sub:'几个几、口诀填空、看图列式',gen(L){
+   const k=R(1,3);
+   if(k===1){const g=R(2,L===1?4:6),p=R(2,L===1?4:6),key=pick(['apple','fish','flower','ball','bird']);return N(`一共有多少个${OBJN[key][0]}？`,g*p,'个',`每组 ${p} 个，有 ${g} 组，就是 ${g} 个 ${p}：${p} × ${g} = ${g*p}（个）。口诀「${kj(g,p)}」。`,{fig:['groups',key,g,p]})}
+   if(k===2){const g=R(2,5),p=R(2,6),key=pick(['apple','fish','car','flower']);const opts=[`${g}个${p}`,`${p}个${g}`,`${g+1}个${p}`,`${g}个${p+1}`];
+     if(g===p)opts[1]=`${g-1}个${p}`;return {...C('图里有几个几？',`${g}个${p}`,opts.slice(1),`数一数：一共有 ${g} 组，每组 ${p} 个，就是 ${g} 个 ${p}，写成乘法是 ${p} × ${g} 或 ${g} × ${p}。`),fig:['groups',key,g,p]}}
+   const lo=L===3?4:2,x=R(lo,9),y=R(x,9),full=kj(x,y),p=x*y,blankFirst=R(0,1)&&x!==y;
+   const q=blankFirst?`（　）${CN[y]}${full.slice(2)}`:`${CN[x]}（　）${full.slice(2)}`;
+   return N(`口诀填空：${q}　（　）里填几？`,blankFirst?x:y,'',`这句口诀是「${full}」，表示 ${x} × ${y} = ${p}。`)}},
+ {id:'angc',g:[4],name:'数一数角',sub:'图形里的角、一点出发的角',gen(L){
+   if(L===1){const n=pick([3,4]),nm=n===3?'三角形':'长方形';return N(`这个${nm}有几个角？`,n,'个',`${nm}有 ${n} 个顶点，每个顶点处有 1 个角，一共 ${n} 个角。`,{fig:['shapeang',n]})}
+   const n=L===2?3:pick([3,4]),degs=n===3?[8,45,85]:[5,35,65,95],ans=n*(n-1)/2;
+   return N('图中一共有几个角？',ans,'个',`从一个顶点出发有 ${n} 条边，每两条边组成一个角。按顺序数：${n===3?'单个的角有 2 个，两个合起来的大角有 1 个，一共 3 个':'单个的角有 3 个，两个合起来的有 2 个，三个合起来的有 1 个，一共 3 + 2 + 1 = 6 个'}。`,{fig:['rays',degs]})}},
+ {id:'angr',g:[4],name:'找直角',sub:'转了方向还是直角吗？',gen(L){
+   const rot=()=>L===1?0:pick([15,30,45,60,120,150,200,240,300,330]),a=`ang:90:${rot()}`,w=[`ang:${pick([55,65,70])}:${rot()}`,`ang:${pick([110,120,130])}:${rot()}`,`ang:${pick([40,75,105])}:${rot()}`];
+   return {...C('下面哪个是直角？',a,w,'用三角尺的直角去比一比：顶点对齐、一条边对齐，另一条边也正好重合，就是直角。直角不一定是横平竖直的，图形转了方向，直角还是直角。'),pic:true}}},
+ {id:'tf2',g:[4],name:'判断对错',sub:'期末卷常见判断题',gen(L){const x=lvPick(TF2,L,L,3);return C(`判断：${x[1]}`,x[2],['√','×'],x[3])}},
+ {id:'view',g:[4],name:'观察物体',sub:'从正面、右面、上面看',gen(L){
+   for(let t=0;t<80;t++){
+     const X=L===1?2:3,Y=L===1?2:3,H=L===1?2:3,h=Array.from({length:X},()=>Array(Y).fill(0));
+     for(let x=0;x<X;x++)for(let y=0;y<Y;y++){const cap=Math.min(x?h[x-1][y]:H,y?h[x][y-1]:H);h[x][y]=x===0&&y===0?R(1,H):R(0,cap)}
+     const cubes=hmCubes(h);if(cubes.length<3||cubes.length>(L===1?5:10))continue;
+     const v=views(h),dir=pick(L===1?['front','top']:['front','right','top']),ans=v[dir],DN={front:'正面',right:'右面',top:'上面'};
+     const pool=[v.front,v.right,v.top,mirrorG(ans),rotG(ans)].filter((g,i,a)=>g!==ans&&a.indexOf(g)===i);
+     if(pool.length<2)continue;
+     return {...C(`从${DN[dir]}看，看到的是哪个图形？`,'grid:'+ans,pool.slice(0,3).map(g=>'grid:'+g),`想象自己站在${DN[dir]}看过去：${dir==='top'?'从上往下看，只看每一叠最上面的那一层，箱子摆在哪里就有一个格子。':dir==='front'?'从正面看，前后挡住的方块看起来是一个，只数每一竖列最高有几层。':'从右面看，左右挡住的方块看起来是一个，只数每一列最高有几层。'}`),pic:true,fig:['iso',h]};
+   }
+   return {...C('从上面看，看到的是哪个图形？','grid:11|11',['grid:11|10','grid:111','grid:1|1|1'],'从上往下看，只看每一叠最上面的那一层。'),pic:true,fig:['iso',[[2,1],[1,1]]]}}},
+ {id:'draw',g:[3,4],name:'动手操作',sub:'拨钟面、画线段',gen(L){
+   if(R(0,1)){const h=R(1,12),m=L===1?pick([0,30]):R(0,11)*5;return {t:'clockset',q:`请在钟面上拨出 <b>${T(h,m)}</b>`,a:'ok',h,m,ex:exClock(h,m)+' 拨钟时先拨分针（长针），再拨时针（短针）：几时半或几时多，时针要指在两个数中间。'}}
+   const s=L===3?R(1,3):0,n=R(2,Math.min(L===1?6:8,10-s));return {t:'ruler',q:s?`从刻度 ${s} 开始，画一条 <b>${n} 厘米</b>长的线段`:`画一条 <b>${n} 厘米</b>长的线段`,a:String(s+n),s,n,ex:`${s?`从刻度 ${s} 开始，往后数 ${n} 个 1 厘米，终点在刻度 ${s+n}。`:`从 0 刻度开始，画到刻度 ${n}，就是 ${n} 厘米。`}画线段时，尺子要放平，从一个点画到另一个点。`}}}
+];
+
+/* ---------- 二年级细化：语文 ---------- */
+const BSC=[['河','氵',5],['湖','氵',9],['洗','氵',6],['江','氵',3],['林','木',4],['树','木',5],['校','木',6],['桥','木',6],['妈','女',3],['好','女',3],['她','女',3],['吃','口',3],['唱','口',8],['吹','口',4],['晴','日',8],['时','日',3],['明','日',4],['眼','目',6],['想','心',9],['情','忄',8],['请','讠',8],['说','讠',7],['让','讠',3],['跑','⻊',5],['跳','⻊',6],['花','艹',4],['秋','禾',4],['拍','扌',5],['打','扌',2],['把','扌',4],['铅','钅',5],['钟','钅',4],['笔','⺮',4],['爸','父',4]];
+const ABB=[['绿','油油'],['红','彤彤'],['金','灿灿'],['亮','晶晶'],['胖','乎乎'],['毛','茸茸'],['静','悄悄'],['笑','眯眯'],['香','喷喷'],['沉','甸甸'],['软','绵绵'],['慢','吞吞'],['暖','洋洋'],['乐','呵呵']];
+const AABB=['高高兴兴','干干净净','快快乐乐','认认真真','整整齐齐','开开心心','大大小小','来来往往','许许多多','明明白白'];
+const ORD=[
+ [1,['小蝌蚪','在','池塘里','游来游去'],['小蝌蚪在池塘里游来游去']],
+ [1,['秋天','的','树叶','黄了'],['秋天的树叶黄了']],
+ [1,['同学们','认真地','听讲'],['同学们认真地听讲']],
+ [2,['爷爷','在','公园里','打太极拳'],['爷爷在公园里打太极拳']],
+ [2,['天上','飘着','朵朵','白云'],['天上飘着朵朵白云']],
+ [2,['小明','帮','妈妈','扫地'],['小明帮妈妈扫地','妈妈帮小明扫地']],
+ [3,['弯弯的','挂在','月亮','天空中'],['弯弯的月亮挂在天空中']],
+ [3,['美丽的','金鱼','在水里','游来游去'],['美丽的金鱼在水里游来游去']],
+ [3,['春天','小草','从土里','探出了头'],['春天小草从土里探出了头','小草春天从土里探出了头']]];
+const READ2=[
+ ['秋天到了，小松鼠忙着找松果。它把松果藏在大树洞里，又在洞口盖上了几片树叶。冬天来了，外面下着大雪，小松鼠躲在树洞里，吃着香香的松果，一点儿也不饿。',[['小松鼠把松果藏在哪里？','大树洞里','草丛里|小河边|石头下面','短文第二句说：它把松果藏在大树洞里。'],['小松鼠冬天为什么一点儿也不饿？','秋天储存了很多松果','冬天出去找吃的|朋友送来了食物|它冬天不吃东西','秋天它就把松果藏好了，冬天躲在树洞里吃松果，所以不饿。']]],
+ ['下了一场大雨，天空出现了一道彩虹。小明拉着妹妹跑到院子里，地上有许多小水坑，水坑里也有一道彩虹。妹妹高兴地说：“哥哥，天上和地上都有彩虹！”',[['地上为什么也有彩虹？','天上的彩虹映在了水坑里','妹妹在地上画了彩虹|地上长出了彩虹|小明搬来了彩虹','水坑的水面像镜子，把天上的彩虹照了出来。'],['这段话一共有几句话？','3','2|4|5','数句末的句号、感叹号或问号：第一句到“彩虹。”，第二句到“一道彩虹。”，第三句是妹妹说的话。一共 3 句。']]],
+ ['春天，奶奶给了我几颗豆子。我把豆子种在花盆里，每天给它浇水。过了几天，豆子发芽了，长出了两片嫩绿的叶子。我高兴极了，每天都去看它长高了没有。',[['豆子种在哪里？','花盆里','院子里|田地里|河边','短文说：我把豆子种在花盆里。'],['豆子发芽后长出了什么？','两片嫩绿的叶子','一朵小花|很多豆子|长长的藤','短文说：长出了两片嫩绿的叶子。'],['“嫩绿”的意思最接近哪个？','浅浅的、新鲜的绿色','很深的绿色|干枯的黄色|红红的颜色','“嫩”是刚长出来、很鲜嫩的意思，嫩绿就是浅浅的、新鲜的绿色。']]],
+ ['下课了，同学们排着队去操场。小刚走得太快，差点撞到前面的小红。小刚连忙说：“对不起！”小红笑着说：“没关系。”老师夸他们都是有礼貌的好孩子。',[['小刚差点撞到了谁？','小红','老师|小明|一棵树','短文说：小刚走得太快，差点撞到前面的小红。'],['老师为什么夸他们？','他们都很有礼貌','他们跑得很快|他们排在第一个|他们考试考得好','小刚说“对不起”，小红说“没关系”，两个人都很有礼貌。']]],
+ ['小猫钓鱼的时候，一会儿去捉蝴蝶，一会儿去捉蜻蜓，结果一条鱼也没钓到。猫妈妈说：“做事要一心一意，不能三心二意。”小猫听了，坐下来专心钓鱼，不一会儿就钓到了一条大鱼。',[['小猫一开始为什么钓不到鱼？','做事三心二意','鱼竿坏了|河里没有鱼|天下雨了','小猫一会儿捉蝴蝶，一会儿捉蜻蜓，没有专心钓鱼。'],['“一心一意”的反义词是哪个？','三心二意','专心致志|全心全意|聚精会神','一心一意是专心，三心二意是不专心，意思相反。']]]];
+const G2CN=[
+ {id:'yx',g:[3,4],name:'音序查字法',sub:'先查大写字母，再查音节',gen(L){
+   const x=pick(WR.filter(w=>w[3]<=L+1)),i=[...x[1]].indexOf(x[0]),syl=x[2].split(' ')[i]||x[2],first=syl.normalize('NFD')[0].toUpperCase();
+   return C(`用音序查字法查「${x[0]}」字，应该先查大写字母（　）`,first,shuf([...'ABCDFGHJKLMNPQRSTWXYZ'].filter(c=>c!==first)).slice(0,3),`「${x[0]}」读 ${syl}，音节的第一个字母是 ${syl.normalize('NFD')[0]}，大写是 ${first}。音序查字法：先查大写字母，再查音节，最后看页码。`)}},
+ {id:'bsc',g:[3,4],name:'部首查字法',sub:'查部首、数除去部首的笔画',gen(L){
+   const x=pick(BSC);
+   if(L===1||R(0,1))return C(`用部首查字法查「${x[0]}」字，应该先查部首（　）`,x[1],shuf(BSC.map(y=>y[1]).filter((v,i,a)=>a.indexOf(v)===i&&v!==x[1])).slice(0,3),`「${x[0]}」的部首是「${x[1]}」，除去部首还有 ${x[2]} 画。部首查字法：先查部首，再数除去部首后的笔画，最后在相应的页码找到这个字。`);
+   return N(`查「${x[0]}」字：部首是「${x[1]}」，除去部首还有几画？`,x[2],'画',`「${x[0]}」去掉部首「${x[1]}」后，剩下的部分有 ${x[2]} 画。数的时候按笔顺一笔一笔地数。`)}},
+ {id:'abb',g:[3,4],name:'照样子写词语',sub:'ABB、AABB 式词语',gen(L){
+   if(L<3||R(0,1)){const [x,...w]=shuf(ABB);return C(`照样子填词：绿油油　→　${x[0]}（　　）`,x[1],w.slice(0,3).map(y=>y[1]),`「${x[0]}${x[1]}」是 ABB 式的词语，后面两个字一样，读起来很生动。比如：绿油油、亮晶晶、胖乎乎。`)}
+   const x=pick(AABB),a=x[0],b=x[2];return C(`照样子填词：高高兴兴　→　（　　）${b}${b}`,a+a,shuf(AABB.filter(y=>y!==x).map(y=>y[0]+y[0])).slice(0,3),`「${x}」是 AABB 式的词语，由「${a}${b}」变来，意思更强烈。`)}},
+ {id:'order',g:[3,4],name:'连词成句',sub:'点词语，排成一句通顺的话',gen(L){const x=lvPick(ORD,L,L,3);let ws=shuf(x[1]);while(ws.join('')===x[2][0])ws=shuf(x[1]);return {t:'order',q:'把词语排成一句通顺的话（依次点下面的词语）',words:ws,a:x[2][0],alts:x[2],ex:`正确的句子是：${x[2][0]}。${x[2].length>1?'也可以说：'+x[2].slice(1).join('；')+'。':''}排句子时，先找“谁”，再找“在哪里”“干什么”。`}}},
+ {id:'rd2',g:[4],name:'阅读短文',sub:'读短文，回答问题',gen(L){const p=pick(READ2),x=pick(p[1]);return /^\d+$/.test(x[1])?N(`<div class="psg">${p[0]}</div>${x[0]}`,x[1],'句',x[3]):C(`<div class="psg">${p[0]}</div>${x[0]}`,x[1],x[2],x[3])}}
+];
+
+/* ---------- 二年级细化：小侦探（空间思维） ---------- */
+const G2LOGIC=[
+ {id:'cubes',g:[3,4],name:'数小方块',sub:'看立体图，数出一共有几个',gen(L){
+   for(let t=0;t<60;t++){const X=L===1?2:3,Y=L===1?2:3,H=L===3?3:2,h=Array.from({length:X},()=>Array(Y).fill(0));
+     for(let x=0;x<X;x++)for(let y=0;y<Y;y++){const cap=Math.min(x?h[x-1][y]:H,y?h[x][y-1]:H);h[x][y]=x===0&&y===0?H:R(0,cap)}
+     const n=hmCubes(h).length;if(n<3||n>(L===1?6:14))continue;
+     const hidden=n-h.flat().filter(v=>v>0).length;
+     return N('一共有几个小方块？',n,'个',`一叠一叠地数：${h.flat().filter(v=>v>0).join(' + ')} = ${n}（个）。${hidden?'注意下面被挡住、看不见的方块也要算上：上面的方块下面一定有方块托着。':''}`,{fig:['iso',h]})}
+   return N('一共有几个小方块？',4,'个','2 + 1 + 1 = 4（个）。',{fig:['iso',[[2,1],[1,0]]]})}},
+ {id:'rot',g:[3,4],name:'图形转一转',sub:'哪个是转动后的样子（不翻面）',gen(L){
+   for(let t=0;t<120;t++){const n=L===1?4:L===2?5:6,g=randPoly(n,3),R4=rotsG(g),M4=rotsG(mirrorG(g));if(R4.some(x=>M4.includes(x)))continue;
+     const k=R(1,3),ans=R4[k],other=rotsG(randPoly(n,3));if(other.some(x=>R4.includes(x)||M4.includes(x)))continue;
+     const w=[M4[R(0,3)],M4[(R(0,3)+1)%4],other[R(0,3)]].filter((v,i,a)=>a.indexOf(v)===i&&v!==ans);if(w.length<3)continue;
+     return {...C('哪个是这个图形转动后的样子？（只能在桌面上转，不能翻过来）','grid:'+ans,w.map(x=>'grid:'+x),`把原来的图形顺时针转 ${k*90} 度就是它。另外两个选项是图形翻过来（像照镜子）后的样子，在桌面上怎么转都转不成；还有一个是别的图形。`),pic:true,fig:['grid',g]}}
+   return KMATH[1].gen(L)}}
+];
+for(const t of G2MATH)MATH.push(t);for(const t of G2CN)CHN.push(t);for(const t of G2LOGIC)LOGIC.push(t);
+
 const SUBJ={math:{name:'数学',en:'数数、计算、图形、时间',c:'#1f6feb',t:MATH},logic:{name:'小侦探',en:'规律、找不同、分类',c:'#0b8a7a',t:LOGIC},cn:{name:'语文',en:'识字、拼音、古诗',c:'#e5484d',t:CHN},en:{name:'英语',en:'字母、单词、句子',c:'#e8590c',t:ENG},fr:{name:'法语',en:'mots, verbes, nombres',c:'#3a49c9',t:FRA}};
 function topicsFor(s,g){const all=SUBJ[s].t,T=all.filter(t=>t.g.includes(g));if(T.length||s==='logic')return {T,from:g};for(let d=1;d<9;d++)for(const h of [g-d,g+d]){const U=all.filter(t=>t.g.includes(h));if(U.length)return {T:U,from:h}}return {T:[],from:g}}
 const subjsFor=g=>Object.keys(SUBJ).filter(s=>topicsFor(s,g).T.length);
@@ -957,7 +1132,7 @@ for(const k in sel)if(!sel[k].size)sel[k]=new Set(SUBJ[k].t.map(t=>t.id));
 let ST=null;
 const kid=()=>DB.kids.find(k=>k.id===DB.cur);
 function save(){try{const o={};for(const k in sel)o[k]=[...sel[k]];localStorage.setItem('hx',JSON.stringify({subj,level,count,sel:o}))}catch(e){}}
-function saveDB(push){DB.ts=Date.now();try{localStorage.setItem('hx4',JSON.stringify(DB))}catch(e){}if(push)cloudPush()}
+function saveDB(push){DB.ts=Date.now();try{localStorage.setItem('hx4',JSON.stringify(DB))}catch(e){}if(push){cloudPush();if(typeof sbQueue==='function')sbQueue()}}
 const saveST=saveDB;
 let REF=null;
 function cloudPush(){if(REF)REF.set({ts:DB.ts,json:JSON.stringify(DB)}).catch(()=>{})}
@@ -993,8 +1168,143 @@ function record(q,ok){
 const bookOf=(s,D)=>Object.entries((D||ST).book).filter(([k,b])=>b.q.subj===s);
 const dueOf=s=>bookOf(s).filter(([k,b])=>b.due<=Date.now());
 
+/* ---------- 账号与排行榜（Supabase） ---------- */
+const CFG=window.FP_CONFIG||{},sbOn=()=>!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
+let SB=null,SBU=null,sbBusy=false,sbTimer=null,sbMsg='',acctMode='login',acctErr='',bKind='kid',bPer='week',bGrade=null;
+const uuid4=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function sbInit(){
+  if(!sbOn())return;
+  try{
+    if(!window.supabase)await loadScript('vendor/supabase.js');
+    SB=supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+    SB.auth.onAuthStateChange((ev,ses)=>{const was=SBU;SBU=ses?ses.user:null;acctBtn();
+      if(ev==='PASSWORD_RECOVERY'){acctMode='newpw';drawAcct();show('acct');return}
+      if(SBU&&!was)sbSync();if(visible()==='acct')drawAcct();if(visible()==='board')drawBoard()});
+    const {data}=await SB.auth.getSession();SBU=data.session?data.session.user:null;acctBtn();if(SBU)sbSync();
+  }catch(e){SB=null;acctBtn()}
+}
+function acctBtn(){const b=$('acct-btn');if(!b)return;b.classList.toggle('hide',!sbOn()||visible()==='quiz');b.textContent=SBU?'我的账号':'登录'}
+function sbQueue(){if(!SB||!SBU)return;clearTimeout(sbTimer);sbTimer=setTimeout(sbSync,2500)}
+async function sbSync(){
+  if(!SB||!SBU||sbBusy)return;sbBusy=true;
+  try{
+    const uid=SBU.id;
+    const pr=await SB.from('profiles').select('nickname').eq('id',uid).maybeSingle();
+    if(pr.data){if(!DB.family)DB.family=pr.data.nickname}else{const r=await SB.from('profiles').upsert({id:uid,nickname:(DB.family||SBU.user_metadata&&SBU.user_metadata.nickname||'家长').slice(0,20)});if(r.error)throw r.error}
+    const st=await SB.from('app_state').select('data').eq('family_id',uid).maybeSingle();
+    if(st.data&&st.data.data&&(st.data.data.ts||0)>DB.ts){
+      const queues={};for(const k of DB.kids){const D=DB.data[k.id];if(D&&D.pts&&D.pts.q&&D.pts.q.length)queues[k.id]=D.pts.q}
+      const cur=DB.cur;DB=st.data.data;
+      for(const id in queues){const D=DB.data[id];if(D){D.pts=D.pts||{t:0,log:[],q:[]};D.pts.q=(D.pts.q||[]).concat(queues[id])}}
+      DB.cur=DB.kids.some(k=>k.id===cur)?cur:null;ST=DB.cur?DB.data[DB.cur]:null;if(ST)setGR(kid().grade);
+      try{localStorage.setItem('hx4',JSON.stringify(DB))}catch(e){}
+      refresh();
+    }
+    for(const k of DB.kids)if(!k.cid)k.cid=uuid4();
+    const rows=DB.kids.filter(k=>k.grade<=8).map(k=>({id:k.cid,family_id:uid,nickname:(k.name||'宝贝').slice(0,12),grade:k.grade,color:/^#[0-9a-f]{6}$/i.test(k.color)?k.color:'#1f6feb',on_board:k.board!==false}));
+    if(rows.length){const r=await SB.from('kids').upsert(rows);if(r.error)throw r.error}
+    const ck=await SB.from('kids').select('id').eq('family_id',uid);const keep=new Set(rows.map(r=>r.id));
+    for(const r of ck.data||[])if(!keep.has(r.id))await SB.from('kids').delete().eq('id',r.id);
+    for(const k of DB.kids){const D=DB.data[k.id],Q=D&&D.pts&&D.pts.q;if(!Q||!Q.length||k.grade>8)continue;
+      const batch=Q.slice(0,500).map(e=>({kid_id:k.cid,family_id:uid,pts:Math.max(1,Math.min(50,Math.round(e.p))),reason:String(e.why||'').slice(0,40),created_at:new Date(e.ts).toISOString()}));
+      const r=await SB.from('points').insert(batch);if(r.error)throw r.error;D.pts.q=Q.slice(batch.length)}
+    DB.ts=Date.now();try{localStorage.setItem('hx4',JSON.stringify(DB))}catch(e){}
+    const w=await SB.from('app_state').upsert({family_id:uid,data:DB,updated_at:new Date().toISOString()});if(w.error)throw w.error;
+    sbMsg='已同步（'+hm(Date.now())+'）';
+  }catch(e){sbMsg='同步没有成功，联网后会自动再试。'}
+  sbBusy=false;if(visible()==='acct')drawAcct();
+}
+const AUTHERR=m=>/Invalid login/i.test(m)?'邮箱或密码不对。':/not confirmed/i.test(m)?'还没有确认邮箱：请到邮箱里点确认链接，再回来登录。':/already registered|already exists/i.test(m)?'这个邮箱已经注册过了，请直接登录。':/at least 6|password should/i.test(m)?'密码至少要 6 位。':/rate limit|too many/i.test(m)?'操作太频繁了，请过一会儿再试。':/invalid.*email|email.*invalid/i.test(m)?'邮箱格式不对。':'没有成功：'+m;
+function drawAcct(){const keep={};for(const id of ['aEmail','aPw','aNick']){const e=$(id);if(e)keep[id]=e.value}
+  _drawAcct();for(const id in keep){const e=$(id);if(e&&!e.value)e.value=keep[id]}}
+function _drawAcct(){
+  const B=$('acctBody');
+  if(!sbOn()){B.innerHTML='<p>账号和排行榜还没有开通。开通方法见项目里的 docs/SETUP-SUPABASE.md。</p>';return}
+  if(!SB){B.innerHTML='<p>正在连接……如果一直没有反应，请检查网络。</p>';return}
+  const err=acctErr?`<p class="fb no" style="margin:8px 0">${esc(acctErr)}</p>`:'';
+  if(acctMode==='newpw'){B.innerHTML=`<div class="form"><b>设置新密码</b><label>新密码（至少 6 位）</label><input type="password" id="aPw" autocomplete="new-password"><div class="row"><button class="big alt" id="aNewPw">保存新密码</button></div>${err}</div>`;return}
+  if(!SBU){
+    const reg=acctMode==='reg';
+    B.innerHTML=`<div class="tabs"><button class="chip${reg?'':' on'}" data-am="login">登录</button><button class="chip${reg?' on':''}" data-am="reg">注册</button></div>
+    <div class="form"><p class="note" style="margin-top:0">账号由家长注册。孩子不需要自己的账号，在家长账号下用昵称参加排行榜。</p>
+    <label>邮箱</label><input type="text" id="aEmail" inputmode="email" autocomplete="email" placeholder="家长的邮箱">
+    <label>密码${reg?'（至少 6 位）':''}</label><input type="password" id="aPw" autocomplete="${reg?'new-password':'current-password'}">
+    ${reg?`<label>家庭昵称（排行榜上显示，不要用真名）</label><input type="text" id="aNick" maxlength="20" placeholder="比如：小雨家">
+    <label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink)"><input type="checkbox" id="aOk" style="width:24px;height:24px;flex:none">我是家长（已满 18 岁）。我同意孩子的昵称、年级和积分显示在排行榜上，可以随时在“我的账号”里关闭。</label>`:''}
+    <div class="row"><button class="big alt" id="${reg?'aReg':'aLogin'}">${reg?'注册':'登录'}</button>${reg?'':'<button class="mini" id="aForgot">忘记密码</button>'}</div>${err}</div>`;
+    return}
+  const kids=DB.kids.filter(k=>k.grade<=8);
+  B.innerHTML=`<div class="form"><b>已登录：${esc(SBU.email||'')}</b><p class="note">学习记录、推荐任务和积分会同步到账号，换设备登录也能接着用。${esc(sbMsg)}</p>
+  <label>家庭昵称（排行榜上显示）</label><div class="row" style="margin:0"><input type="text" id="aNick" maxlength="20" value="${esc(DB.family||'')}" style="flex:1"><button class="pill" id="aNickSave">保存</button></div>
+  <div class="row"><button class="pill" id="aSync">立即同步</button><button class="pill" id="aOut">退出登录</button></div></div>
+  <div class="form"><b>谁参加排行榜</b><p class="note">排行榜上只显示孩子的昵称、年级、头像颜色、家庭昵称和积分，不显示真名、邮箱或学习细节。</p>
+  ${kids.map(k=>`<label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:18px"><input type="checkbox" data-kb="${k.id}" ${k.board!==false?'checked':''} style="width:24px;height:24px">${esc(k.name)}（${GRADES[k.grade]}）</label>`).join('')||'<p class="note">还没有孩子档案。</p>'}
+  <p class="note">提示：孩子档案里的名字会作为排行榜昵称，建议用小名或昵称。</p></div>
+  <div class="form"><b>删除云端数据</b><p class="note">会删除这个账号在服务器上的家庭资料、孩子昵称、积分和同步的学习记录。这台设备上的记录不受影响。</p><button class="mini" id="aDel" style="color:var(--red)">删除云端数据并退出</button></div>`;
+}
+async function acctAct(id){
+  acctErr='';const v=x=>($(x)||{}).value||'';
+  try{
+    if(id==='aLogin'){const r=await SB.auth.signInWithPassword({email:v('aEmail').trim(),password:v('aPw')});if(r.error)throw r.error;acctMode='login'}
+    else if(id==='aReg'){if(!$('aOk').checked){acctErr='请先勾选家长同意。';drawAcct();return}const nick=v('aNick').trim()||'家长';
+      const r=await SB.auth.signUp({email:v('aEmail').trim(),password:v('aPw'),options:{data:{nickname:nick},emailRedirectTo:location.origin+location.pathname}});if(r.error)throw r.error;
+      DB.family=nick;saveDB(false);if(!r.data.session){acctMode='login';acctErr='';drawAcct();$('acctBody').insertAdjacentHTML('afterbegin','<p class="fb ok">注册成功！请到邮箱里点确认链接，然后回来登录。</p>');return}}
+    else if(id==='aForgot'){const em=v('aEmail').trim();if(!em){acctErr='请先填写邮箱。';drawAcct();return}const r=await SB.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});if(r.error)throw r.error;acctErr='';drawAcct();$('acctBody').insertAdjacentHTML('afterbegin','<p class="fb ok">已发送重设密码的邮件，请查收。</p>');return}
+    else if(id==='aNewPw'){const r=await SB.auth.updateUser({password:v('aPw')});if(r.error)throw r.error;acctMode='login';$('acctBody').insertAdjacentHTML('afterbegin','<p class="fb ok">新密码已保存。</p>')}
+    else if(id==='aNickSave'){DB.family=v('aNick').trim().slice(0,20)||'家长';saveDB(false);const r=await SB.from('profiles').update({nickname:DB.family}).eq('id',SBU.id);if(r.error)throw r.error;sbMsg='家庭昵称已保存。'}
+    else if(id==='aSync'){await sbSync()}
+    else if(id==='aOut'){await SB.auth.signOut();SBU=null;acctMode='login';sbMsg=''}
+    else if(id==='aDel'){ask('确定删除这个账号在服务器上的所有数据吗？不能恢复。这台设备上的记录会保留。','删除',async()=>{const r=await SB.from('profiles').delete().eq('id',SBU.id);if(r.error){acctErr=AUTHERR(r.error.message);drawAcct();return}for(const k of DB.kids)delete k.cid;saveDB(false);await SB.auth.signOut();SBU=null;acctBtn();drawAcct()});return}
+  }catch(e){acctErr=AUTHERR(e.message||String(e))}
+  acctBtn();drawAcct();
+}
+async function drawBoard(){
+  const B=$('boardBody');
+  if(!sbOn()){B.innerHTML='<p>排行榜还没有开通。</p>';return}
+  if(!SBU){B.innerHTML='<p>排行榜需要家长先登录账号。</p><button class="big alt" id="bLogin">去登录</button>';return}
+  if(bGrade===null&&kid())bGrade=kid().grade;
+  B.innerHTML=`<div class="tabs">${[['kid','孩子榜'],['family','家庭榜']].map(([k,n])=>`<button class="chip${bKind===k?' on':''}" data-bk="${k}">${n}</button>`).join('')}<span style="width:12px"></span>${[['week','本周'],['all','总榜']].map(([k,n])=>`<button class="chip${bPer===k?' on':''}" data-bp="${k}">${n}</button>`).join('')}
+  ${bKind==='kid'?`<select id="bGrade" style="font-size:16px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"><option value="-1">全部年级</option>${GRADES.map((g,i)=>`<option value="${i}"${i===bGrade?' selected':''}>${g}</option>`).join('')}</select>`:''}</div><div id="bList"><p class="note">正在加载……</p></div>`;
+  const r=bKind==='kid'?await SB.rpc('kid_board',{period:bPer,grade_filter:bGrade>=0?bGrade:null}):await SB.rpc('family_board',{period:bPer});
+  const L=$('bList');if(!L)return;
+  if(r.error){L.innerHTML=`<p class="fb no">加载失败：${esc(r.error.message)}</p>`;return}
+  const rows=r.data||[];
+  if(!rows.length){L.innerHTML=`<p class="note">${bPer==='week'?'这周':'目前'}还没有人上榜。做题、完成任务、打卡都能得到积分！</p>`;return}
+  L.innerHTML=`<div class="blist">${rows.map(x=>`<div class="brow${x.mine?' me':''}"><span class="rk rk${Math.min(x.rank,4)}">${x.rank}</span>${bKind==='kid'?`<i class="bav" style="background:${/^#[0-9a-f]{6}$/i.test(x.color)?x.color:'#1f6feb'}">${esc(String(x.nickname).slice(0,1))}</i><span class="bn"><b>${esc(x.nickname)}</b><small>${GRADES[x.grade]||''} · ${esc(x.family)}${x.days>1?` · 学习 ${x.days} 天`:''}</small></span>`:`<span class="bn"><b>${esc(x.family)}</b><small>${x.kids} 个孩子参加</small></span>`}<span class="bp">${x.points}<small> 分</small></span></div>`).join('')}</div><p class="note">${bPer==='week'?'本周从星期一开始计算。':''}只显示参加排行榜的孩子，最多显示前 100 名。</p>`;
+}
+
+/* ---------- 期末模拟测试 ---------- */
+const PAPERS={
+ math:{title:'二年级上册数学 期末模拟测试',sec:[['一、口算',['ks'],10,2,1],['二、填空',['len','mfig','time'],6,2,3],['三、选择',['ang','angr','view','dap'],4,2,3],['四、判断',['tf2'],4,2,2],['五、列竖式计算',['vert'],4,2,3],['六、动手操作',['draw'],2,2,5],['七、数一数、看一看',['angc','mfig'],2,2,5],['八、解决问题',['word'],4,2,5]]},
+ cn:{title:'二年级上册语文 期末模拟测试',sec:[['一、看拼音写汉字',['wr'],5,2,3],['二、选择正确的读音',['py'],5,2,2],['三、选字填空',['xz'],5,2,2],['四、填量词',['lc'],5,2,2],['五、照样子填词语',['abb'],4,2,2],['六、查字典',['yx','bsc'],4,2,2],['七、近义词和反义词',['fy'],6,2,2],['八、连词成句',['order'],3,2,3],['九、古诗积累',['gs'],3,2,2],['十、阅读短文',['rd2'],4,2,3]]}};
+function buildExam(s){
+  const P=PAPERS[s],out=[],seen=new Set();
+  for(const [title,ids,n,lv,pts] of P.sec){const T=ids.map(id=>SUBJ[s].t.find(t=>t.id===id&&(!t.g||t.g.includes(4)))).filter(Boolean);let g=0;
+    while(out.filter(q=>q.sec===title).length<n&&g++<400){const t=T[g%T.length],q=mk(t,lv),k=q.q+(q.fig||'')+q.a;if(seen.has(k))continue;seen.add(k);q.sec=title;q.pts=pts;out.push(q)}}
+  return out;
+}
+
+/* ---------- 积分 ---------- */
+const LEVELS=[[0,'学习小苗'],[100,'学习新星'],[300,'小学士'],[700,'小博士'],[1500,'学习达人'],[3000,'学习小将'],[6000,'学霸']];
+const lvlOf=p=>{let r=LEVELS[0];for(const l of LEVELS)if(p>=l[0])r=l;const nx=LEVELS.find(l=>l[0]>p);return {name:r[1],next:nx}};
+const weekStart=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()};
+function ptsOf(D){D=D||ST;if(!D)return {t:0,w:0};const P=D.pts||{t:0,log:[]},ws=weekStart();return {t:P.t||0,w:(P.log||[]).filter(e=>e.ts>=ws).reduce((a,e)=>a+e.p,0)}}
+function streakOf(D){D=D||ST;const has=d=>(D.log||[]).some(e=>e.d===d)||(D.pts&&D.pts.log||[]).some(e=>e.d===d);let n=0;for(let i=has(ymd())?0:1;i<400;i++){if(has(ymd(Date.now()-i*DAY)))n++;else break}return n}
+let sessPts=0;
+function addPts(p,why){
+  if(!ST||!p)return;ST.pts=ST.pts||{t:0,log:[],q:[]};ST.pts.q=ST.pts.q||[];
+  const first=!(ST.pts.log||[]).some(e=>e.d===ymd());
+  const push=(v,w)=>{const e={ts:Date.now(),d:ymd(),p:v,why:w};ST.pts.t+=v;ST.pts.log.push(e);ST.pts.q.push(e);sessPts+=v};
+  push(p,why);
+  if(first){const st=Math.max(1,streakOf()),b=Math.min(st,7)*2;push(b,`连续学习 ${st} 天`)}
+  if(ST.pts.log.length>1500)ST.pts.log=ST.pts.log.slice(-1500);
+  saveDB(false);if(typeof sbQueue==='function')sbQueue();
+}
+const STAR='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="#ffd23f" stroke="#e0a800" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+
 /* ---------- 页面切换 ---------- */
-const SECS=['who','kid','home','quiz','result','parent'];
+const SECS=['who','kid','home','quiz','result','parent','acct','board'];
 function show(id){
   for(const s of SECS)$(s).classList.toggle('hide',s!==id);
   const k=kid(),inKid=k&&id!=='who'&&id!=='parent';
@@ -1002,11 +1312,12 @@ function show(id){
   if(inKid)$('kidchip').innerHTML=`<i style="background:${k.color}">${esc(k.name.slice(0,1))}</i><span>${esc(k.name)}</span>`;
   $('home-btn').classList.toggle('hide',!(k&&id!=='kid'&&id!=='who'));
   $('home-btn').textContent=id==='parent'?'返回':'首页';
-  $('who-btn').classList.toggle('hide',id==='who');$('who-btn').textContent=id==='parent'&&!k?'返回':'换人';
+  $('who-btn').classList.toggle('hide',id==='who');{const b=$('acct-btn');b.classList.toggle('hide',!sbOn()||id==='quiz');b.textContent=SBU?'我的账号':'登录'}
+  if(!k&&(id==='acct'||id==='board')){$('home-btn').classList.add('hide')}$('who-btn').textContent=(id==='parent'||id==='acct'||id==='board')&&!k?'返回':'换人';
   window.scrollTo(0,0);
 }
 const visible=()=>SECS.find(s=>!$(s).classList.contains('hide'));
-function refresh(){const v=visible();if(v==='who')drawWho();else if(!ST){drawWho();show('who')}else if(v==='kid')drawKid();else if(v==='home')drawHome();else if(v==='parent')drawParent()}
+function refresh(){const v=visible();if(v==='acct'){drawAcct();return}if(v==='board'){drawBoard();return}if(v==='who')drawWho();else if(!ST){drawWho();show('who')}else if(v==='kid')drawKid();else if(v==='home')drawHome();else if(v==='parent')drawParent()}
 function ask(msg,ok,cb,no,ncb){$('mNo').classList.remove('hide');$('mNo').textContent=no||'取消';$('mMsg').textContent=msg;$('mOk').textContent=ok;$('modal').classList.remove('hide');$('mOk').onclick=()=>{$('modal').classList.add('hide');cb()};$('mNo').onclick=()=>{$('modal').classList.add('hide');if(ncb)ncb()}}
 function pickKid(id){{const K=DB.kids.find(k=>k.id===id);if(K&&K.grade>8){ask(`「${K.name}」是成人档案，成人内容已经移除。请在家长区把年级改成孩子的年级，或者删除这个档案。`,'去家长区',()=>{pKid=id;pTab='kid';drawParent();show('parent')});return}}DB.cur=id;ST=DB.data[id];for(const k in ST.book)if(ST.book[k].q.t==='speak')delete ST.book[k];setGR(kid().grade);saveDB(false);drawKid();show('kid')}
 
@@ -1027,6 +1338,7 @@ function drawKid(){
   $('kidAv').innerHTML=`<div class="av" style="background:${k.color};width:80px;height:80px;font-size:38px;margin:0">${esc(k.name.slice(0,1))}</div>`;
   $('kidHi').textContent=`${k.name}，${d.getHours()<12?'早上好':d.getHours()<18?'下午好':'晚上好'}！`;
   $('kidDate').textContent=`${d.getMonth()+1}月${d.getDate()}日 星期${WD[d.getDay()]}`;
+  {const P=ptsOf(),L=lvlOf(P.t),sk=streakOf();$('kidPts').innerHTML=`${STAR}<b>${P.t}</b> 积分 <span class="lv">${L.name}</span><span>本周 ${P.w} 分</span><span>连续学习 ${sk} 天</span>${L.next?`<span class="note" style="margin:0">再得 ${L.next[0]-P.t} 分升级为「${L.next[1]}」</span>`:''}<button class="pill" id="boardBtn" style="margin-left:auto">排行榜</button>`}
   const done=tt.filter(t=>doneToday(t).length).length;
   $('kidProg').style.width=(tt.length?done/tt.length*100:0)+'%';
   $('kidProgT').textContent=tt.length?(done===tt.length?`推荐任务全部完成啦！一共 ${tt.length} 项。`:`推荐任务完成了 ${done} / ${tt.length} 项`):'今天没有推荐任务，可以自己选想做的事。';
@@ -1060,6 +1372,7 @@ function drawHome(){
   const due=dueOf(subj).length,all=bookOf(subj).length,weak=TF.T.filter(t=>{const a=acc(subj,t.id);return a.n>=5&&a.p<70}).map(t=>t.name);
   $('smartInfo').textContent=`${due?`错题本里有 ${due} 道${SUBJ[subj].name}题今天该复习了。`:'今天没有要复习的错题。'}${weak.length?`「${weak.slice(0,3).join('」「')}」掌握得还不够好，会多出这些题。`:'会把各个内容穿插着出，每个内容按掌握程度选难度。'}`;
   $('bookBtn').textContent=all?`错题本（${all} 道）`:'';$('bookBtn').classList.toggle('hide',!all);
+  $('examBox').innerHTML=GR===4&&PAPERS[subj]?`<div class="smart" style="background:#14213d;color:#fff"><div><h3>期末模拟测试</h3><p>${PAPERS[subj].title}，百分制，按真实期末卷的大题出题。做题时不提示对错，交卷后给分数和讲解。约 ${subj==='math'?39:44} 题，40 分钟左右。</p></div><button class="big" id="examBtn">开始测试</button></div>`:'';
 }
 function mk(t,L){const q=t.gen(L);q.topic=t.name;q.tid=t.id;q.subj=subj;return q}
 function fill(out,seen,n,picker){let g=0,fail=0;while(out.length<n&&g++<3000){const [t,L]=picker(g,fail);const q=mk(t,L),k=q.q+(q.fig||'')+q.a+(q.text||'');if(seen.has(k)){fail++;continue}fail=0;seen.add(k);out.push(q)}}
@@ -1075,7 +1388,7 @@ function smartBuild(T,n){
 }
 function reviewBuild(n){const items=bookOf(subj).sort((a,b)=>a[1].due-b[1].due).slice(0,Math.max(n,10));return shuf(items.map(([k,b])=>({...b.q,fromBook:k})))}
 let runLevel=2;
-function start(list,m,lv){if(!list.length)return;qs=list.map(q=>{const c={...q};for(const k of RT)delete c[k];return c});idx=0;correct=0;mode=m||'normal';runLevel=lv??level;t0=Date.now();restShown=false;show('quiz');render()}
+function start(list,m,lv){if(!list.length)return;sessPts=0;qs=list.map(q=>{const c={...q};for(const k of RT)delete c[k];return c});idx=0;correct=0;mode=m||'normal';runLevel=lv??level;t0=Date.now();restShown=false;show('quiz');render()}
 
 /* ---------- 家长区 ---------- */
 let pKid=null,pTab='tasks',F=null;
@@ -1223,6 +1536,12 @@ function drawFig(f){
     case 'clock':return clock(f[1],f[2]);
     case 'angle':return angle(f[1]);
     case 'ic':return `<div class="figbig">${ic(f[1],170)}</div>`;
+    case 'iso':return `<div class="figbig">${isoSVG(hmCubes(f[1]),240)}<div class="isolab"><span>↙ 正面</span><span>右面 ↘</span></div></div>`;
+    case 'grid':return `<div class="figbig">${gridSVG(f[1],36,'#ffd23f',220)}</div>`;
+    case 'rays':return raysSVG(f[1]);
+    case 'shapeang':return shapeAngSVG(f[1]);
+    case 'vert':return vertHTML(f[1],f[2],f[3]);
+    case 'groups':return `<div class="figrow">${Array.from({length:f[2]},()=>`<span class="grp">${Array.from({length:f[3]},()=>ic('obj:'+f[1],34)).join('')}</span>`).join('')}</div>`;
     case 'count':{const z=f[2]>12?50:f[2]>6?62:80;return `<div class="figrow">${Array.from({length:f[2]},()=>ic(f[1],z)).join('')}</div>`}
     case 'seq':return `<div class="figrow">${f[1].map((k,i)=>i===f[2]?'<span class="qm">?</span>':ic(k,60)).join('')}</div>`;
     case 'add':{const it=()=>ic('obj:'+f[1],50),A=Array.from({length:f[2]},it),B=Array.from({length:f[3]},it);
@@ -1231,7 +1550,7 @@ function drawFig(f){
   return '';
 }
 const KB='abcdefghijklmnopqrstuvwxyz'.split(''),ACC='é è ê à ç ù â î ô û ë ï œ'.split(' ');
-const RT=['done','ok','firstOk','tries','wrongPicks','first','firstWrong','err','miss','typed','hintAt'];
+const RT=['done','ok','firstOk','tries','wrongPicks','first','firstWrong','err','miss','typed','hintAt','_m','_h','_e','_sel'];
 /* ---------- 声音与动画反馈 ---------- */
 let combo=0,best=0,SND=true;try{SND=localStorage.getItem('hxsnd')!=='0'}catch(e){}
 const AC=()=>window._ac||(window._ac=new (window.AudioContext||window.webkitAudioContext)());
@@ -1251,7 +1570,7 @@ function goodFx(q,btn){
 }
 function badFx(msg,final){combo=0;sfx.no();anim(document.querySelector('.qcard'),'shake');$('fb').className='fb no';$('fb').textContent=msg;anim($('fb'),'pop');showCombo()}
 function showCombo(){const b=$('comboBadge');if(combo>=2){b.textContent=`连对 ${combo}`;b.classList.remove('hide');anim(b,'pop')}else b.classList.add('hide');updStats()}
-function updStats(){if(visible()!=='quiz'||!qs.length)return;const d=qs.filter(x=>x.done),ok=d.filter(x=>x.firstOk).length,sec=Math.floor((Date.now()-t0)/1000);$('stTime').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');$('stAcc').textContent=d.length?Math.round(ok/d.length*100)+'%':'—';$('stCombo').textContent=combo}
+function updStats(){if(visible()!=='quiz'||!qs.length)return;const d=qs.filter(x=>x.done),ok=d.filter(x=>x.firstOk).length,sec=Math.floor((Date.now()-t0)/1000);$('stTime').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');$('stAcc').textContent=mode==='exam'?'交卷后公布':d.length?Math.round(ok/d.length*100)+'%':'—';$('stCombo').textContent=combo}
 setInterval(updStats,1000);
 function sndIcon(){$('sndBtn').textContent=SND?'声音：开':'声音：关'}
 
@@ -1261,14 +1580,54 @@ function updBar(){
   $('fill').style.width=(d/qs.length*100)+'%';
   $('cnt').textContent=`第 ${idx+1} / ${qs.length} 题`;
   $('prevQ').disabled=idx===0;$('nextQ').textContent=idx===qs.length-1?'交卷':'下一题';
-  $('dots').innerHTML=qs.map((x,i)=>`<button class="dot${x.done?(x.firstOk?' g':x.ok?' y':' r'):''}${i===idx?' cur':''}" data-q="${i}" aria-label="第 ${i+1} 题">${qs.length<=40?i+1:''}</button>`).join('');
+  $('dots').innerHTML=qs.map((x,i)=>`<button class="dot${x.done?(mode==='exam'?' a':x.firstOk?' g':x.ok?' y':' r'):''}${i===idx?' cur':''}" data-q="${i}" aria-label="第 ${i+1} 题">${qs.length<=40?i+1:''}</button>`).join('');
   updStats();
 }
+function drawCS(q,ans){
+  const el=$('cs');if(!el)return;const mA=ans?q.m*6:q._m,hA=ans?((q.h%12)+q.m/60)*30:q._h;
+  let s='<circle cx="110" cy="110" r="104" fill="#fff" stroke="#1f6feb" stroke-width="8"/>';
+  for(let i=1;i<=12;i++){const a=i*Math.PI/6;s+=`<text x="${110+80*Math.sin(a)}" y="${110-80*Math.cos(a)+8}" text-anchor="middle" font-size="23" font-weight="700" fill="#14213d">${i}</text>`}
+  for(let i=0;i<60;i++){const a=i*Math.PI/30,r1=i%5?95:90;s+=`<line x1="${110+r1*Math.sin(a)}" y1="${110-r1*Math.cos(a)}" x2="${110+100*Math.sin(a)}" y2="${110-100*Math.cos(a)}" stroke="#14213d" stroke-width="${i%5?1.5:3}"/>`}
+  const hand=(ang,len,w,c)=>`<line x1="110" y1="110" x2="${(110+len*Math.sin(ang*Math.PI/180)).toFixed(1)}" y2="${(110-len*Math.cos(ang*Math.PI/180)).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+  s+=hand(hA,50,10,'#ff5a5f')+hand(mA,80,6,'#14213d')+'<circle cx="110" cy="110" r="8" fill="#14213d"/>';
+  el.innerHTML=s;
+}
+function drawRS(q,ans){
+  const el=$('rs');if(!el)return;const x0=20,u=30,e=ans?+q.a:q._e;
+  let s='<rect x="8" y="58" width="324" height="56" rx="6" fill="#fff6d6" stroke="#c9a227" stroke-width="2"/>';
+  for(let i=0;i<=20;i++){const x=x0+i*u/2,big=i%2===0;s+=`<line x1="${x}" y1="58" x2="${x}" y2="${big?80:70}" stroke="#14213d" stroke-width="${big?2:1}"/>`;if(big)s+=`<text x="${x}" y="100" text-anchor="middle" font-size="15" fill="#14213d">${i/2}</text>`}
+  const xs=x0+q.s*u,xe=x0+e*u;
+  s+=`<line x1="${xs}" y1="36" x2="${xe}" y2="36" stroke="#1f6feb" stroke-width="6" stroke-linecap="round"/><circle cx="${xs}" cy="36" r="7" fill="#14213d"/><circle cx="${xe}" cy="36" r="13" fill="#ff5a5f" stroke="#fff" stroke-width="3"/><text x="${xe}" y="16" text-anchor="middle" font-size="14" fill="#5b6785">${e-q.s} 厘米</text>`;
+  el.innerHTML=s;
+}
+function drawOrd(q,ans){
+  const sel=ans?null:q._sel,line=$('ordLine'),pool=$('ordPool');if(!line)return;
+  if(ans){line.innerHTML=`<span style="padding:6px">${esc(q.a)}。</span>`;pool.innerHTML='';return}
+  line.innerHTML=sel.length?sel.map((i,k)=>`<button class="chip" data-ol="${k}">${esc(q.words[i])}</button>`).join('')+'<span>。</span>':'<span class="note" style="margin:0 6px">点下面的词语，按顺序排在这里</span>';
+  pool.innerHTML=q.words.map((w,i)=>sel.includes(i)?'':`<button class="chip" data-op="${i}">${esc(w)}</button>`).join('');
+}
+const angDiff=(a,b)=>{const d=Math.abs(((a-b)%360+360)%360);return Math.min(d,360-d)};
+function svgPt(svg,e){const r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal;return [(e.clientX-r.left)/r.width*vb.width,(e.clientY-r.top)/r.height*vb.height]}
+let dragK=null;
+document.addEventListener('pointerdown',e=>{
+  const q=qs[idx];if(!q||locked)return;
+  const cs=e.target.closest&&e.target.closest('#cs'),rs=e.target.closest&&e.target.closest('#rs');
+  if(cs){const [x,y]=svgPt(cs,e),d=Math.hypot(x-110,y-110);dragK=d>58?'m':'h';cs.setPointerCapture(e.pointerId);moveDrag(e);e.preventDefault()}
+  else if(rs){dragK='r';rs.setPointerCapture(e.pointerId);moveDrag(e);e.preventDefault()}
+});
+function moveDrag(e){
+  const q=qs[idx];if(!dragK||!q||locked)return;
+  if(dragK==='r'){const [x]=svgPt($('rs'),e);q._e=Math.max(q.s,Math.min(10,Math.round((x-20)/30)));drawRS(q);return}
+  const [x,y]=svgPt($('cs'),e);let a=Math.atan2(x-110,-(y-110))*180/Math.PI;if(a<0)a+=360;
+  if(dragK==='m')q._m=(Math.round(a/30)*30)%360;else q._h=Math.round(a/2.5)*2.5%360;drawCS(q);
+}
+document.addEventListener('pointermove',e=>{if(dragK)moveDrag(e)});
+document.addEventListener('pointerup',()=>{if(dragK){dragK=null;sfx.key()}});
 function render(){
   const q=qs[idx];tries=q.tries||0;cur='';locked=!!q.done;
   const min=Math.floor((Date.now()-t0)/60000);
   updBar();anim(document.querySelector('.qcard'),'enter');
-  $('qtag').textContent=`${SUBJ[q.subj].name} · ${q.topic}${q.fromBook?' · 错题复习':''}`;$('qtag').style.background=SUBJ[q.subj].c;
+  $('qtag').textContent=q.sec?`${q.sec}（每题 ${q.pts} 分）`:`${SUBJ[q.subj].name} · ${q.topic}${q.fromBook?' · 错题复习':''}`;$('qtag').style.background=SUBJ[q.subj].c;
   $('qfig').innerHTML=(q.fig?drawFig(q.fig):'')+(q.say?`<button class="spk" id="spk">${SPK} 听一听</button>`:'')+(q.hint?`<button class="spk hint" id="hint">看提示</button>`:'');
   $('fb').className='fb';$('fb').textContent='';$('ex').classList.add('hide');
   if(min>=20&&!restShown&&!q.done){restShown=true;$('fb').className='fb ok';$('fb').textContent='已经练了 20 分钟啦，可以站起来活动一下、看看远处，休息好再继续。'}
@@ -1287,6 +1646,18 @@ function render(){
     const fr=q.lang.startsWith('fr');cur=q.done?q.a:(q.typed||'');
     $('input').innerHTML=`<div class="kbd">${KB.map(c=>`<button data-t="${c}">${c}</button>`).join('')}<button data-t="'">'</button><button class="fn" data-t=" ">空格</button>${fr?ACC.map(c=>`<button class="acc" data-t="${c}">${c}</button>`).join(''):''}<button class="fn w3" data-k="d">删除</button></div><p class="note" style="text-align:center">一个字母一个字母地打，打对变绿色，打错会提醒。</p>`;
     paintSlots(q);
+  }else if(q.t==='clockset'){
+    $('qtext').innerHTML=q.q;
+    $('input').innerHTML=`<div class="cset"><svg id="cs" viewBox="0 0 220 220" width="250"></svg><p class="note" style="margin:0;text-align:center">按住长针（分针）或短针（时针）拖动。在外圈拖动的是分针，靠近中心拖动的是时针。</p><button class="big alt" id="csOk" style="width:100%">拨好了</button></div>`;
+    if(q._m===undefined){q._m=0;q._h=0}drawCS(q,q.done);
+  }else if(q.t==='ruler'){
+    $('qtext').innerHTML=q.q;
+    $('input').innerHTML=`<div class="rulerw"><svg id="rs" viewBox="0 0 340 120"></svg><p class="note" style="margin:0">按住红点左右拖动，画出线段。</p><button class="big alt" id="rsOk" style="width:100%">画好了</button></div>`;
+    if(q._e===undefined)q._e=q.s+1;drawRS(q,q.done);
+  }else if(q.t==='order'){
+    $('qtext').innerHTML=q.q;
+    $('input').innerHTML=`<div class="ord"><div class="ordline" id="ordLine"></div><div class="chips" id="ordPool" style="justify-content:center"></div><div class="row"><button class="pill" id="ordClr">重新排</button><button class="big alt" id="ordOk">排好了</button></div></div>`;
+    if(!q._sel)q._sel=[];drawOrd(q,q.done);
   }else if(q.t==='write'){
     q.ex=writeEx(q);
     $('qtext').innerHTML=q.q;
@@ -1314,7 +1685,7 @@ function typeKey(c){
 }
 function typeDone(q){
   locked=true;q.done=true;q.ok=true;q.firstOk=!q.err;record(q,q.firstOk);updBar();$('input').classList.add('dim');
-  goodFx(q);
+  goodFx(q);addPts(q.firstOk?2:1,'答题');
   if(!q.firstOk){$('fb').textContent=`拼对了！中间错了 ${q.err} 次，这个词已放进错题本。`;}
   if(q.sayAfter)speak(q.sayAfter,q.lang);
   if(q.firstOk)setTimeout(()=>{if(qs[idx]===q&&visible()==='quiz')goNext()},1100);else{explain(q);nextBtn()}
@@ -1324,11 +1695,13 @@ function showWriter(q){
   $('wBtns').innerHTML='';$('wNote').textContent='';
   if(window.HanziWriter&&CH&&CH[q.a]){W8=HanziWriter.create(el,q.a,{width:s,height:s,padding:14,showCharacter:true,strokeColor:'#14213d',strokeAnimationSpeed:1,delayBetweenStrokes:300,charDataLoader:(c,ok)=>ok(CH[c])})}else el.textContent=q.a;
 }
-const finalMsg=q=>q.t==='write'?`这个字是「${q.a}」，看看它的笔顺。`:q.pic?'正确答案已经用绿色框出来了。':`正确答案是：${q.a}${q.unit?' '+q.unit:''}`;
+const finalMsg=q=>q.t==='clockset'?`正确的时间是 ${T(q.h,q.m)}，看看两根针应该在哪里。`:q.t==='ruler'?`应该从刻度 ${q.s} 画到刻度 ${q.a}，一共 ${q.n} 厘米。`:q.t==='order'?`正确的句子是：${q.a}。`:q.t==='write'?`这个字是「${q.a}」，看看它的笔顺。`:q.pic?'正确答案已经用绿色框出来了。':`正确答案是：${q.a}${q.unit?' '+q.unit:''}`;
 function showDone(q){
   locked=true;
   if(q.t==='choice')document.querySelectorAll('.opts button').forEach((b,i)=>{if(q.opts[i]===q.a)b.classList.add('right');b.disabled=true});
   else if(q.t==='num'){cur=q.a;setAns()}
+  else if(q.t==='clockset')drawCS(q,true);else if(q.t==='ruler')drawRS(q,true);else if(q.t==='order')drawOrd(q,true);
+  if(mode==='exam'){$('fb').className='fb';$('fb').textContent='这题已经答过了，交卷后才能看到对错。';return}
   if(q.firstOk){$('fb').className='fb ok';$('fb').textContent='这题一次就答对了！'}
   else if(q.ok){$('fb').className='fb ok';$('fb').textContent=q.t==='type'?`拼对了，中间错了 ${q.err||0} 次。`:'这题第二次答对了。';explain(q)}
   else{$('fb').className='fb no';$('fb').textContent=finalMsg(q);explain(q)}
@@ -1338,10 +1711,14 @@ function explain(q){const e=$('ex');e.innerHTML=`<b>为什么？</b>${esc(q.ex)}
 function check(val,btn,msg){
   if(locked)return;
   const q=qs[idx],ok=val===q.a;
+  if(mode==='exam'){locked=true;q.done=true;q.ok=ok;q.firstOk=ok;if(!ok){q.firstWrong=true;q.first=val}record(q,ok);updBar();sfx.key();$('input').classList.add('dim');
+    if(btn)btn.classList.add('picked');$('fb').className='fb';$('fb').textContent='已作答';
+    if(q.t==='write'&&W8)try{W8.showCharacter()}catch(e){}
+    setTimeout(()=>{if(qs[idx]===q&&visible()==='quiz')goNext()},450);return}
   if(ok){
     locked=true;q.done=true;q.ok=true;q.firstOk=tries===0;q.tries=tries;record(q,q.firstOk);updBar();$('input').classList.add('dim');
     if(btn)btn.classList.add('right');
-    goodFx(q,btn);
+    goodFx(q,btn);addPts(tries===0?2:1,'答题');
     if(q.sayAfter)speak(q.sayAfter,q.lang);
     if(q.t==='write'&&W8)try{W8.showCharacter()}catch(e){}
     if(tries>0||q.t==='write'){explain(q);nextBtn()}else setTimeout(()=>{if(qs[idx]===q&&visible()==='quiz')goNext()},q.sayAfter?1300:950);
@@ -1361,6 +1738,7 @@ function check(val,btn,msg){
   if(q.t==='choice'){document.querySelectorAll('.opts button').forEach((b,i)=>{if(q.opts[i]===q.a){b.classList.add('right');anim(b,'pop')}})}
   else if(q.t==='num'){cur=q.a;setAns()}
   else if(q.t==='write'&&W8){try{W8.cancelQuiz();W8.animateCharacter()}catch(e){}}
+  else if(q.t==='clockset')drawCS(q,true);else if(q.t==='ruler')drawRS(q,true);else if(q.t==='order')drawOrd(q,true);
   if(q.sayAfter)speak(q.sayAfter,q.lang);
   explain(q);nextBtn();
 }
@@ -1372,6 +1750,23 @@ function goPrev(){if(idx>0)goTo(idx-1)}
 const next=goNext;
 function tryFinish(){const left=qs.filter(x=>!x.done).length;if(!left){finish();return}
   ask(`还有 ${left} 题没做。现在交卷吗？没做的题不算分。`,'交卷',finish,'回去做',()=>goTo(qs.findIndex(x=>!x.done)))}
+function finishExam(){
+  const n=qs.length,answered=qs.filter(q=>q.done).length,score=qs.reduce((a,q)=>a+(q.firstOk?q.pts:0),0),s=score>=90?3:score>=75?2:score>=60?1:0,mins=Math.max(1,Math.round((Date.now()-t0)/60000));
+  correct=qs.filter(q=>q.firstOk).length;
+  $('stars').innerHTML=[0,1,2].map(i=>star(i<s)).join('');
+  $('rtitle').textContent=PAPERS[subj].title;
+  const el=$('rscore');if(RM)el.textContent=score+' 分';else{let v=0;const st=Math.max(1,Math.ceil(score/30));el.textContent='0 分';const iv=setInterval(()=>{v=Math.min(score,v+st);el.textContent=v+' 分';if(v>=score)clearInterval(iv)},25)}
+  $('rsub').textContent=`满分 100 分 · 共 ${n} 题，答对 ${correct} 题${answered<n?`，${n-answered} 题没做`:''} · 用时 ${mins} 分钟`;
+  const secs=[...new Set(qs.map(q=>q.sec))].map(t=>{const Q=qs.filter(q=>q.sec===t),got=Q.reduce((a,q)=>a+(q.firstOk?q.pts:0),0),all=Q.reduce((a,q)=>a+q.pts,0);return `<div class="hb2" style="grid-template-columns:9em minmax(0,1fr) auto"><b style="font-size:15px">${t}</b><span><i style="width:${Math.round(got/all*100)}%;background:${got===all?'var(--ok)':got/all>=.6?'var(--yel)':'var(--red)'}"></i></span><small>${got} / ${all} 分</small></div>`}).join('');
+  const fw=qs.filter(q=>!q.firstOk);
+  $('retry').classList.toggle('hide',!fw.some(q=>q.done));
+  $('wrongs').innerHTML=`<h2 style="font-size:24px;margin:0">各大题得分</h2>${secs}`+(fw.length?`<h2 style="font-size:24px;margin:10px 0 0">做错和没做的题</h2>`+fw.map(q=>`<div class="wr"><small>${esc(q.sec)} · ${esc(q.topic)}${q.done?'':' · 没做'}</small>${q.t==='write'?`写字：${esc(q.word)}（${esc(q.py)}）`:q.t==='order'?'连词成句':q.t==='clockset'?'拨钟：'+T(q.h,q.m):q.q} → <span class="c">${q.pic?ic(q.a,44):q.t==='clockset'?T(q.h,q.m):esc(q.a)+(q.unit?' '+q.unit:'')}</span><div class="why">${esc(q.ex)}</div></div>`).join(''):'');
+  if(answered)addPts(Math.round(score/5),'模拟测试');
+  if(answered)logEv({k:'p',subj,mode:'exam',n:answered,c:correct,min:mins,tid:null,own:true,title:`${PAPERS[subj].title} · ${score} 分`});
+  $('rpts').innerHTML=sessPts?`${STAR} 这次得到 <b>${sessPts}</b> 积分`:'';
+  show('result');
+  if(s===3){sfx.win();confetti(70)}else if(s>=1)sfx.ok();
+}
 function logSession(partial){
   const answered=qs.filter(q=>q.done).length;if(!answered)return;
   correct=qs.filter(q=>q.firstOk).length;
@@ -1387,6 +1782,7 @@ function leaveQuiz(){
 
 function star(on){return `<svg width="64" height="64" viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="${on?'#ffd23f':'none'}" stroke="${on?'#e0a800':'#a9b6d3'}" stroke-width="1.5" stroke-linejoin="round"/></svg>`}
 function finish(){
+  if(mode==='exam'){finishExam();return}
   correct=qs.filter(q=>q.firstOk).length;const n=qs.length,answered=qs.filter(q=>q.done).length,p=correct/n,s=p>=.9?3:p>=.7?2:p>=.5?1:0,ml={normal:LV[runLevel],smart:'智能练习',review:'错题复习',retry:'错题再练'}[mode],mins=Math.max(1,Math.round((Date.now()-t0)/60000));
   $('stars').innerHTML=[0,1,2].map(i=>star(i<s)).join('');
   $('rtitle').textContent=['继续努力，你可以的！','有进步，再加把劲！','做得很好！','太棒了，学习小达人！'][s];
@@ -1397,8 +1793,11 @@ function finish(){
   const fw=qs.filter(q=>q.firstWrong);
   $('retry').classList.toggle('hide',!fw.length);
   $('wrongs').innerHTML=fw.length?`<h2 style="font-size:24px;margin:0">需要再看看的题（已放进错题本）</h2>`+fw.map(q=>`<div class="wr"><small>${esc(q.topic)}${q.fig?' · 看图题':''}</small>${q.t==='write'?`写字：${esc(q.word)}（${esc(q.py)}）`:q.hint&&q.say?'听到的是':q.pic&&q.say?esc(q.voice):q.q} → <span class="c">${q.pic?ic(q.a,44):esc(q.a)+(q.unit?' '+q.unit:'')}</span>${q.first&&q.first!=='✗'&&!q.pic?` <small>第一次：<span class="u">${esc(q.first)}</span></small>`:''}<div class="why">${esc(q.ex)}</div></div>`).join(''):'';
+  if(answered>=10&&correct===n)addPts(10,'全对奖励');
+  if(curTask&&answered)addPts(5,'完成推荐任务');
   logSession(false);
   curTask=null;
+  $('rpts').innerHTML=sessPts?`${STAR} 这次得到 <b>${sessPts}</b> 积分`:'';
   show('result');
   if(answered){if(s===3){sfx.win();confetti(70)}else if(s>=1)sfx.ok()}
 }
@@ -1416,19 +1815,25 @@ document.addEventListener('click',e=>{
 });
 $('toParent1').onclick=$('toParent2').onclick=()=>{pKid=DB.cur;pTab='tasks';drawParent();show('parent')};
 $('who-btn').onclick=()=>{stopAudio();drawWho();show('who')};
+$('acct-btn').onclick=()=>{acctErr='';drawAcct();show('acct')};
+$('acctBody').addEventListener('click',e=>{const m=e.target.closest('[data-am]');if(m){acctMode=m.dataset.am;acctErr='';drawAcct();return}const b=e.target.closest('button[id]');if(b)acctAct(b.id)});
+$('acctBody').addEventListener('change',e=>{const c=e.target.closest('[data-kb]');if(c){const K=DB.kids.find(k=>k.id===c.dataset.kb);if(K){K.board=c.checked;saveDB(false);sbSync()}}});
+$('boardBody').addEventListener('click',e=>{if(e.target.closest('#bLogin')){drawAcct();show('acct');return}const k=e.target.closest('[data-bk]');if(k){bKind=k.dataset.bk;drawBoard();return}const p=e.target.closest('[data-bp]');if(p){bPer=p.dataset.bp;drawBoard()}});
+$('boardBody').addEventListener('change',e=>{if(e.target.id==='bGrade'){bGrade=+e.target.value;drawBoard()}});
+$('kid').addEventListener('click',e=>{if(e.target.closest('#boardBtn')){bGrade=null;drawBoard();show('board')}});
 $('homeBack').onclick=()=>{drawKid();show('kid')};
 $('quitQ').onclick=()=>leaveQuiz();
 $('sndBtn').onclick=()=>{SND=!SND;try{localStorage.setItem('hxsnd',SND?'1':'0')}catch(e){}sndIcon();if(SND)sfx.ok()};sndIcon();
 $('dots').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)goTo(+b.dataset.q)});
-$('home-btn').onclick=()=>{if(visible()==='quiz'){leaveQuiz();return}stopAudio();if(kid()&&ST){drawKid();show('kid')}else{drawWho();show('who')}};
+$('home-btn').onclick=()=>{if(visible()==='quiz'){leaveQuiz();return}stopAudio();if(!kid()){drawWho();show('who');return}if(kid()&&ST){drawKid();show('kid')}else{drawWho();show('who')}};
 $('backKid').onclick=()=>{drawKid();show('kid')};
 $('freeBtn').onclick=()=>{drawHome();show('home')};
 $('kidTasks').addEventListener('click',e=>{
   const r=e.target.closest('[data-run]');if(r){const t=ST.tasks.find(x=>x.id===r.dataset.run);if(t)runTask(t);return}
-  const k=e.target.closest('[data-tick]');if(k){const t=ST.tasks.find(x=>x.id===k.dataset.tick);if(t&&!doneToday(t).length){logEv({k:'t',tid:t.id,own:false,title:t.title});sfx.ok();confetti(24);drawKid()}}
+  const k=e.target.closest('[data-tick]');if(k){const t=ST.tasks.find(x=>x.id===k.dataset.tick);if(t&&!doneToday(t).length){logEv({k:'t',tid:t.id,own:false,title:t.title});addPts(3,'打卡：'+t.title.slice(0,20));sfx.ok();confetti(24);drawKid()}}
 });
 $('ownChips').addEventListener('click',e=>{const c=e.target.closest('[data-own]');if(!c)return;$('ownIn').value=c.dataset.own});
-$('ownAdd').onclick=()=>{const v=$('ownIn').value.trim();if(!v){$('ownIn').focus();return}logEv({k:'t',tid:null,own:true,title:v});$('ownIn').value='';sfx.ok();confetti(24);drawKid()};
+$('ownAdd').onclick=()=>{const v=$('ownIn').value.trim();if(!v){$('ownIn').focus();return}logEv({k:'t',tid:null,own:true,title:v});addPts(2,'自选打卡');$('ownIn').value='';sfx.ok();confetti(24);drawKid()};
 $('pKids').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;if(b.dataset.pk==='+'){pTab='add'}else{pKid=b.dataset.pk;if(pTab==='add')pTab='tasks'}F=null;drawParent()});
 $('pTabs').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!b)return;pTab=b.dataset.pt;drawParent()});
 $('pBody').addEventListener('click',e=>{
@@ -1463,6 +1868,7 @@ const selT=()=>{const T=topicsFor(subj,GR).T,S=T.filter(t=>sel[subj].has(t.id));
 $('start').onclick=()=>{if(!topicsFor(subj,GR).T.some(t=>sel[subj].has(t.id))){$('warn').textContent='请至少选一项内容';return}$('warn').textContent='';curTask=null;start(build(selT(),level,count),'normal')};
 $('smartBtn').onclick=()=>{curTask=null;start(smartBuild(selT(),count),'smart')};
 $('bookBtn').onclick=()=>{curTask=null;start(reviewBuild(count),'review')};
+$('examBox').addEventListener('click',e=>{if(e.target.closest('#examBtn')){curTask=null;start(buildExam(subj),'exam')}});
 $('again').onclick=()=>{curTask=null;start(mode==='smart'?smartBuild(selT(),qs.length):build(selT(),runLevel,qs.length),mode==='smart'?'smart':'normal',runLevel)};
 $('retry').onclick=()=>{curTask=null;start(shuf(qs.filter(q=>q.firstWrong).map(q=>{const c={...q};delete c.firstWrong;delete c.first;delete c.fromBook;c.fromBook=ST.book[bkey(q)]?bkey(q):undefined;if(c.t==='choice')c.opts=shuf(c.opts);return c})),'retry')};
 $('prevQ').onclick=goPrev;$('nextQ').onclick=goNext;
@@ -1472,6 +1878,11 @@ $('input').addEventListener('click',e=>{
   const q=qs[idx];
   if(e.target.closest('#nx')){next();return}
   const o=e.target.closest('[data-i]');if(o){check(q.opts[+o.dataset.i],o);return}
+  if(e.target.closest('#csOk')){const mm=(Math.round(q._m/30)%12)*5,ok=mm===q.m&&angDiff(q._h,((q.h%12)+q.m/60)*30)<=14;check(ok?'ok':'x',null,mm!==q.m?'分针（长针）的位置不对，再看一看。':'时针（短针）的位置不对：几时多的时候，时针要在两个数中间。');return}
+  if(e.target.closest('#rsOk')){check(String(q._e),null,`现在画的是 ${q._e-q.s} 厘米，要画 ${q.n} 厘米，再调一调。`);return}
+  if(e.target.closest('#ordClr')){q._sel=[];drawOrd(q);return}
+  {const op=e.target.closest('[data-op]');if(op&&!locked){q._sel.push(+op.dataset.op);sfx.key();drawOrd(q);return}const ol=e.target.closest('[data-ol]');if(ol&&!locked){q._sel.splice(+ol.dataset.ol,1);drawOrd(q);return}}
+  if(e.target.closest('#ordOk')){if(q._sel.length<q.words.length){$('fb').className='fb no';$('fb').textContent='还有词语没有用上哦。';return}const sen=q._sel.map(i=>q.words[i]).join('');check(q.alts.includes(sen)?q.a:sen,null,'这样读起来不太通顺，想一想“谁在哪里干什么”。');if(!locked){q._sel=[];drawOrd(q)}return}
   if(e.target.closest('#wReset')){startWriter(q,tries>0);return}
   if(e.target.closest('#wAnim')){if(W8)try{W8.cancelQuiz();W8.animateCharacter({onComplete:()=>{if(!locked)startWriter(q,true)}})}catch(x){}return}
   if(e.target.closest('#wShow')){$('hz').textContent=q.a;$('wBtns').innerHTML='<button class="pill" id="selfY">写对了</button><button class="pill" id="selfN">写错了</button>';return}
@@ -1506,6 +1917,7 @@ document.addEventListener('keydown',e=>{
 try{speechSynthesis.getVoices()}catch(e){}
 try{if('serviceWorker' in navigator&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 DB.cur=null;drawWho();show('who');
+sbInit();
 }
 
 </script>

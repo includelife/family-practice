@@ -1,0 +1,65 @@
+# 开通账号和排行榜（Supabase）
+
+账号和排行榜用的是 [Supabase](https://supabase.com) 的免费套餐。开通只需要做一次，大约 15 分钟。
+不开通也完全不影响使用：网页会自动隐藏“登录”和“排行榜”，数据照常保存在设备上。
+
+> 注意：排行榜只在独立部署的网址（GitHub Pages）上能用。claude.ai 上的版本不能连接外部服务器，所以那里不显示登录。
+
+## 1. 创建项目
+
+1. 打开 https://supabase.com ，点 **Start your project**，用 GitHub 账号登录。
+2. 点 **New project**：
+   - **Name**：`family-practice`
+   - **Database Password**：点 **Generate a password**，自己保存好（以后一般用不到，不要发给任何人）
+   - **Region**：选离用户近的地区，例如 **Central EU (Frankfurt)** 或 **Northeast Asia (Tokyo)**
+   - **Plan**：Free
+3. 点 **Create new project**，等一两分钟。
+
+## 2. 建表
+
+1. 左侧菜单点 **SQL Editor** → **New query**。
+2. 打开仓库里的 `supabase/schema.sql`，复制全部内容，粘贴进去。
+3. 点右下角 **Run**。看到 `Success. No rows returned` 就好了。
+
+## 3. 设置登录
+
+1. 左侧 **Authentication** → **Sign In / Providers**（旧版叫 **Providers**），确认 **Email** 是打开的。
+   - **Confirm email** 建议保持打开：家长注册后要到邮箱里点确认链接。
+2. 左侧 **Authentication** → **URL Configuration**：
+   - **Site URL** 填：`https://includelife.github.io/family-practice/`
+   - **Redirect URLs** 点 **Add URL**，同样填这个网址，保存。
+3. （可选）免费套餐自带的发信服务每小时只能发很少几封邮件。家长多了以后，在 **Project Settings** → **Authentication** → **SMTP Settings** 里接入自己的邮箱服务。
+
+## 4. 把连接信息填进网页
+
+1. 左侧 **Project Settings**（齿轮）→ **API**（新版在 **Data API** 和 **API Keys** 两页）。
+2. 复制两个值：
+   - **Project URL**（形如 `https://xxxx.supabase.co`）
+   - **anon public** key（新版叫 **Publishable key**）。
+   **不要**复制 `service_role` / **Secret key**，那个绝对不能放到网页里。
+3. 在 GitHub 打开仓库里的 `app/config.js`，点右上角的铅笔图标（**Edit this file**），把两个值填到引号里：
+   ```js
+   window.FP_CONFIG = {
+     supabaseUrl: 'https://xxxx.supabase.co',
+     supabaseAnonKey: '这里粘贴 anon public key'
+   };
+   ```
+4. 点 **Commit changes...** → **Commit changes**。等 **Actions** 里的发布跑完（绿色对勾），刷新网页，右上角就会出现“登录”。
+
+anon key 是公开密钥，放在网页里是正常做法；数据安全靠数据库里的行级权限（RLS）规则保证：每个家庭只能读写自己的数据，排行榜只能通过两个只读函数看到昵称和积分。
+
+## 数据里有什么
+
+| 表 | 内容 | 谁能看到 |
+|---|---|---|
+| `profiles` | 家庭昵称 | 自己；排行榜上显示昵称 |
+| `kids` | 孩子昵称、年级、头像颜色、是否参加排行榜 | 自己；参加排行榜时显示昵称、年级、颜色 |
+| `points` | 每次得到的积分、原因、时间（只能新增，不能修改） | 自己；排行榜只显示合计 |
+| `app_state` | 整个家庭的学习记录备份，用于换设备同步 | 只有自己 |
+
+家长可以在“我的账号”里关掉某个孩子的排行榜，或者删除全部云端数据。
+
+## 已知限制
+
+- 积分在设备上计算后上传，数据库限制了单条积分不超过 50、时间不能造假，但不能完全防止有人改网页作弊。排行榜是鼓励用的，不适合发奖品。
+- 免费项目一周没人访问会被暂停，到 Supabase 后台点 **Restore** 即可恢复。

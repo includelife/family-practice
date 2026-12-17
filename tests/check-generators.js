@@ -33,6 +33,10 @@ for (const k in SUBJ) for (const t of SUBJ[k].t) for (G of t.g) for (const L of 
   } else if (q.t === 'type') { if (!q.a || !q.lang) fail('拼写题缺字段', k, t, L, q); }
   else if (q.t === 'speak') { if (!q.text) fail('朗读题缺原文', k, t, L, q); }
   else if (q.t === 'write') { if (!q.q.includes('□')) fail('写字题缺方框', k, t, L, q); }
+  else if (q.t === 'clockset') { if (!(q.h >= 1 && q.h <= 12 && q.m % 5 === 0 && q.m < 60)) fail('拨钟题时间不对', k, t, L, q); }
+  else if (q.t === 'ruler') { if (!(+q.a === q.s + q.n && +q.a <= 10 && q.n >= 1)) fail('画线段题长度不对', k, t, L, q); }
+  else if (q.t === 'order') { if (!q.alts.includes(q.a) || q.words.join('') === q.a || [...q.words].sort().join() !== [...q.a.match(/./gu)].length && false) fail('连词成句数据不对', k, t, L, q); const w = q.words.slice().sort().join('|'); if (!q.alts.every(s => s.length === q.words.join('').length)) fail('连词成句备选答案长度不对', k, t, L, q); }
+  else fail('未知题型 ' + q.t, k, t, L, q);
 }
 console.log(`检查了 ${total} 道题，发现 ${bad} 个问题。`);
 process.exit(bad ? 1 : 0);
