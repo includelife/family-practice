@@ -195,6 +195,7 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
 .sel{font-size:16px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
 .trialbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:color-mix(in srgb,var(--yel) 35%,var(--card));border-radius:16px;padding:10px 14px;margin-top:10px;font-size:16px}
 .trialbar span{flex:1 1 220px}
+.tbl{border-collapse:collapse;margin:8px 0;font-size:18px}.tbl th,.tbl td{border:2px solid var(--line);padding:6px 12px;text-align:center}.tbl th{background:var(--card)}
 .sortw{display:grid;gap:12px}
 .bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .bin{border:3px dashed var(--line);border-radius:18px;padding:10px;min-height:110px;background:var(--card);cursor:pointer}
@@ -1375,7 +1376,228 @@ const SCI=[
   [SORTQ('把变化分一分',['化学变化（产生新物质）','物理变化（没有新物质）'],[['木柴燃烧','铁钉生锈','面包发霉','米饭变酸','鞭炮爆炸'],['冰融化','纸被撕碎','水结冰','玻璃打碎','糖溶在水里']],'化学变化会产生新的物质；物理变化只改变形状、状态，没有产生新物质。')]),
 ];
 
-MATH.unshift(...G2U);for(const t of G2CN2)CHN.push(t);
+for(const t of G2CN2)CHN.push(t);
+/* ==========================================================
+   v0.15：按 2025 新版教材重做二年级上册
+   数学：人教版（2025）  语文：统编版（2025）
+   参照同步练习册的思路：每单元分 基础巩固 / 能力提升 / 拓展探究，标出易错题；另有期中、期末测试
+   ========================================================== */
+const XZ=s=>s.split('|').map(l=>l.trim()).filter(Boolean).map(l=>{const [c,w,...py]=l.split(' ');return [c,w,py.join(' ')]});
+const TONEV={a:'āáǎà',e:'ēéěè',i:'īíǐì',o:'ōóǒò',u:'ūúǔù',ü:'ǖǘǚǜ'};
+function pyVars(s){ // 读音的干扰项：换声调、平翘舌、前后鼻音
+  const out=new Set();let base=s,vow=null,ti=-1;
+  for(const [v,ts] of Object.entries(TONEV)){const k=[...ts].findIndex(t=>s.includes(t));if(k>=0){vow=v;ti=k;base=s.replace(ts[k],v);break}}
+  const mark=(b,t)=>{const v=['a','o','e'].find(x=>b.includes(x))||(b.includes('iu')?'u':b.includes('ui')?'i':['i','u','ü'].find(x=>b.includes(x)));return v?b.replace(v,TONEV[v][t]):b};
+  for(let t=0;t<4;t++)if(t!==ti)out.add(vow?base.replace(vow,TONEV[vow][t]):mark(base,t));
+  const sw=[[/^zh/,'z'],[/^ch/,'c'],[/^sh/,'s'],[/^z(?!h)/,'zh'],[/^c(?!h)/,'ch'],[/^s(?!h)/,'sh'],[/ing$/,'in'],[/in$/,'ing'],[/eng$/,'en'],[/en$/,'eng'],[/^n/,'l'],[/^l/,'n']];
+  for(const [r,t] of sw)if(r.test(s))out.add(s.replace(r,t));
+  out.delete(s);return shuf([...out]);
+}
+const sylOf=(c,w,py)=>{const ps=py.split(' '),i=[...w].indexOf(c);return ps.length===[...w].length&&i>=0?ps[i]:null};
+
+/* ---------- 语文：八个单元的数据 ---------- */
+const CNU=[
+ {name:'第一单元 大自然的秘密',les:'小蝌蚪找妈妈 · 我是什么 · 植物妈妈有办法',
+  xz:XZ(`两 两条 liǎng tiáo|条 面条 miàn tiáo|哪 哪里 nǎ lǐ|宽 宽大 kuān dà|那 那边 nà biān|短 长短 cháng duǎn|孩 孩子 hái zi|成 成为 chéng wéi|升 上升 shàng shēng|连 连成 lián chéng|起 起来 qǐ lái|海 大海 dà hǎi|洋 海洋 hǎi yáng|许 许多 xǔ duō|作 作业 zuò yè|法 办法 bàn fǎ|如 如果 rú guǒ|果 水果 shuǐ guǒ|已 已经 yǐ jīng|经 已经 yǐ jīng|别 别人 bié rén|轻 轻快 qīng kuài|发 出发 chū fā|胆 胆子 dǎn zi|肚 肚子 dù zi|识 知识 zhī shi|转 转身 zhuǎn shēn|夹 夹子 jiā zi`),
+  dyz:[['教','jiāo','教书','jiào','教室'],['没','méi','没有','mò','淹没'],['种','zhǒng','种子','zhòng','种树'],['为','wéi','成为','wèi','为了'],['得','dé','得到','de','跑得快']],
+  xjz:[[['已','已经'],['己','自己']],[['哪','哪里'],['那','那里']],[['宽','宽大'],['完','完成']],[['海','大海'],['每','每天']]],
+  cy:[['反义词：宽——（ ）','窄','长|大|远','“宽”和“窄”意思相反，比如宽宽的马路、窄窄的小路。'],['反义词：轻——（ ）','重','快|慢|小','“轻”和“重”意思相反。'],['反义词：长——（ ）','短','宽|高|大','“长”和“短”意思相反，比如长长的尾巴、短短的尾巴。'],['选词填空：小鱼在水里快活地（ ）','游','飞|跑|爬','鱼在水里游，鸟在天上飞，表示动作的词要用对。'],['选词填空：蒲公英的种子乘着风（ ）到四面八方。','飘','游|跳|爬','种子很轻，被风吹着“飘”走。'],['选词填空：小青蛙（ ）着大眼睛。','鼓','披|露|甩','“鼓着大眼睛”写出了青蛙眼睛凸出来的样子。'],['选词填空：大乌龟背上（ ）着硬硬的壳。','背','甩|吹|拍','乌龟“背”着壳，壳在它的背上。']],
+  kw:[[1,'小蝌蚪长大以后变成了什么？','青蛙','鲤鱼|乌龟|小鱼','小蝌蚪慢慢长出后腿、前腿，尾巴变短、不见了，变成了青蛙。'],[2,'小蝌蚪找妈妈时，先后把谁错认成了妈妈？','鲤鱼和乌龟','小鸭和小鸡|小鸟和蝴蝶|青蛙和小鱼','小蝌蚪先遇到鲤鱼，后来又把乌龟当成了妈妈，最后才找到青蛙妈妈。'],[2,'《我是什么》里的“我”，说的是什么？','水','云|风|雪','“我”能变成汽、云、雨、冰雹、雪，平常在池子、小溪、江河、海洋里，说的就是水。'],[2,'蒲公英妈妈靠什么传播种子？','风','动物的皮毛|太阳晒|小河','蒲公英的种子带着绒毛，风一吹就飞走了。'],[3,'苍耳妈妈怎样把孩子送到远方？','让带刺的种子挂在动物的皮毛上','让种子随风飘走|让豆荚晒裂后弹出去','苍耳的种子带刺，挂住动物的皮毛，被带到远处。'],[3,'豌豆妈妈靠什么让孩子离开妈妈？','太阳晒，豆荚炸开，豆子蹦出去','风吹|动物带走','太阳一晒，豆荚啪的一声裂开，豆子就跳出去了。'],[2,'《植物妈妈有办法》告诉我们什么？','植物有各种传播种子的办法','植物不需要种子|只有蒲公英会传播种子','不同的植物用不同的方法传播种子，大自然里有很多知识。']],
+  seq:[['把小蝌蚪变成青蛙的过程排一排',['长出后腿','长出前腿','尾巴变短','变成青蛙'],'小蝌蚪先长出两条后腿，再长出两条前腿，接着尾巴变短，最后尾巴不见了，变成青蛙。']],
+  rd:['秋天到了，小松鼠忙着找松果。它把一些松果藏在树洞里，又把一些埋在土里。冬天，小松鼠就吃这些松果。第二年春天，土里没有被找到的松果发了芽，长出了小松树。',[['小松鼠把松果藏在哪里？','树洞里和土里','只藏在树洞里|只埋在土里|放在家门口','短文说“藏在树洞里，又把一些埋在土里”，两个地方都有。'],['小松树是怎么长出来的？','土里没被找到的松果发了芽','小松鼠种下的树苗|风吹来的种子','第二年春天，土里没被吃掉的松果发了芽。'],['这篇短文告诉我们什么？','动物也会帮植物传播种子','松鼠不喜欢吃松果|松果只能在树上长大','小松鼠埋下的松果长成了小松树，动物也帮植物“搬家”。']]]},
+ {name:'第二单元 识字',les:'场景歌 · 树之歌 · 拍手歌 · 田家四季歌',
+  xz:XZ(`处 到处 dào chù|块 一块 yí kuài|座 一座 yí zuò|园 花园 huā yuán|群 一群 yì qún|队 队旗 duì qí|领 红领巾 hóng lǐng jīn|树 树叶 shù yè|杨 杨树 yáng shù|松 松树 sōng shù|柏 松柏 sōng bǎi|化 化石 huà shí|金 金色 jīn sè|桂 桂花 guì huā|拍 拍手 pāi shǒu|世 世界 shì jiè|界 世界 shì jiè|彩 彩色 cǎi sè|丛 丛林 cóng lín|休 休息 xiū xi|朋 朋友 péng you|友 朋友 péng you|保 保护 bǎo hù|护 保护 bǎo hù|季 四季 sì jì|肥 肥大 féi dà|农 农民 nóng mín|事 农事 nóng shì|谷 稻谷 dào gǔ|体 身体 shēn tǐ|辛 辛苦 xīn kǔ|苦 辛苦 xīn kǔ|初 年初 nián chū|年 过年 guò nián|丑 丑小鸭 chǒu xiǎo yā|诚 诚实 chéng shí`),
+  dyz:[['行','háng','一行','xíng','行走'],['场','cháng','一场雨','chǎng','操场']],
+  xjz:[[['桐','梧桐'],['铜','铜号']],[['休','休息'],['体','身体']],[['杨','杨树'],['场','操场'],['汤','喝汤']],[['园','花园'],['圆','圆形']],[['辛','辛苦'],['幸','幸福']]],
+  cy:[['填量词：一（ ）小桥','座','只|条|片','桥、山、房子用“座”。'],['填量词：一（ ）海鸥','只','座|片|面','鸟和小动物常用“只”。'],['填量词：一（ ）队旗','面','只|座|朵','旗子、镜子用“面”。'],['填量词：一（ ）帆船','艘','座|面|棵','船用“艘”或“只”。'],['填量词：一（ ）沙滩','片','只|座|面','沙滩、树叶、草地常用“片”。'],['填量词：一（ ）大树','棵','座|只|面','树用“棵”。'],['填量词：一（ ）小溪','条','座|面|只','小溪、小河、小鱼用“条”。'],['哪种树被称为“活化石”？','银杏','杨树|松树|枫树','银杏很古老，被称为“活化石”。'],['哪种树的叶子像手掌？','梧桐','松树|柏树|杨树','梧桐的叶子大大的，像一只手掌。'],['秋天，哪种树的叶子会变红？','枫树','松树|柏树|桂树','枫树秋天叶子变红。'],['哪种树一年四季都是绿的？','松柏','枫树|梧桐|银杏','松树、柏树四季常青。'],['农民伯伯一年的农事，在哪个季节忙完？','冬季','春季|夏季|秋季','冬天田里的活儿忙完了，一年的农事结束。'],['“谷像黄金粒粒香”说的是哪个季节？','秋季','春季|夏季|冬季','秋天稻谷成熟，金黄金黄的，是收获的季节。'],['和“诚实”意思相反的词是','虚假','美丽|朋友|贫穷','诚实是说真话，虚假是不真实。']],
+  kw:[[1,'《拍手歌》告诉我们要怎样对待动物？','保护动物，和动物做朋友','捉动物来玩|把动物关起来','动物是人类的朋友，要保护它们。'],[2,'《田家四季歌》里，“麦苗儿多嫩，桑叶儿正肥”写的是哪个季节？','春季','夏季|秋季|冬季','麦苗嫩、桑叶肥，是春天的景象。'],[2,'《树之歌》里，哪种树耐寒？','桦树','木棉|梧桐|桂树','桦树能在寒冷的北方生长。']],
+  seq:[['按顺序排一排一年四季',['春','夏','秋','冬'],'一年四季：春、夏、秋、冬。']],
+  rd:['春天，柳树发芽了，燕子飞回来了。夏天，荷花开了，青蛙在池塘边唱歌。秋天，稻子黄了，农民伯伯忙着收割。冬天，雪花飘飘，小朋友们堆起了雪人。',[['燕子什么时候飞回来？','春天','夏天|秋天|冬天','“春天，柳树发芽了，燕子飞回来了。”'],['秋天，农民伯伯忙着做什么？','收割稻子','种树|堆雪人|游泳','“秋天，稻子黄了，农民伯伯忙着收割。”'],['这篇短文是按什么顺序写的？','春、夏、秋、冬的顺序','早、中、晚的顺序|从远到近的顺序','短文依次写了春天、夏天、秋天、冬天。']]]},
+ {name:'第三单元 儿童生活',les:'彩虹 · 去外婆家 · 数星星的孩子',
+  xz:XZ(`丽 美丽 měi lì|提 提水 tí shuǐ|吗 好吗 hǎo ma|圆 圆形 yuán xíng|哥 哥哥 gē ge|秋 秋千 qiū qiān|挂 挂上 guà shàng|啊 好啊 hǎo a|宝 宝贝 bǎo bèi|玩 好玩 hǎo wán|活 干活 gàn huó|些 一些 yì xiē|总 总是 zǒng shì|给 送给 sòng gěi|诉 告诉 gào su|曲 弯曲 wān qū|名 名字 míng zi|香 香味 xiāng wèi|数 数星星 shǔ xīng xing|晚 晚上 wǎn shang|奶 奶奶 nǎi nai|您 您好 nín hǎo|爷 爷爷 yé ye|很 很多 hěn duō|变 变化 biàn huà|勺 勺子 sháo zi|张 一张 yì zhāng|汉 汉字 hàn zì|图 图画 tú huà|泥 泥土 ní tǔ|铁 铁环 tiě huán|环 铁环 tiě huán`),
+  dyz:[['数','shǔ','数星星','shù','无数'],['转','zhuǎn','转身','zhuàn','转动']],
+  xjz:[[['挑','挑水'],['逃','逃走']],[['浇','浇水'],['绕','绕圈']],[['圆','圆形'],['园','花园']],[['很','很多'],['跟','跟着'],['根','树根']],[['哥','哥哥'],['歌','唱歌']]],
+  cy:[['爸爸的爸爸，我们叫他（ ）','爷爷','外公|舅舅|伯伯','爸爸的爸爸是爷爷，妈妈的爸爸是外公（姥爷）。'],['妈妈的妈妈，我们叫她（ ）','外婆','奶奶|姑姑|阿姨','妈妈的妈妈是外婆，也叫姥姥。'],['妈妈的哥哥或弟弟，我们叫他（ ）','舅舅','叔叔|伯伯|爷爷','妈妈的兄弟是舅舅。'],['和“美丽”意思相近的词是','漂亮','高兴|干净|勇敢','美丽和漂亮都是好看的意思。'],['和“高兴”意思相近的词是','开心','难过|生气|着急','高兴、开心、快乐意思差不多。'],['选词填空：天上的星星（ ）也数不清。','无数','一颗|两颗|几颗','“无数”是多得数不过来，所以“数不清”。']],
+  kw:[[1,'《数星星的孩子》写的是谁小时候的故事？','张衡','李白|王之涣|朱德','这篇课文写的是东汉科学家张衡小时候数星星的故事。'],[2,'爷爷告诉张衡，那七颗星连起来像什么？','一把勺子','一只小船|一座桥|一棵树','北斗七星连起来像一把勺子。'],[2,'张衡长大以后成了什么人？','天文学家','画家|诗人|农民','张衡长大后成了著名的天文学家。'],[3,'张衡数星星，说明他是一个怎样的孩子？','爱观察、肯动脑筋','胆子很小|不爱学习','张衡一颗一颗地数，还发现星星在动，说明他善于观察、勤于思考。']],
+  seq:[],
+  rd:['星期天，我和爸爸去公园放风筝。风筝飞得很高，像一只大蝴蝶。忽然，线断了，风筝飘走了。我很难过。爸爸说：“没关系，我们回家一起做一个新的。”晚上，我们做好了一只小燕子风筝。',[['风筝飞得很高，像什么？','一只大蝴蝶','一朵白云|一只小鸟|一片树叶','“风筝飞得很高，像一只大蝴蝶。”'],['风筝为什么飘走了？','线断了','风太小了|被树挂住了|我松手了','“忽然，线断了，风筝飘走了。”'],['晚上，我们做好了一只什么风筝？','小燕子风筝','大蝴蝶风筝|老鹰风筝|蜈蚣风筝','短文最后一句写了“小燕子风筝”。']]]},
+ {name:'第四单元 家乡',les:'古诗二首 · 黄山奇石 · 日月潭 · 葡萄沟',
+  xz:XZ(`依 依靠 yī kào|尽 尽头 jìn tóu|穷 无穷 wú qióng|层 一层 yì céng|照 日照 rì zhào|炉 香炉 xiāng lú|烟 紫烟 zǐ yān|川 山川 shān chuān|直 直线 zhí xiàn|银 银河 yín hé|仙 仙女 xiān nǚ|顶 山顶 shān dǐng|巨 巨石 jù shí|位 位置 wèi zhi|闪 闪光 shǎn guāng|狗 小狗 xiǎo gǒu|形 形状 xíng zhuàng|状 形状 xíng zhuàng|湖 湖水 hú shuǐ|区 山区 shān qū|胜 名胜 míng shèng|岛 小岛 xiǎo dǎo|弯 弯曲 wān qū|现 出现 chū xiàn|就 就是 jiù shì|外 外面 wài miàn|份 月份 yuè fèn|枝 枝叶 zhī yè|客 好客 hào kè|城 城市 chéng shì|市 城市 chéng shì|孔 孔雀 kǒng què|钉 钉子 dīng zi|味 味道 wèi dào|号 号码 hào mǎ|丰 丰收 fēng shōu`),
+  dyz:[['都','dū','首都','dōu','都是'],['好','hào','好客','hǎo','好人'],['干','gān','葡萄干','gàn','干活'],['分','fèn','水分','fēn','分开'],['更','gēng','三更','gèng','更好'],['倒','dào','倒映','dǎo','倒下']],
+  xjz:[[['分','分开'],['份','月份']],[['钉','钉子'],['订','订票']],[['胜','名胜'],['盛','茂盛']],[['湖','湖水'],['胡','胡子']],[['弯','弯曲'],['湾','海湾']],[['城','城市'],['成','成功']]],
+  cy:[['和“有名”意思相近的词是','著名','美丽|奇怪|普通','有名、著名都是很多人知道的意思。'],['和“美丽”意思相近的词是','秀丽','奇怪|热闹|安静','黄山风景秀丽，秀丽就是美丽。'],['葡萄沟的老乡热情招待客人，可以说他们很（ ）','好客','好看|好玩|好吃','“好客”读 hào kè，是喜欢招待客人。'],['“五光十色”形容什么？','颜色很多、很好看','光线很暗|只有一种颜色','葡萄一大串一大串挂在绿叶底下，有红的、白的、紫的……五光十色。']],
+  kw:[[1,'《登鹳雀楼》的作者是谁？','王之涣','李白|柳宗元|杜甫','《登鹳雀楼》是唐代诗人王之涣写的。'],[1,'《望庐山瀑布》的作者是谁？','李白','王之涣|白居易|杜甫','《望庐山瀑布》是唐代诗人李白写的。'],[2,'日月潭在我国的哪里？','台湾','新疆|黄山|海南','日月潭是我国台湾省最大的湖。'],[2,'葡萄沟在我国的哪里？','新疆','台湾|安徽|云南','葡萄沟在新疆吐鲁番。'],[2,'“猴子观海”是黄山上的什么？','一块奇石','一只猴子|一片大海|一座寺庙','黄山奇石很多，“猴子观海”“仙人指路”“仙桃石”都是石头的名字。'],[3,'“欲穷千里目，更上一层楼”告诉我们什么？','站得高才能看得远','楼越高越危险|千里很近','想看得更远，就要再登上一层楼，比喻要不断进步。']],
+  gs:[['登鹳雀楼','王之涣',['白日依山尽','黄河入海流','欲穷千里目','更上一层楼']],['望庐山瀑布','李白',['日照香炉生紫烟','遥看瀑布挂前川','飞流直下三千尺','疑是银河落九天']]],
+  seq:[],
+  rd:['我的家乡在海边。早上，太阳从海面上升起来，海水被照得金闪闪的。退潮的时候，沙滩上有许多贝壳和小螃蟹。渔船一只只开出港口，傍晚又载着鱼虾回来。我爱我的家乡。',[['作者的家乡在哪里？','海边','山区|草原|城市','第一句就写了“我的家乡在海边”。'],['退潮的时候，沙滩上有什么？','贝壳和小螃蟹','小树和花草|房子和汽车','“沙滩上有许多贝壳和小螃蟹”。'],['渔船什么时候回来？','傍晚','早上|中午|半夜','“傍晚又载着鱼虾回来”。']]]},
+ {name:'第五单元 思维方法',les:'坐井观天 · 寒号鸟 · 我要的是葫芦',
+  xz:XZ(`观 观看 guān kàn|呀 好呀 hǎo ya|答 回答 huí dá|话 大话 dà huà|抬 抬头 tái tóu|能 能干 néng gàn|信 相信 xiāng xìn|阵 一阵 yí zhèn|做 做事 zuò shì|冻 冰冻 bīng dòng|第 第一 dì yī|像 好像 hǎo xiàng|冷 寒冷 hán lěng|冰 冰块 bīng kuài|亮 天亮 tiān liàng|种 种树 zhòng shù|棵 一棵 yì kē|以 可以 kě yǐ|次 一次 yí cì|想 想法 xiǎng fǎ|邻 邻居 lín jū|居 邻居 lín jū|吧 走吧 zǒu ba|奇 奇怪 qí guài|怪 奇怪 qí guài|货 货车 huò chē|科 科学 kē xué`),
+  dyz:[['号','háo','寒号鸟','hào','号码'],['当','dàng','当作','dāng','当心'],['重','chóng','重新','zhòng','重要']],
+  xjz:[[['棵','一棵树'],['颗','一颗星']],[['话','说话'],['活','干活']],[['抬','抬头'],['台','台上']],[['第','第一'],['弟','弟弟']],[['像','好像'],['象','大象']]],
+  cy:[['反义词：冷——（ ）','热','冰|冻|凉','冷和热意思相反。'],['反义词：早——（ ）','晚','快|亮|明','早和晚意思相反。'],['和“奇怪”意思相近的词是','奇妙','普通|平常|高兴','奇怪、奇妙都表示和平常不一样。'],['“自言自语”是什么意思？','自己对自己说话','和别人说话|大声说话|不说话','“自言自语”就是自己跟自己说。']],
+  kw:[[1,'《坐井观天》里，青蛙认为天有多大？','井口那么大','无边无际|和大海一样大','青蛙一直坐在井里，只看到井口那么大的天。'],[2,'小鸟说天怎么样？','无边无际，大得很','只有井口那么大|和房子一样大','小鸟在天上飞了一百多里，知道天无边无际。'],[2,'寒号鸟最后怎样了？','冻死了','搭好了窝|飞到南方去了','寒号鸟一直不做窝，得过且过，最后冻死了。'],[2,'那个人为什么没有得到葫芦？','他不管叶子上的蚜虫','他忘了浇水|小葫芦被别人摘走了','叶子上长了蚜虫他不治，叶子坏了，小葫芦也落了。'],[3,'《坐井观天》告诉我们什么道理？','看问题要全面，不能只看到一小部分','青蛙住在井里很安全|小鸟喜欢说大话','青蛙只看到井口大的天，就以为天只有那么大。我们看问题要全面。'],[3,'《寒号鸟》告诉我们什么道理？','做事要勤快，提前做好准备','冬天不能出门|喜鹊喜欢管闲事','喜鹊勤劳，早早做窝；寒号鸟懒惰，最后冻死了。'],[3,'《我要的是葫芦》告诉我们什么道理？','事物之间是有联系的','葫芦比叶子重要|种葫芦很容易','叶子长得好，葫芦才能长得好。只顾结果不管过程，就得不到结果。']],
+  seq:[],
+  rd:['小熊去河边钓鱼。刚坐下一会儿，看见蝴蝶飞过，就去追蝴蝶。回来坐了一会儿，又看见蜻蜓，又去捉蜻蜓。太阳落山了，小熊一条鱼也没钓到。坐在旁边的小猫，却钓了满满一桶鱼。',[['小熊去河边做什么？','钓鱼','游泳|捉蝴蝶|洗衣服','第一句就写了“小熊去河边钓鱼”。'],['小熊为什么一条鱼也没钓到？','它一会儿追蝴蝶，一会儿捉蜻蜓','河里没有鱼|它的鱼竿坏了','小熊做事不专心，所以钓不到鱼。'],['这个故事告诉我们什么？','做事要专心','钓鱼很难|蝴蝶很好看','小猫专心钓鱼，钓了满满一桶。做事要专心才能做好。']]]},
+ {name:'第六单元 伟人和英雄',les:'八角楼上 · 朱德的扁担 · 难忘的泼水节 · 刘胡兰',
+  xz:XZ(`楼 楼上 lóu shàng|代 年代 nián dài|穿 穿衣 chuān yī|视 电视 diàn shì|利 胜利 shèng lì|路 道路 dào lù|同 同志 tóng zhì|志 同志 tóng zhì|军 红军 hóng jūn|敌 敌人 dí rén|常 常常 cháng cháng|非 非常 fēi cháng|每 每天 měi tiān|战 战士 zhàn shì|士 战士 zhàn shì|戴 戴帽子 dài mào zi|难 难忘 nán wàng|忘 忘记 wàng jì|民 人民 rén mín|因 因为 yīn wèi|理 道理 dào lǐ|串 一串 yí chuàn|裤 裤子 kù zi|令 命令 mìng lìng|反 反对 fǎn duì|村 村子 cūn zi|由 由于 yóu yú|于 由于 yóu yú|员 队员 duì yuán|被 被子 bèi zi|声 声音 shēng yīn|岁 十岁 shí suì|消 消息 xiāo xi|息 消息 xiāo xi`),
+  dyz:[['斗','dòu','斗争','dǒu','北斗'],['觉','jué','觉得','jiào','睡觉'],['铺','pū','铺开','pù','床铺'],['盛','chéng','盛饭','shèng','茂盛'],['担','dàn','扁担','dān','担心']],
+  xjz:[[['峰','山峰'],['蜂','蜜蜂'],['锋','先锋']],[['抄','抄写'],['炒','炒菜']],[['战','战士'],['站','车站']],[['戴','戴帽子'],['带','带领']],[['视','电视'],['被','被子']]],
+  cy:[['选字填空：（ ）红领巾','戴','带|代|待','易错：“戴”用在身上的东西，如戴帽子、戴红领巾；“带”是随身拿着，如带书包。'],['选字填空：（ ）上书包','带','戴|代|待','带书包是把书包随身拿着，用“带”。'],['和“非常”意思相近的词是','十分','常常|每天|从来','非常、十分、特别都表示程度很深。'],['反义词：胜利——（ ）','失败','成功|开心|战斗','胜利和失败意思相反。'],['“四面八方”是什么意思？','各个地方','四个面|八个方向的山|只有一个地方','“四面八方”指周围各地、各个方向。']],
+  kw:[[2,'朱德同志的扁担上写着几个什么字？','朱德记','红军|朱德的|扁担','大家把扁担藏起来，朱德又找来一根，写上“朱德记”三个字。'],[2,'《难忘的泼水节》里，周总理和哪个民族的人民一起过泼水节？','傣族','维吾尔族|蒙古族|汉族','泼水节是傣族的传统节日。'],[2,'刘胡兰牺牲的时候多大？','十五岁','十岁|二十岁|八岁','刘胡兰光荣牺牲时才十五岁。'],[3,'朱德同志和战士们一起挑粮，说明他是一个怎样的人？','和大家同甘共苦、以身作则','力气很大|喜欢扁担','朱德是军长，却和战士一起挑粮，大家都很敬爱他。']],
+  seq:[],
+  rd:['雷雨过后，路上积了很多水。放学时，班长小华站在水坑旁，把一块块砖头垫进水里，搭成一条小路。同学们踩着砖头走过去，鞋子一点也没湿。大家都说：“谢谢你，小华！”',[['小华用什么搭了一条小路？','砖头','木板|石子|树枝','“把一块块砖头垫进水里，搭成一条小路”。'],['同学们为什么要谢谢小华？','他搭了小路，大家的鞋没有湿','他借给大家雨伞|他帮大家背书包','同学们踩着砖头走过去，鞋子一点也没湿。'],['小华是一个怎样的孩子？','关心别人、乐于助人','爱玩水|很调皮','小华主动为大家搭路，是一个关心集体、乐于助人的孩子。']]]},
+ {name:'第七单元 想象',les:'古诗二首 · 雾在哪里 · 雪孩子',
+  xz:XZ(`绝 绝对 jué duì|灭 灭火 miè huǒ|舟 小舟 xiǎo zhōu|独 独自 dú zì|阴 阴天 yīn tiān|似 好似 hǎo sì|野 田野 tián yě|低 低头 dī tóu|论 无论 wú lùn|船 船只 chuán zhī|猫 小猫 xiǎo māo|切 一切 yí qiè|该 应该 yīng gāi|散 散步 sàn bù|步 散步 sàn bù|失 消失 xiāo shī|要 要是 yào shi|伙 伙伴 huǒ bàn|伴 伙伴 huǒ bàn|歌 唱歌 chàng gē|得 跑得快 pǎo de kuài|闭 关闭 guān bì|忙 连忙 lián máng|谁 是谁 shì shuí|汽 水汽 shuǐ qì|饥 饥饿 jī è|饿 饥饿 jī è|宁 安宁 ān níng|库 车库 chē kù`),
+  dyz:[['似','sì','好似','shì','似的'],['切','qiè','一切','qiē','切菜'],['散','sàn','散步','sǎn','松散'],['笼','lǒng','笼罩','lóng','鸟笼'],['着','zháo','着火','zhe','看着'],['只','zhī','船只','zhǐ','只有']],
+  xjz:[[['暗','黑暗'],['岸','河岸']],[['闭','关闭'],['闲','悠闲']],[['该','应该'],['孩','孩子']],[['低','低头'],['底','海底']],[['伴','伙伴'],['半','一半']]],
+  cy:[['反义词：低——（ ）','高','矮|小|短','低和高意思相反。'],['反义词：失去——（ ）','得到','消失|丢失|忘记','失去和得到意思相反。'],['和“连忙”意思相近的词是','赶快','慢慢|悄悄|一直','连忙、赶快都是动作很快。'],['“无论……都……”造句，哪句用得对？','无论刮风下雨，他都坚持跑步。','无论他跑步，都刮风下雨。|他跑步无论都下雨。','“无论……都……”表示在任何情况下结果都不变。']],
+  kw:[[1,'《江雪》的作者是谁？','柳宗元','李白|王之涣|杜甫','《江雪》是唐代诗人柳宗元写的。'],[1,'《敕勒歌》是一首什么诗？','北朝民歌','李白写的诗|一首儿歌','《敕勒歌》是北朝民歌，写的是北方草原的景色。'],[2,'《雾在哪里》里，雾像一个怎样的孩子？','淘气的孩子','胆小的孩子|爱哭的孩子','雾是个淘气的孩子，把大海、天空、城市都藏了起来。'],[2,'雪孩子为了救谁，化成了水？','小白兔','小猫|小狗|小松鼠','小白兔家着火了，雪孩子冲进去救出了小白兔，自己却化了。'],[3,'雪孩子化成水以后，又变成了什么？','白云','雪人|小河|冰块','雪孩子化成了水，又变成水汽，飞到天空中成了一朵白云。']],
+  gs:[['江雪','柳宗元',['千山鸟飞绝','万径人踪灭','孤舟蓑笠翁','独钓寒江雪']],['敕勒歌','北朝民歌',['敕勒川','阴山下','天似穹庐','笼盖四野','天苍苍','野茫茫','风吹草低见牛羊']]],
+  seq:[['雪孩子后来变成了什么？按顺序排一排',['雪孩子','水','水汽','白云'],'雪孩子化成了水，水变成水汽，升到天上成了白云。']],
+  rd:['小雨点从云朵妈妈的怀里跳下来。它落在花瓣上，花儿笑了；落在池塘里，小鱼吐着泡泡欢迎它；落在禾苗上，禾苗喝饱了水，长得更高了。小雨点高兴地说：“原来我有这么多用处！”',[['小雨点从哪里来？','云朵妈妈的怀里','大海里|小河里|花瓣上','第一句写了“从云朵妈妈的怀里跳下来”。'],['小雨点落在哪里时，小鱼吐泡泡欢迎它？','池塘里','花瓣上|禾苗上|屋顶上','“落在池塘里，小鱼吐着泡泡欢迎它”。'],['禾苗喝饱了水，怎么样了？','长得更高了','变黄了|倒下了|开花了','“禾苗喝饱了水，长得更高了”。']]]},
+ {name:'第八单元 相处',les:'称赞 · 纸船和风筝 · 快乐的小河',
+  xz:XZ(`拿 拿来 ná lái|仔 仔细 zǐ xì|极 好极了 hǎo jí le|送 送给 sòng gěi|椅 椅子 yǐ zi|怎 怎么 zěn me|拉 拉手 lā shǒu|收 收到 shōu dào|接 接着 jiē zhe|纸 纸船 zhǐ chuán|抓 抓住 zhuā zhù|线 线团 xiàn tuán|吵 吵架 chǎo jià|但 但是 dàn shì|受 受伤 shòu shāng|句 句子 jù zi|哭 哭声 kū shēng|游 游戏 yóu xì|戏 游戏 yóu xì|爱 爱心 ài xīn|呢 你呢 nǐ ne|跳 跳绳 tiào shéng|咱 咱们 zán men|狼 灰狼 huī láng|蛇 大蛇 dà shé`),
+  dyz:[['冲','chòng','冲着','chōng','冲向'],['朝','cháo','朝着','zhāo','朝阳']],
+  xjz:[[['愿','愿意'],['怨','抱怨']],[['受','受伤'],['爱','爱心']],[['拉','拉手'],['啦','好啦']],[['跳','跳绳'],['挑','挑水']],[['线','毛线'],['钱','零钱']]],
+  cy:[['和“仔细”意思相近的词是','认真','马虎|粗心|随便','仔细、认真都是不马虎。'],['反义词：哭——（ ）','笑','闹|喊|叫','哭和笑意思相反。'],['反义词：送——（ ）','收','拿|给|接','“送”出去和“收”到意思相反。'],['选词填空：我们俩（ ）好朋友。','是','有|在|和','“我们俩是好朋友”。']],
+  kw:[[2,'《称赞》里，小刺猬称赞了小獾做的什么？','小板凳','苹果|纸船|风筝','小刺猬称赞小獾的小板凳一个比一个好，小獾有了信心。'],[2,'《纸船和风筝》里，是谁和谁成了好朋友？','松鼠和小熊','小兔和小猫|小刺猬和小獾|小鸭和小鸡','松鼠扎风筝，小熊折纸船，它们成了好朋友。'],[2,'《快乐的小河》里，小河后来和谁结成了好朋友？','泉水和瀑布','大山和石头|小鱼和小虾','小河和泉水、瀑布手拉着手一起流向远方。'],[3,'《称赞》告诉我们什么？','真诚地称赞别人，能给别人信心','只能称赞朋友|称赞要很大声','真诚的称赞能让人有信心、更快乐。']],
+  seq:[],
+  rd:['小鸭和小鸡是好朋友。有一天，小鸡掉进了水里，小鸭连忙游过去，让小鸡站在自己的背上，把它送到了岸边。第二天，小鸭被草丛里的虫子咬了，小鸡用尖尖的嘴把虫子啄走了。',[['小鸡掉进水里，谁救了它？','小鸭','小猫|小狗|它自己','“小鸭连忙游过去，让小鸡站在自己的背上”。'],['小鸡怎样帮助小鸭？','用尖尖的嘴把虫子啄走','背它过河|给它找吃的','“小鸡用尖尖的嘴把虫子啄走了”。'],['这篇短文告诉我们什么？','好朋友要互相帮助','小鸭会游泳，小鸡不会|虫子很可怕','小鸭帮小鸡，小鸡也帮小鸭，朋友之间要互相帮助。']]]},
+];
+/* 每个单元的出题方法，k 是题型 */
+const CK={
+ xz:(U,L,i,noOutline)=>{const x=pick(U.xz);return W(x[0],x[1],x[2],noOutline?2:L)},
+ py:(U)=>{for(let g=0;g<30;g++){const x=pick(U.xz),s=sylOf(x[0],x[1],x[2]);if(!s)continue;const w=pyVars(s).slice(0,3);if(w.length<2)continue;return C(`「<b>${x[1]}</b>」中「${x[0]}」的读音是`,s,w,`「${x[0]}」读 ${s}。${/^(zh|ch|sh)/.test(s)?'注意是翘舌音。':/^(z|c|s)[^h]/.test(s)?'注意是平舌音。':/ng$/.test(s)?'注意是后鼻音。':/n$/.test(s)?'注意是前鼻音。':'读准声调。'}`)}return CK.xz(U,2)},
+ xzi:(U)=>{const G=pick(U.xjz),x=pick(G),o=G.filter(y=>y!==x);const all=U.xz.find(y=>y[0]===x[0]);return C(`选字组词：${x[1].replace(x[0],'（ ）')}`,x[0],o.map(y=>y[0]),`「${x[1]}」用「${x[0]}」。${o.map(y=>`「${y[0]}」组词「${y[1]}」`).join('，')}。看偏旁，想意思，别把形近字弄混。`)},
+ dyz:(U)=>{const x=pick(U.dyz),k=R(0,1),py=k?x[3]:x[1],w=k?x[4]:x[2],o=k?x[1]:x[3],ow=k?x[2]:x[4];return C(`「<b>${w}</b>」中「${x[0]}」的读音是`,py,[o,...pyVars(py).filter(v=>v!==o).slice(0,1)],ERR(`「${x[0]}」是多音字：「${w}」读 ${py}，「${ow}」读 ${o}。要看它在词语里的意思。`),{yc:true})},
+ cy:(U)=>{const x=pick(U.cy);const q=C(x[0],x[1],x[2],x[3]);if(x[3].startsWith('易错'))q.yc=true;return q},
+ kw:(U,L)=>{const c=U.kw.filter(x=>L===1?x[0]<=1:L===2?x[0]<=2:x[0]>=2),x=pick(c.length?c:U.kw);return C(x[1],x[2],x[3],x[4])},
+ gs:(U)=>{const P=pick(U.gs);if(R(0,3)===0)return C(`《${P[0]}》的作者是谁？`,P[1],['李白','王之涣','柳宗元','北朝民歌','杜甫'].filter(v=>v!==P[1]).slice(0,3),`《${P[0]}》的作者是${P[1]}。`);
+   const i=R(0,P[2].length-1),ln=P[2][i],chs=[...ln],k=R(0,chs.length-1),a=chs[k];const pool=[...new Set(P[2].join('').replace(/[，。]/g,''))].filter(c=>c!==a);
+   return C(`古诗填空：《${P[0]}》<br>${i>0?P[2][i-1]+'，':''}<b>${chs.map((c,j)=>j===k?'（ ）':c).join('')}</b>${i<P[2].length-1?'，'+P[2][i+1]:''}`,a,shuf(pool).slice(0,3),`这一句是「${ln}」。古诗要多读、多背，背熟了就不会填错。`)},
+ seq:(U)=>{const x=pick(U.seq);let w=shuf(x[1]);while(w.join('')===x[1].join(''))w=shuf(x[1]);return {t:'order',seq:true,q:x[0],words:w,a:x[1].join(''),alts:[x[1].join('')],disp:x[1].join(' → '),ex:x[2]}},
+ rd:(U,L,i)=>{const P=U.rd,x=P[1][i??R(0,P[1].length-1)];return C(`<div class="psg">${P[0]}</div>${x[0]}`,x[1],x[2],x[3])},
+ jz:(U,L)=>{const id=pick(['jzx','order','jz']);const t=CHN.find(x=>x.id===id);return t.gen(Math.max(2,L))},
+ zd:(U,L)=>{const id=pick(['yx','bsc']),t=CHN.find(x=>x.id===id);return t.gen(L)},
+};
+const CLAY={xz:1,py:1,xzi:1,dyz:2,cy:2,kw:2,gs:2,jz:2,zd:2,seq:2,rd:3};
+function cnUnitQ(u,k,L){const U=CNU[u];let q;if(k==='gs'&&!U.gs)k='kw';if(k==='seq'&&!(U.seq&&U.seq.length))k='kw';q=CK[k](U,L);q.lay=q.lay||LAY[k==='kw'&&L===3?3:CLAY[k]];q.topic=U.name;q.tid='cu'+(u+1);q.subj='cn';q.ck=k;return q}
+const CN_T=[['xz',1],['py',1],['xzi',1],['xz',1],['dyz',2],['cy',2],['kw',2],['jz',2],['gs',2],['seq',2],['zd',2],['rd',3],['kw',3]];
+const G2CNU=CNU.map((U,u)=>({id:'cu'+(u+1),g:[4],name:U.name,sub:U.les,gen(L){
+  const ks=CN_T.filter(x=>L===1?x[1]===1:L===2?x[1]<=2:x[1]>=2).map(x=>x[0]);const q=cnUnitQ(u,pick(ks),L);delete q.topic;delete q.tid;delete q.subj;return q}}));
+function cnUnitSet(u){const out=[],seen=new Set();
+  const plan=[['xz',1],['xz',1],['py',1],['py',1],['xzi',1],['xzi',1],['dyz',2],['cy',2],['cy',2],['kw',2],['jz',2],['rd',3,0],['rd',3,1],['kw',3]];
+  if(CNU[u].gs)plan[9]=['gs',2];
+  for(const [k,L,i] of plan){let q,g=0;do{q=k==='rd'?CK.rd(CNU[u],L,i):cnUnitQ(u,k,k==='xz'?2:L);g++}while(seen.has(q.q+q.a)&&g<30);seen.add(q.q+q.a);
+    if(k==='rd'){q.lay='拓展探究';q.topic=CNU[u].name;q.tid='cu'+(u+1);q.subj='cn'}if(L===3)q.lay='拓展探究';out.push(q)}
+  return out}
+
+/* ---------- 数学：人教版 2025 新教材 二年级上册 ---------- */
+const SHP2=[['🔴','红','圆形'],['🔵','蓝','圆形'],['🟡','黄','圆形'],['🟥','红','正方形'],['🟦','蓝','正方形'],['🟨','黄','正方形'],['🔺','红','三角形']];
+const shpSet2=n=>{const s=[];for(let i=0;i<n;i++)s.push(pick(SHP2));return s};
+const shpLine2=s=>`<div style="font-size:30px;letter-spacing:4px;margin:6px 0">${s.map(x=>x[0]).join(' ')}</div>`;
+function tblQ(L){
+  const K=pick([['喜欢的水果',['苹果','香蕉','橘子','葡萄']],['喜欢的运动',['跳绳','踢球','跑步','游泳']],['喜欢的动物',['小猫','小狗','小兔','金鱼']],['最爱的季节',['春天','夏天','秋天','冬天']]]),n=R(3,4),ks=K[1].slice(0,n);let v;do{v=ks.map(()=>R(3,12))}while(new Set(v).size<n);
+  const tb=`<table class="tbl"><tr><th>${K[0]}</th>${ks.map(k=>`<th>${k}</th>`).join('')}</tr><tr><td>人数</td>${v.map(x=>`<td>${x}</td>`).join('')}</tr></table>`;
+  const mx=Math.max(...v),mi=Math.min(...v),a=R(0,n-1);let b=R(0,n-1);while(b===a)b=R(0,n-1);const hi=v[a]>v[b]?a:b,lo=hi===a?b:a;
+  const T=[
+   ()=>N(`二（1）班同学${K[0]}统计如下：${tb}喜欢${ks[a]}的有几人？`,v[a],'人',`看表格里「${ks[a]}」下面的数，是 ${v[a]}。`),
+   ()=>C(`二（1）班同学${K[0]}统计如下：${tb}喜欢哪一种的人最多？`,ks[v.indexOf(mx)],ks,`比一比人数：${ks.map((k,i)=>k+' '+v[i]).join('，')}。${mx} 最大，所以${ks[v.indexOf(mx)]}最多。`),
+   ()=>N(`二（1）班同学${K[0]}统计如下：${tb}喜欢${ks[hi]}的比喜欢${ks[lo]}的多几人？`,v[hi]-v[lo],'人',ERR(`求“多几人”用减法，大数减小数：${v[hi]}−${v[lo]}=${v[hi]-v[lo]}（人）。`),{yc:true}),
+   ()=>N(`二（1）班同学${K[0]}统计如下：${tb}一共调查了多少人？（每人只选一种）`,v.reduce((x,y)=>x+y,0),'人',`把每一种的人数加起来：${v.join('+')}=${v.reduce((x,y)=>x+y,0)}（人）。`),
+   ()=>C(`二（1）班同学${K[0]}统计如下：${tb}喜欢哪一种的人最少？`,ks[v.indexOf(mi)],ks,`${mi} 最小，所以${ks[v.indexOf(mi)]}最少。`)];
+  const q=(L===1?pick([T[0],T[1],T[4]]):L===2?pick(T):pick([T[2],T[3]]))();q.tbl=true;return q}
+const NU1=[ // 分类与整理
+ [1,0,()=>{const s=shpSet2(R(6,9)),col=pick(s)[1],n=s.filter(x=>x[1]===col).length;return N(`${shpLine2(s)}按颜色分，${col}色的有几个？`,n,'个',`只看颜色，把${col}色的一个一个数出来，一共 ${n} 个。`,{kind:'fill'})}],
+ [1,0,()=>{const s=shpSet2(R(6,9)),sh=pick(s)[2],n=s.filter(x=>x[2]===sh).length;return N(`${shpLine2(s)}按形状分，${sh}有几个？`,n,'个',`只看形状，不管颜色，${sh}一共有 ${n} 个。`,{kind:'fill'})}],
+ [1,0,()=>{const s=shpSet2(R(6,9)),n=new Set(s.map(x=>x[1])).size;return N(`${shpLine2(s)}按颜色分，可以分成几类？`,n,'类',`里面有 ${[...new Set(s.map(x=>x[1]))].join('、')} ${n} 种颜色，所以分成 ${n} 类。`,{kind:'fill'})}],
+ [1,0,()=>{const g=pick([['🍎 🍌 🍇','🥕 🥦 🌽','水果和蔬菜'],['🐟 🐬 🦀','🐦 🦆 🦅','生活在水里的和会飞的'],['✏️ 📏 📕','⚽ 🏀 🏓','学习用品和体育用品'],['🚗 🚌 🚲','✈️ 🚁 🪁','在地上的和在天上的']]);return C(`把东西分成了两类：<div style="font-size:28px;margin:6px 0">${g[0]}　｜　${g[1]}</div>是按什么分的？`,g[2],['颜色','大小','个数'],`左边都是一类，右边是另一类，分类标准是「${g[2]}」。`)}],
+ [1,0,L=>tblQ(1)],
+ [2,0,()=>{const s=shpSet2(R(8,10));let c;do{c=pick(s)}while(!c);const n=s.filter(x=>x[1]===c[1]&&x[2]===c[2]).length;return N(`${shpLine2(s)}先按颜色分，再按形状分。${c[1]}色的${c[2]}有几个？`,n,'个',`先找出所有${c[1]}色的，再从里面找${c[2]}，一共 ${n} 个。这叫逐层分类。`,{kind:'fill'})}],
+ [2,0,L=>tblQ(2)],
+ [2,0,SORTQ('按用途分一分',['学习用品','玩具'],[['铅笔','橡皮','尺子','练习本','卷笔刀'],['皮球','积木','布娃娃','小汽车','风筝']],'铅笔、橡皮、尺子、练习本、卷笔刀是学习用品；皮球、积木、布娃娃、玩具小汽车、风筝是玩具。')],
+ [2,0,()=>C('同一堆东西，按不同的标准分类，分的结果可能不一样。（判断）','√',['×'],'比如一堆积木，按颜色分是一种结果，按形状分又是另一种结果。')],
+ [3,1,()=>C('一堆积木有红、黄两种颜色，还有圆柱和正方体两种形状。先按颜色分，再按形状分，一共分成几类？','4 类',['2 类','3 类','6 类'],ERR('红色里分出圆柱、正方体 2 类，黄色里也分出 2 类，2+2=4（类）。'))],
+ [3,1,L=>tblQ(3)],
+];
+const NU2=U4.concat([
+ [1,0,()=>C('3 + 3 + 3 + 3 可以写成 4 × 3。（判断）','√',['×'],'4 个 3 相加，可以写成 4×3 或 3×4。')],
+ [2,1,()=>C('5 个 2 相加，可以写成 5 + 2。（判断）','×',['√'],ERR('5 个 2 相加是 2+2+2+2+2，写成乘法是 5×2 或 2×5，不是 5+2。'))],
+ [2,0,()=>C('4 × 5 和 5 × 4 用同一句口诀计算。（判断）','√',['×'],'都用口诀「四五二十」。')],
+ [2,0,()=>{const a=R(2,6),b=R(2,6);return C(`${a} × ${b} 表示什么？`,`${b} 个 ${a} 相加`,[`${a} 和 ${b} 相加`,`${a} 个 ${a} 相加`,`${b} 个 ${b} 相加`],`${a}×${b} 表示 ${b} 个 ${a} 相加，也可以表示 ${a} 个 ${b} 相加。`)}],
+]);
+const DIV16=()=>{const b=R(2,6),a=R(1,6);return [a*b,b,a]};
+const NU3=[ // 1～6 的表内除法
+ [1,0,()=>{const [p,b,a]=DIV16();return N(`${p} ÷ ${b} =`,a,'',`想口诀：几乘 ${b} 得 ${p}？「${KJ(a,b)}」，所以 ${p}÷${b}=${a}。`)}],
+ [1,0,()=>{const [p,b,a]=DIV16(),x=pick(['桃','苹果','饼干','气球']);return N(`把 ${p} 个${x}平均分给 ${b} 个小朋友，每人分几个？`,a,'个',`平均分就是每份一样多，用除法：${p}÷${b}=${a}（个）。`)}],
+ [1,0,()=>{const [p,b,a]=DIV16();return N(`${p} 个草莓，每 ${b} 个装一盘，能装几盘？`,a,'盘',`看 ${p} 里面有几个 ${b}，用除法：${p}÷${b}=${a}（盘）。`)}],
+ [1,1,()=>{const [p,b,a]=DIV16();return C(`${p} ÷ ${b} = ${a} 读作`,`${p} 除以 ${b} 等于 ${a}`,[`${p} 除 ${b} 等于 ${a}`,`${b} 除以 ${p} 等于 ${a}`],ERR(`读作「${p} 除以 ${b} 等于 ${a}」，“除以”的“以”不能丢。`))}],
+ [1,0,()=>C('把 10 个苹果分成两堆，一堆 4 个、一堆 6 个，这是平均分。（判断）','×',['√'],'平均分要求每份同样多。4 个和 6 个不一样多，不是平均分。')],
+ [2,0,()=>{const [p,b,a]=DIV16(),w=pick([['被除数',p],['除数',b],['商',a]]);return C(`在 ${p} ÷ ${b} = ${a} 中，${w[1]} 是（ ）`,w[0],['被除数','除数','商'],`除法算式中：被除数 ÷ 除数 = 商。${p} 是被除数，${b} 是除数，${a} 是商。`)}],
+ [2,0,()=>{const [p,b,a]=DIV16();return C(`用口诀「${KJ(a,b)}」可以计算下面哪道题？`,`${p} ÷ ${b}`,[`${p} ÷ ${b+1}`,`${p} − ${b}`,`${p} + ${a}`],`${a}×${b}=${p}，所以 ${p}÷${b}=${a}、${p}÷${a}=${b} 都用这句口诀。`)}],
+ [2,0,()=>{const [p,b,a]=DIV16();return N(`${BX} × ${b} = ${p}`,a,'',`想口诀：几乘 ${b} 得 ${p}？也就是 ${p}÷${b}=${a}。`)}],
+ [2,0,()=>{let p,b,a,q,c,d;do{[p,b,a]=DIV16();[q,c,d]=DIV16()}while(p===q&&b===c);return C(`在○里填 &gt;、&lt; 或 =：${p} ÷ ${b} ○ ${q} ÷ ${c}`,CMP(a,d),SIGNS,`先算：${p}÷${b}=${a}，${q}÷${c}=${d}，再比较。`)}],
+ [2,0,()=>{const [p,b,a]=DIV16();return N(`有 ${p} 个同学，每 ${b} 人一组做游戏，可以分成几组？`,a,'组',`${p} 里面有几个 ${b}：${p}÷${b}=${a}（组）。`)}],
+ [3,1,()=>{const [p,b,a]=DIV16();return N(`${BX} ÷ ${b} = ${a}`,p,'',ERR(`□是被除数。被除数 = 商 × 除数：${a}×${b}=${p}。不要用除法去算。`))}],
+ [3,1,()=>C('把 12 个桃分成 3 份，每份一定是 4 个吗？','不一定，只有平均分才每份 4 个',['一定是 4 个','一定不是 4 个'],ERR('只说“分成 3 份”，每份可以不一样多。只有“平均分成 3 份”，每份才是 12÷3=4（个）。'))],
+ [3,0,()=>{const b=R(2,6),a=R(2,6),x=R(1,3);return N(`有 ${a*b} 个气球，平均分给 ${b} 个小朋友。如果再拿来 ${x*b} 个，也平均分给他们，每人一共分到几个？`,a+x,'个',`先算原来每人：${a*b}÷${b}=${a}（个），再算多分的：${x*b}÷${b}=${x}（个），一共 ${a}+${x}=${a+x}（个）。`)}],
+];
+const NU4=U1.concat([
+ [1,0,()=>{const s=0,n=R(2,8);return {t:'ruler',q:`画一条 <b>${n} 厘米</b>长的线段`,a:String(n),s,n,ex:`从 0 刻度开始，画到刻度 ${n}，就是 ${n} 厘米。`}}],
+ [1,0,()=>C('线段是直的，有两个端点。（判断）','√',['×'],'线段是直直的，两头各有一个端点，可以量出长度。')],
+ [2,1,()=>C('不是从 0 刻度开始量，就量不出物体的长度。（判断）','×',['√'],ERR('不从 0 开始也能量：用终点的刻度减去起点的刻度就是长度。'))],
+ [2,0,()=>C('二年级小朋友的“一拃”（张开大拇指和中指的长度）大约长多少？','十几厘米',['1 米','1 厘米','几十米'],'一拃大约是十几厘米。身体上的“尺子”可以帮我们估计长度。')],
+ [2,0,()=>C('张开两臂的长度，大约和自己的什么差不多？','身高',['一拃','一步','脚长'],'人张开两臂的长度（一庹）和身高差不多。')],
+ [3,0,()=>{const k=R(4,9);return N(`小明的一步大约长 50 厘米，他从教室门口走到讲台走了 ${k*2} 步。大约有几米？`,k,'米',`2 步大约是 100 厘米，也就是 1 米。${k*2} 步里有 ${k} 个 2 步，大约 ${k} 米。`)}],
+]);
+const DIV79=()=>{const b=R(7,9),a=R(1,9);return [a*b,b,a]};
+const NU5=U6.concat([
+ [1,0,()=>{const [p,b,a]=DIV79();return N(`${p} ÷ ${b} =`,a,'',`想口诀：几乘 ${b} 得 ${p}？「${KJ(a,b)}」，所以 ${p}÷${b}=${a}。`)}],
+ [1,0,()=>{const [p,b,a]=DIV79();return N(`${p} 支铅笔，平均分给 ${b} 个同学，每人分几支？`,a,'支',`平均分用除法：${p}÷${b}=${a}（支）。`)}],
+ [2,0,()=>{const a=R(2,9);return C(`计算 9 × ${a}，可以想成`,`${a}0 − ${a}`,[`${a}0 + ${a}`,`9 + ${a}`,`${a} × 10 + 9`],`9 个 ${a} 就是 10 个 ${a} 少 1 个 ${a}：${a*10}−${a}=${9*a}。`)}],
+ [2,0,()=>{const [p,b,a]=DIV79(),c=R(1,9);return N(`${p} ÷ ${b} + ${c} =`,a+c,'',`先算除法 ${p}÷${b}=${a}，再算 ${a}+${c}=${a+c}。`)}],
+ [2,1,()=>C('7 ÷ 7 = 0。（判断）','×',['√'],ERR('7 里面有 1 个 7，所以 7÷7=1，不是 0。'))],
+ [2,0,()=>C('9 × 7 和 7 × 9 的积相等。（判断）','√',['×'],'都用口诀「七九六十三」，积都是 63。')],
+ [3,0,()=>{const b=R(7,9),k=R(3,6),c=R(2,b-1);return N(`一盒彩笔有 ${b} 支。买了 ${k} 盒，用掉了 ${c} 支，还剩多少支？`,b*k-c,'支',`先算一共：${k}×${b}=${b*k}（支），再减去用掉的：${b*k}−${c}=${b*k-c}（支）。`)}],
+ [3,1,()=>{const [p,b,a]=DIV79();return N(`${p} 个同学去划船，每条船坐 ${b} 人，需要几条船？`,a,'条',ERR(`看 ${p} 里有几个 ${b}：${p}÷${b}=${a}（条）。正好坐满，不用多租。`))}],
+]);
+const NU6=[ // 复习与关联：从各单元抽提升和拓展题
+ ...[NU1,NU2,NU3,NU4,NU5].flatMap(P=>P.filter(x=>x[0]>=2).map(x=>[x[0]===2?1:x[0]===3?2:2,x[1],x[2]])),
+ [3,0,()=>{const a=R(3,6),b=R(2,4);return N(`每个小组有 ${a} 人，${b} 个小组一起做游戏。如果每 ${b} 人分一组，能分成几组？`,a,'组',`先求一共：${b}×${a}=${a*b}（人），再算每 ${b} 人一组：${a*b}÷${b}=${a}（组）。乘法和除法有联系。`)}],
+ [3,0,()=>{const a=R(2,6),b=R(2,6);return C(`根据 ${a} × ${b} = ${a*b}，可以写出哪个除法算式？`,`${a*b} ÷ ${b} = ${a}`,[`${a*b} ÷ ${a*b} = 1`,`${a} ÷ ${b} = ${a*b}`,`${b} ÷ ${a} = ${a*b}`],`一个乘法算式可以写出两个除法算式：${a*b}÷${b}=${a}，${a*b}÷${a}=${b}。`)}],
+];
+const NUNITS=[['分类与整理',NU1],['1～6 的表内乘法',NU2],['1～6 的表内除法',NU3],['厘米和米',NU4],['7～9 的表内乘、除法',NU5],['复习与关联',NU6]];
+
+/* ---------- 期中、期末测试 ---------- */
+const kindOf=q=>{if(q.kind)return q.kind;const t=String(q.q).replace(/<[^>]+>/g,'');if(q.t==='ruler'||q.t==='clockset'||q.t==='sort')return 'op';if(q.tbl)return 'table';if(q.t==='choice'&&q.opts.every(o=>o==='√'||o==='×'))return 'judge';if(q.t==='choice')return 'choice';if(q.t==='num'&&/=\s*$/.test(t)&&!/[\u4e00-\u9fa5]/.test(t))return 'calc';if(q.t==='num'&&/[？?]$/.test(t)&&t.length>16)return 'word';if(q.t==='num')return 'fill';return 'other'};
+function mPick(units,kinds,tiers){for(let g=0;g<400;g++){const u=pick(units),P=NUNITS[u][1],c=P.filter(x=>tiers.includes(x[0]));if(!c.length)continue;const x=pick(c),q=x[2](x[0]);if(kinds.includes(kindOf(q))){q.lay=LAY[x[0]];if(x[1])q.yc=true;q.topic=`第${u+1}单元 ${NUNITS[u][0]}`;q.tid='n'+(u+1);return q}}return null}
+const EXAMS={
+ 'math-mid':{subj:'math',title:'二年级上册数学 期中测试（第一至三单元）',min:40,sec:[['一、口算',L=>mPick([1,2],['calc'],[1]),10,1],['二、填空',L=>mPick([0,1,2],['fill'],[1,2]),8,2],['三、判断',L=>mPick([0,1,2],['judge'],[1,2,3]),5,2],['四、选择',L=>mPick([0,1,2],['choice'],[1,2,3]),5,2],['五、计算',L=>mPick([1,2],['calc'],[2,3]),4,3],['六、分类与整理',L=>mPick([0],['table','op'],[1,2,3]),3,4],['七、解决问题',L=>mPick([1,2],['word'],[1,2,3]),6,5]]},
+ 'math-final':{subj:'math',title:'二年级上册数学 期末测试（全册）',min:45,sec:[['一、口算',L=>mPick([1,2,4],['calc'],[1]),10,1],['二、填空',L=>mPick([0,1,2,3,4],['fill'],[1,2]),8,2],['三、判断',L=>mPick([0,1,2,3,4],['judge'],[1,2,3]),5,2],['四、选择',L=>mPick([0,1,2,3,4],['choice'],[1,2,3]),5,2],['五、计算',L=>mPick([1,2,4],['calc'],[2,3]),4,3],['六、动手操作',L=>mPick([3],['op'],[1]),2,4],['七、分类与整理',L=>mPick([0],['table'],[1,2,3]),3,3],['八、解决问题',L=>mPick([1,2,3,4,5],['word'],[2,3]),5,5]]},
+ 'cn-mid':{subj:'cn',title:'二年级上册语文 期中测试（第一至四单元）',min:45,cu:[0,1,2,3],sec:[['一、看拼音写词语','xz',5,2],['二、选择正确的读音','py',5,2],['三、比一比，选字组词','xzi',5,2],['四、多音字','dyz',3,2],['五、词语积累','cy',6,2],['六、句子训练','jz',4,3],['七、课文内容','kw',5,2],['八、古诗积累','gs',3,2],['九、查字典','zd',4,3],['十、阅读短文','rd',4,3]]},
+ 'cn-final':{subj:'cn',title:'二年级上册语文 期末测试（全册）',min:50,cu:[0,1,2,3,4,5,6,7],sec:[['一、看拼音写词语','xz',5,2],['二、选择正确的读音','py',5,2],['三、比一比，选字组词','xzi',5,2],['四、多音字','dyz',3,2],['五、词语积累','cy',6,2],['六、句子训练','jz',4,3],['七、课文内容','kw',5,2],['八、古诗积累','gs',3,2],['九、查字典','zd',4,3],['十、阅读短文','rd',4,3]]},
+};
+function buildExam(key){
+  const E=EXAMS[key],out=[],seen=new Set(),pat={};
+  for(const [title,src,n,pts] of E.sec){let g=0,k=0,rdu=null,rdi=[];
+    while(k<n&&g++<500){let q;
+      if(typeof src==='function'){q=src(2);if(!q)continue;q.subj='math'}
+      else{let us=E.cu.filter(u=>src!=='gs'||CNU[u].gs);if(src==='rd'){if(rdu===null||rdi.length>=2){rdu=pick(E.cu.filter(u=>u!==rdu));rdi=[]}const i=R(0,2);if(rdi.includes(i))continue;rdi.push(i);q=CK.rd(CNU[rdu],3,i);q.topic=CNU[rdu].name;q.subj='cn';q.tid='cu'+(rdu+1)}else{const u=pick(us);q=cnUnitQ(u,src,src==='xz'?2:R(1,3))}}
+      const key2=q.q+(q.fig||'')+q.a;if(seen.has(key2))continue;const sig=title+String(q.q).replace(/<[^>]+>/g,'').replace(/\d+/g,'#').slice(0,14);if((pat[sig]||0)>=(n>=8?2:1)&&g<450)continue;pat[sig]=(pat[sig]||0)+1;seen.add(key2);q.sec=title;q.pts=pts;out.push(q);k++}}
+  return out}
+
+/* 数学：新教材单元在前；旧版二上的单元保留为复习和拓展 */
+const G2NU=NUNITS.map(([n,TP],i)=>({id:'n'+(i+1),g:[4],name:`第${i+1}单元 ${n}`,sub:'基础巩固 · 能力提升 · 拓展探究',gen:unitGen(TP)}));
+const OLDU={u2:['复习 · 100 以内的加法和减法','一年级学过的两位数加减，常复习'],u3:['拓展 · 角的初步认识','新教材二上没有这部分，可作拓展'],u5:['拓展 · 观察物体','从不同方向看立体图形'],u7:['复习 · 认识时间','几时几分、经过时间'],u8:['拓展 · 搭配','有序思考：搭配、组数、握手']};
+const G2OLD=G2U.filter(t=>OLDU[t.id]).map(t=>({...t,name:OLDU[t.id][0],sub:OLDU[t.id][1]}));
+MATH.unshift(...G2NU,...G2OLD,G2U.find(t=>t.id==='tuili'));
+CHN.unshift(...G2CNU);
+function mUnitSet(u){
+  const [n,TP]=NUNITS[u],out=[],seen=new Set();
+  for(const [tier,cnt] of [[1,6],[2,5],[3,3]]){const c=TP.filter(x=>x[0]===tier);let g=0,k=0;
+    while(k<cnt&&g++<400){const x=c[g%c.length],q=x[2](tier);const key=q.q+(q.fig||'')+q.a;if(seen.has(key))continue;seen.add(key);q.lay=LAY[tier];if(x[1])q.yc=true;q.topic=`第${u+1}单元 ${n}`;q.tid='n'+(u+1);q.subj='math';out.push(q);k++}}
+  return out}
+
 for(const t of MATH)if(['len','ang','m1','m2','angc','angr','view','mfig','dap','pat','time','add','sub','mix'].includes(t.id))t.g=t.g.filter(x=>x!==4);
 
 
@@ -1629,16 +1851,6 @@ async function drawBoard(){
 }
 
 /* ---------- 期末模拟测试 ---------- */
-const PAPERS={
- math:{title:'二年级上册数学 期末模拟测试',sec:[['一、口算',['ks'],10,2,1],['二、填空',['len','mfig','time'],6,2,3],['三、选择',['ang','angr','view','dap'],4,2,3],['四、判断',['tf2'],4,2,2],['五、列竖式计算',['vert'],4,2,3],['六、动手操作',['draw'],2,2,5],['七、数一数、看一看',['angc','mfig'],2,2,5],['八、解决问题',['word'],4,2,5]]},
- cn:{title:'二年级上册语文 期末模拟测试',sec:[['一、看拼音写汉字',['wr'],5,2,3],['二、选择正确的读音',['py'],5,2,2],['三、选字填空',['xz'],5,2,2],['四、填量词',['lc'],5,2,2],['五、照样子填词语',['abb'],4,2,2],['六、查字典',['yx','bsc'],4,2,2],['七、近义词和反义词',['fy'],6,2,2],['八、连词成句',['order'],3,2,3],['九、古诗积累',['gs'],3,2,2],['十、阅读短文',['rd2'],4,2,3]]}};
-function buildExam(s){
-  const P=PAPERS[s],out=[],seen=new Set();
-  for(const [title,ids,n,lv,pts] of P.sec){const T=ids.map(id=>SUBJ[s].t.find(t=>t.id===id)).filter(Boolean);let g=0;
-    while(out.filter(q=>q.sec===title).length<n&&g++<400){const t=T[g%T.length],q=mk(t,lv),k=q.q+(q.fig||'')+q.a;if(seen.has(k))continue;seen.add(k);q.sec=title;q.pts=pts;out.push(q)}}
-  return out;
-}
-
 /* ---------- 积分 ---------- */
 const LEVELS=[[0,'学习小苗'],[100,'学习新星'],[300,'小学士'],[700,'小博士'],[1500,'学习达人'],[3000,'学习小将'],[6000,'学霸']];
 const lvlOf=p=>{let r=LEVELS[0];for(const l of LEVELS)if(p>=l[0])r=l;const nx=LEVELS.find(l=>l[0]>p);return {name:r[1],next:nx}};
@@ -1752,8 +1964,9 @@ function drawHome(){
   const due=dueOf(subj).length,all=bookOf(subj).length,weak=TF.T.filter(t=>{const a=acc(subj,t.id);return a.n>=5&&a.p<70}).map(t=>t.name);
   $('smartInfo').textContent=`${due?`错题本里有 ${due} 道${SUBJ[subj].name}题今天该复习了。`:'今天没有要复习的错题。'}${weak.length?`「${weak.slice(0,3).join('」「')}」掌握得还不够好，会多出这些题。`:'会把各个内容穿插着出，每个内容按掌握程度选难度。'}`;
   $('bookBtn').textContent=all?`错题本（${all} 道）`:'';$('bookBtn').classList.toggle('hide',!all);
-  $('unitBox').innerHTML=GR===4&&subj==='math'?`<div class="smart" style="background:#0b5c45;color:#fff;display:block"><h3>单元同步练 · 人教版二年级上册</h3><p>每套 14 题：6 道基础巩固、5 道能力提升、3 道拓展探究，标出易错题。学完一个单元就练一套。</p><div class="unitg">${UNITS.map((u,i)=>`<button data-unit="${i}"><b>第${i+1}单元</b><br>${u[0]}</button>`).join('')}</div></div>`:'';
-  $('examBox').innerHTML=GR===4&&PAPERS[subj]?`<div class="smart" style="background:#14213d;color:#fff"><div><h3>期末模拟测试</h3><p>${PAPERS[subj].title}，百分制，按真实期末卷的大题出题。做题时不提示对错，交卷后给分数和讲解。约 ${subj==='math'?39:44} 题，40 分钟左右。</p></div><button class="big" id="examBtn">开始测试</button></div>`:'';
+  const UL=subj==='math'?NUNITS.map(u=>u[0]):subj==='cn'?CNU.map(u=>u.name.replace(/^第.单元 /,'')):null;
+  $('unitBox').innerHTML=GR===4&&UL?`<div class="smart" style="background:#0b5c45;color:#fff;display:block"><h3>单元同步练 · ${subj==='math'?'人教版':'统编版'}二年级上册（2025 新教材）</h3><p>每套 14 题，分基础巩固、能力提升、拓展探究三层，标出易错题。学完一个单元就练一套。</p><div class="unitg">${UL.map((u,i)=>`<button data-unit="${i}"><b>第${'一二三四五六七八'[i]}单元</b><br>${u}</button>`).join('')}</div></div>`:'';
+  $('examBox').innerHTML=GR===4&&(subj==='math'||subj==='cn')?`<div class="smart" style="background:#14213d;color:#fff;display:block"><h3>期中、期末测试</h3><p>百分制，按真实试卷的大题出题。做题时不提示对错，交卷后给分数、每大题得分和讲解。</p><div class="row"><button class="big" data-exam="${subj}-mid">期中测试（${subj==='math'?'第一至三单元':'第一至四单元'}）</button><button class="big" data-exam="${subj}-final">期末测试（全册）</button></div></div>`:'';
 }
 function mk(t,L){const q=t.gen(L);q.topic=t.name;q.tid=t.id;q.subj=subj;return q}
 function fill(out,seen,n,picker){let g=0,fail=0;while(out.length<n&&g++<3000){const [t,L]=picker(g,fail);const q=mk(t,L),k=q.q+(q.fig||'')+q.a+(q.text||'');if(seen.has(k)){fail++;continue}fail=0;seen.add(k);out.push(q)}}
@@ -2142,7 +2355,7 @@ function finishExam(){
   const n=qs.length,answered=qs.filter(q=>q.done).length,score=qs.reduce((a,q)=>a+(q.firstOk?q.pts:0),0),s=score>=90?3:score>=75?2:score>=60?1:0,mins=Math.max(1,Math.round((Date.now()-t0)/60000));
   correct=qs.filter(q=>q.firstOk).length;
   $('stars').innerHTML=[0,1,2].map(i=>star(i<s)).join('');
-  $('rtitle').textContent=PAPERS[subj].title;
+  $('rtitle').textContent=EXAMS[EXK].title;
   const el=$('rscore');if(RM)el.textContent=score+' 分';else{let v=0;const st=Math.max(1,Math.ceil(score/30));el.textContent='0 分';const iv=setInterval(()=>{v=Math.min(score,v+st);el.textContent=v+' 分';if(v>=score)clearInterval(iv)},25)}
   $('rsub').textContent=`满分 100 分 · 共 ${n} 题，答对 ${correct} 题${answered<n?`，${n-answered} 题没做`:''} · 用时 ${mins} 分钟`;
   const secs=[...new Set(qs.map(q=>q.sec))].map(t=>{const Q=qs.filter(q=>q.sec===t),got=Q.reduce((a,q)=>a+(q.firstOk?q.pts:0),0),all=Q.reduce((a,q)=>a+q.pts,0);return `<div class="hb2" style="grid-template-columns:9em minmax(0,1fr) auto"><b style="font-size:15px">${t}</b><span><i style="width:${Math.round(got/all*100)}%;background:${got===all?'var(--ok)':got/all>=.6?'var(--yel)':'var(--red)'}"></i></span><small>${got} / ${all} 分</small></div>`}).join('');
@@ -2150,7 +2363,7 @@ function finishExam(){
   $('retry').classList.toggle('hide',!fw.some(q=>q.done));
   $('wrongs').innerHTML=`<h2 style="font-size:24px;margin:0">各大题得分</h2>${secs}`+(fw.length?`<h2 style="font-size:24px;margin:10px 0 0">做错和没做的题</h2>`+fw.map(q=>`<div class="wr"><small>${esc(q.sec)} · ${esc(q.topic)}${q.done?'':' · 没做'}</small>${q.t==='write'?`写字：${esc(q.word)}（${esc(q.py)}）`:q.t==='order'?'连词成句':q.t==='clockset'?'拨钟：'+T(q.h,q.m):q.q} → <span class="c">${q.pic?ic(q.a,44):q.t==='clockset'?T(q.h,q.m):esc(q.a)+(q.unit?' '+q.unit:'')}</span><div class="why">${esc(q.ex)}</div></div>`).join(''):'');
   if(answered)addPts(Math.round(score/5),'模拟测试');
-  if(answered)logEv({k:'p',subj,mode:'exam',n:answered,c:correct,min:mins,tid:null,own:true,title:`${PAPERS[subj].title} · ${score} 分`});
+  if(answered)logEv({k:'p',subj,mode:'exam',n:answered,c:correct,min:mins,tid:null,own:true,title:`${EXAMS[EXK].title} · ${score} 分`});
   $('rpts').innerHTML=sessPts?`${STAR} 这次得到 <b>${sessPts}</b> 积分`:'';
   show('result');
   if(s===3){sfx.win();confetti(70)}else if(s>=1)sfx.ok();
@@ -2261,8 +2474,9 @@ const selT=()=>{const T=topicsFor(subj,GR).T,S=T.filter(t=>sel[subj].has(t.id));
 $('start').onclick=()=>{if(!topicsFor(subj,GR).T.some(t=>sel[subj].has(t.id))){$('warn').textContent='请至少选一项内容';return}$('warn').textContent='';curTask=null;start(build(selT(),level,count),'normal')};
 $('smartBtn').onclick=()=>{curTask=null;start(smartBuild(selT(),count),'smart')};
 $('bookBtn').onclick=()=>{curTask=null;start(reviewBuild(count),'review')};
-$('unitBox').addEventListener('click',e=>{const b=e.target.closest('[data-unit]');if(b){curTask=null;start(unitSet(+b.dataset.unit),'unit')}});
-$('examBox').addEventListener('click',e=>{if(e.target.closest('#examBtn')){curTask=null;start(buildExam(subj),'exam')}});
+$('unitBox').addEventListener('click',e=>{const b=e.target.closest('[data-unit]');if(b){curTask=null;start(subj==='math'?mUnitSet(+b.dataset.unit):cnUnitSet(+b.dataset.unit),'unit')}});
+let EXK=null;
+$('examBox').addEventListener('click',e=>{const b=e.target.closest('[data-exam]');if(b){curTask=null;EXK=b.dataset.exam;start(buildExam(EXK),'exam')}});
 $('again').onclick=()=>{curTask=null;start(mode==='smart'?smartBuild(selT(),qs.length):build(selT(),runLevel,qs.length),mode==='smart'?'smart':'normal',runLevel)};
 $('retry').onclick=()=>{curTask=null;start(shuf(qs.filter(q=>q.firstWrong).map(q=>{const c={...q};delete c.firstWrong;delete c.first;delete c.fromBook;c.fromBook=ST.book[bkey(q)]?bkey(q):undefined;if(c.t==='choice')c.opts=shuf(c.opts);return c})),'retry')};
 $('prevQ').onclick=goPrev;$('nextQ').onclick=goNext;

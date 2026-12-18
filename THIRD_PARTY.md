@@ -3,7 +3,7 @@
 | 组件 | 用途 | 版本 | 许可证 | 原文 |
 |---|---|---|---|---|
 | [Hanzi Writer](https://github.com/chanind/hanzi-writer) | 手写汉字批改与笔顺动画（`app/hw.js`） | 3.7.3 | MIT | `licenses/hanzi-writer-MIT.txt` |
-| [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data)（数据来自 [Make Me a Hanzi](https://github.com/skishore/makemeahanzi)，源自文鼎科技字体） | 汉字笔画数据（`app/chars.json`，只取了用到的字） | 2.0.1 | Arphic Public License | `licenses/hanzi-writer-data-ARPHICPL.txt` |
+| [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data)（数据来自 [Make Me a Hanzi](https://github.com/skishore/makemeahanzi)，源自文鼎科技字体） | 汉字笔画数据（`app/chars.json`，只取了用到的 297 个字，用 `tools/build-chars.py` 生成） | 2.0.1 | Arphic Public License | `licenses/hanzi-writer-data-ARPHICPL.txt` |
 | [supabase-js](https://github.com/supabase/supabase-js) | 账号和排行榜（`app/vendor/supabase.js`，只在开通后加载） | 2.119.2 | MIT | `licenses/supabase-js-MIT.txt` |
 | [ZCOOL KuaiLe](https://fonts.google.com/specimen/ZCOOL+KuaiLe) | 标题字体，通过 Google Fonts 在线加载，离线时换成系统字体 | — | SIL Open Font License | — |
 

@@ -8,8 +8,9 @@ const stop = html.indexOf('/* ---------- 数据：孩子档案');
 if (start < 0 || stop < 0) { console.error('找不到题库代码'); process.exit(1); }
 const code = html.slice(start + '<script>\n{'.length, stop);
 const N = +process.argv[2] || 500;
-const run = new Function(code + '; return { SUBJ, setGR, ic, UNITS, unitSet };');
-const { SUBJ, setGR, ic, UNITS, unitSet } = run();
+const run = new Function(code + '; return { SUBJ, setGR, ic, NUNITS, mUnitSet, CNU, cnUnitSet, EXAMS, buildExam };');
+const { SUBJ, setGR, ic, NUNITS, mUnitSet, CNU, cnUnitSet, EXAMS, buildExam } = run();
+const CH = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'app', 'chars.json'), 'utf8'));
 let bad = 0, total = 0, G = 4;
 const fail = (msg, k, t, L, q) => { bad++; if (bad <= 30) console.log(`✗ ${msg} [${k}/${t.id}/年级${G}/难度${L}]`, JSON.stringify({ q: q.q, a: q.a, opts: q.opts }).slice(0, 200)); };
 for (const k in SUBJ) for (const t of SUBJ[k].t) for (G of t.g) for (const L of [1, 2, 3]) for (let i = 0; i < N; i++) {
@@ -39,13 +40,26 @@ for (const k in SUBJ) for (const t of SUBJ[k].t) for (G of t.g) for (const L of 
   else if (q.t === 'sort') { const ok = q.items.length === q.key.length && new Set(q.items).size === q.items.length && q.bins.length >= 2 && q.key.every(b => b >= 0 && b < q.bins.length) && q.bins.every((b, i) => q.key.includes(i)); if (!ok) fail('分类题数据不对', k, t, L, q); }
   else fail('未知题型 ' + q.t, k, t, L, q);
 }
-// 单元同步练：每个单元生成一整套，检查题数和层次
+// 单元同步练和期中、期末测试
 setGR(4);
-for (let u = 0; u < UNITS.length; u++) for (let i = 0; i < Math.max(20, N / 10); i++) {
-  let S; try { S = unitSet(u); } catch (e) { bad++; console.log(`✗ 单元同步练出错 第${u + 1}单元`, e.message); break; }
-  total += S.length;
-  if (S.length !== 14) { bad++; if (bad <= 30) console.log(`✗ 第${u + 1}单元只出了 ${S.length} 题`); }
-  for (const q of S) { if (!q.lay || !q.ex) { bad++; if (bad <= 30) console.log(`✗ 第${u + 1}单元题目缺层次或讲解`, q.q); } if (/undefined|NaN/.test(q.q + q.a + q.ex + (q.opts || []).join())) { bad++; if (bad <= 30) console.log(`✗ 第${u + 1}单元含 undefined`, q.q.slice(0, 80)); } if (q.t === 'choice' && !q.opts.includes(q.a)) { bad++; console.log('✗ 单元题答案不在选项里', q.q.slice(0, 60)); } }
-}
+const chk = (q, where) => {
+  total++;
+  const t = q.q + q.a + (q.ex || '') + (q.opts || []).join();
+  const bad1 = m => { bad++; if (bad <= 40) console.log('✗ ' + where + ' ' + m, String(q.q).replace(/<[^>]+>/g, ' ').slice(0, 90), '|', q.a); };
+  if (/undefined|NaN|null/.test(t)) bad1('含 undefined/NaN');
+  if (!q.ex && q.t !== 'write') bad1('缺少讲解');
+  if (q.t === 'choice' && (!q.opts.includes(q.a) || q.opts.length < 2 || new Set(q.opts).size !== q.opts.length)) bad1('选项不对');
+  if (q.t === 'write' && !CH[q.a]) bad1('写字题缺笔画数据 ' + q.a);
+  if (q.t === 'num' && !/^\d{1,3}$/.test(q.a)) bad1('数字答案格式不对');
+};
+const reps = Math.max(20, N / 10);
+for (let u = 0; u < NUNITS.length; u++) for (let i = 0; i < reps; i++) { let S; try { S = mUnitSet(u); } catch (e) { bad++; console.log('✗ 数学单元出错', u + 1, e.message); break; } if (S.length !== 14) { bad++; console.log('✗ 数学第' + (u + 1) + '单元题数', S.length); } S.forEach(q => { if (!q.lay) { bad++; } chk(q, '数学第' + (u + 1) + '单元'); }); }
+for (let u = 0; u < CNU.length; u++) for (let i = 0; i < reps; i++) { let S; try { S = cnUnitSet(u); } catch (e) { bad++; console.log('✗ 语文单元出错', u + 1, e.message); break; } if (S.length !== 14) { bad++; console.log('✗ 语文第' + (u + 1) + '单元题数', S.length); } S.forEach(q => chk(q, '语文第' + (u + 1) + '单元')); }
+for (const k in EXAMS) for (let i = 0; i < reps; i++) { let S; try { S = buildExam(k); } catch (e) { bad++; console.log('✗ 试卷出错', k, e.message); break; }
+  const want = EXAMS[k].sec.reduce((a, s) => a + s[2], 0), pts = S.reduce((a, q) => a + q.pts, 0);
+  if (S.length !== want || pts !== 100) { bad++; if (bad <= 40) console.log(`✗ ${k} 题数 ${S.length}/${want}，总分 ${pts}`); }
+  S.forEach(q => chk(q, k)); }
+// 写字表里的每个字都要有笔画数据
+for (const U of CNU) for (const x of U.xz) if (!CH[x[0]]) { bad++; console.log('✗ 缺笔画数据', x[0]); }
 console.log(`检查了 ${total} 道题，发现 ${bad} 个问题。`);
 process.exit(bad ? 1 : 0);
