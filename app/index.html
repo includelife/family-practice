@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>家庭练习</title>
-<meta name="claude:search" content="家庭学习网页：每个孩子有自己的档案，家长设置每日推荐任务（练习题和阅读、跳绳等打卡），孩子也可以自由选择，学习记录和统计只增不改，可导出备份。覆盖数学、语文、英语、法语四科，分自动、简单、中等、困难难度，题量可自定义。孩子在平板上用数字键盘、选择按钮、田字格手写汉字（按笔顺批改）、字母键盘拼写和麦克风朗读来作答，答错有讲解并进入错题本按间隔复习，智能练习按掌握程度出题。蓝黄配色的儿童答题卡片风格，类似口算本、识字卡和在线测验。">
+<meta name="claude:search" content="家庭学习网页：每个孩子有自己的档案，家长设置每日每日任务（练习题和阅读、跳绳等打卡），孩子也可以自由选择，学习记录和统计只增不改，可导出备份。覆盖数学、语文、英语、法语四科，分自动、简单、中等、困难难度，题量可自定义。孩子在平板上用数字键盘、选择按钮、田字格手写汉字（按笔顺批改）、字母键盘拼写和麦克风朗读来作答，答错有讲解并进入错题本按间隔复习，智能练习按掌握程度出题。蓝黄配色的儿童答题卡片风格，类似口算本、识字卡和在线测验。">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1f6feb">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
@@ -32,7 +32,7 @@ header p{margin:4px 0 0;opacity:.85;font-size:16px}
 </style>
 <header><div class="hw">
   <svg class="logo" width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><rect x="4" y="8" width="64" height="58" rx="12" fill="#ffd23f"/><rect x="4" y="8" width="64" height="16" rx="8" fill="#ff5a5f"/><text x="36" y="56" text-anchor="middle" font-size="26" font-weight="700" fill="#14213d">学</text></svg>
-  <div style="flex:1"><h1>家庭练习</h1><p>每天的推荐任务 · 自由练习 · 学习记录 · 数学 语文 英语 法语</p></div>
+  <div style="flex:1"><h1>家庭练习</h1><p>每日任务 · 练习 · 学习记录 · 数学 语文 科学 英语 法语</p></div>
   <button id="back-btn" class="hb hide">‹ 返回</button><span id="kidchip" class="hide"></span><button id="acct-btn" class="hb">家长中心</button>
 </div></header>
 
@@ -94,7 +94,7 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
   <h2 style="font-size:34px;margin-top:4px">谁来学习？</h2>
   <div class="kids" id="kids"></div>
   <div id="addKid"></div>
-  <button class="plink" id="toParent1">家长中心：推荐任务、学习统计、账号和数据</button>
+  <button class="plink" id="toParent1">家长中心：每日任务、学习统计、账号和数据</button>
 </section>
 
 <style>
@@ -123,10 +123,10 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
   <div class="hello"><div id="kidAv"></div><div style="flex:1"><h2 id="kidHi"></h2><p id="kidDate"></p></div></div>
   <div class="ptsbox" id="kidPts"></div><div id="kidTrial"></div>
   <div class="prog"><i id="kidProg"></i></div><p class="note" id="kidProgT" style="margin:0"></p>
-  <h2>今天的推荐任务</h2>
+  <h2>今天的任务 <small style="font:15px system-ui;color:var(--soft)">家长布置的</small></h2>
   <div class="tasks" id="kidTasks"></div>
-  <h2>自己选</h2>
-  <div class="smart" style="margin-top:0"><div><h3>自由练习</h3><p>自己选科目、内容、难度和题量，或者做智能练习。</p></div><button class="big" id="freeBtn">去练习</button></div>
+  <h2>自己练</h2>
+  <div class="smart" style="margin-top:0"><div><h3>去练习</h3><p>智能练习、按单元练、期中期末测试，都在这里。</p></div><button class="big" id="freeBtn">去练习</button></div>
   <div class="form"><b style="font-size:19px">我还完成了一件事：</b><div class="chips" id="ownChips" style="margin-top:10px"></div>
     <div class="row"><input type="text" id="ownIn" placeholder="也可以自己写，比如：读了一本绘本" maxlength="30" style="flex:1;font-size:18px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);-webkit-user-select:text;user-select:text"><button class="pill" id="ownAdd">打卡</button></div></div>
   <div id="kidCheer"></div>
@@ -195,13 +195,21 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
 .sel{font-size:16px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
 .trialbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:color-mix(in srgb,var(--yel) 35%,var(--card));border-radius:16px;padding:10px 14px;margin-top:10px;font-size:16px}
 .trialbar span{flex:1 1 220px}
+.howto{background:var(--card);border-radius:16px;padding:12px 16px;margin:14px 0 4px;font-size:16px;line-height:1.6}
+.mode1 h3{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rec{width:max-content;flex:none;display:inline-block;font:700 13px system-ui;background:#14213d;color:#fff;border-radius:999px;padding:3px 10px;vertical-align:middle}
+.modeh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.modeh p{margin:0}
+.diy{background:var(--card);border-radius:20px;padding:14px 18px;margin-top:16px}
+.diy summary{font-size:19px;font-weight:700;cursor:pointer;min-height:40px;display:flex;align-items:center}
+.diy h3{margin:16px 0 6px}
+.mycard{background:linear-gradient(135deg,#ffd23f,#ffb000);color:#14213d;border-radius:20px;padding:14px 18px;margin:10px 0;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.mycard .big2{font-size:34px;font-weight:800;line-height:1}.mycard small{display:block;font-size:14px}
 .tbl{border-collapse:collapse;margin:8px 0;font-size:18px}.tbl th,.tbl td{border:2px solid var(--line);padding:6px 12px;text-align:center}.tbl th{background:var(--card)}
 .sortw{display:grid;gap:12px}
 .bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .bin{border:3px dashed var(--line);border-radius:18px;padding:10px;min-height:110px;background:var(--card);cursor:pointer}
 .bin b{display:block;margin-bottom:6px;font-size:17px}
 .chip.on{outline:3px solid var(--yel)}.chip.okc{background:var(--ok);color:#fff;border-color:var(--ok)}
-.unitg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px}
+.unitg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
 .unitg button{text-align:left;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:inherit;border-radius:14px;padding:10px 12px;min-height:52px;font-size:16px}
 .form input[type=password]{font:inherit;font-size:18px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);-webkit-user-select:text;user-select:text;width:100%;max-width:420px}
 </style>
@@ -209,25 +217,27 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
 <section id="board" class="sec hide"><h2 style="font-size:34px;margin-top:4px">排行榜</h2><div id="boardBody"></div></section>
 <section id="home" class="sec hide">
   <div class="row" style="margin-top:0"><button class="pill" id="homeBack">返回首页</button></div><div id="homeTrial"></div>
-  <h2 style="margin-top:4px">自由练习 · 1. 选科目</h2>
+  <h2 style="margin-top:4px">去练习 · 先选科目</h2>
   <div class="subjs" id="subjs"></div>
-  <div id="unitBox"></div>
-  <div id="examBox"></div>
-  <div class="smart">
-    <div><h3>智能练习（推荐）</h3><p id="smartInfo">会自动安排：该复习的错题 + 掌握得不好的内容多出几道 + 每个内容按掌握程度选难度。</p></div>
-    <button class="big" id="smartBtn">开始智能练习</button>
+  <div class="howto">三种练法用的是<b>同一个题库</b>，题目每次随机生成，不同练法之间可能出现相似的题。不管在哪里做错，都会放进同一个错题本。<br>不知道练什么，就做 ① 智能练习。</div>
+  <div class="smart mode1">
+    <div><h3>① 智能练习 <span class="rec">推荐每天做</span></h3><p id="smartInfo"></p></div>
+    <button class="big" id="smartBtn">开始</button>
     <button class="mini" id="bookBtn"></button>
   </div>
-  <h2>2. 或者自己选内容 <small style="font:14px system-ui;color:var(--soft)">（红色标签是本学期重点）</small></h2>
+  <div id="unitBox"></div>
+  <div id="examBox"></div>
+  <details class="diy" id="diy"><summary>自己组合：挑内容、难度和题量</summary>
   <div id="gNote"></div><div class="topics" id="topics"></div>
   <div class="row"><button class="mini" id="all">全选</button><button class="mini" id="none">全不选</button></div>
-  <h2>3. 选难度</h2>
+  <h3>难度</h3>
   <div class="row" id="levels"></div>
-  <h2>4. 选题目数量</h2>
+  <h3>题目数量</h3>
   <div class="row"><div class="row" id="counts" style="margin:0"></div>
     <div class="step"><button id="cMinus" aria-label="减少">−</button><b id="cNum"></b><button id="cPlus" aria-label="增加">+</button></div></div>
   <p class="note" id="cNote"></p>
-  <div class="row" style="margin-top:24px"><button class="big" id="start">开始答题</button><span id="warn" class="note"></span></div>
+  <div class="row" style="margin-top:16px"><button class="big" id="start">开始答题</button><span id="warn" class="note"></span></div>
+  </details>
   <p class="note" style="margin-top:20px">答错的题会进错题本，在 1 天、3 天、7 天后再次出现，连续答对 3 次就“毕业”。</p>
 </section>
 
@@ -1607,7 +1617,7 @@ const subjsFor=g=>Object.keys(SUBJ).filter(s=>topicsFor(s,g).T.length);
 
 const LV=['自动','简单','中等','困难'];
 
-/* ---------- 数据：孩子档案、推荐任务、学习记录 ---------- */
+/* ---------- 数据：孩子档案、每日任务、学习记录 ---------- */
 const KEY=new Set(['add','sub','m1','m2','word','wr','py','enw','esp','frw','conj','fsp','kcount','kpat']);
 const DAY=864e5,today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 const ymd=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -1750,7 +1760,7 @@ async function sbSync(){
   sbBusy=false;const m=$('syncMsg');if(m)m.textContent=sbMsg;
 }
 const AUTHERR=m=>/Invalid login/i.test(m)?'邮箱或密码不对。':/not confirmed/i.test(m)?'还没有确认邮箱：请到邮箱里点确认链接，再回来登录。':/already registered|already exists/i.test(m)?'这个邮箱已经注册过了，请直接登录。':/at least 6|password should/i.test(m)?'密码至少要 6 位。':/same.*password|different from the old/i.test(m)?'新密码不能和旧密码一样。':/rate limit|too many/i.test(m)?'操作太频繁了，请过一会儿再试。':/invalid.*email|email.*invalid/i.test(m)?'邮箱格式不对。':/fetch|network/i.test(m)?'连不上服务器，请检查网络。':'没有成功：'+m;
-const FEATS=['不限次数的练习和期末模拟测试','家长设置每天的推荐任务','学习统计、学习记录和错题本','积分排行榜，看看其他小朋友','添加多个孩子','换手机、换 iPad 记录不丢'];
+const FEATS=['不限次数的练习和期末模拟测试','家长布置每日任务','学习统计、学习记录和错题本','小朋友积分排行榜','添加多个孩子','换手机、换 iPad 记录不丢'];
 /* 登录页：只负责登录、注册、找回密码 */
 function drawAcct(){const keep={};for(const id of ['aEmail','aPw','aNick']){const e=$(id);if(e)keep[id]=e.value}_drawAcct();for(const id in keep){const e=$(id);if(e&&!e.value)e.value=keep[id]}}
 function _drawAcct(){
@@ -1766,8 +1776,7 @@ function _drawAcct(){
    ${fg?`<b style="font-size:20px">找回密码</b><p class="note">填写注册用的邮箱，我们会发一封重设密码的邮件。</p>`:`<div class="seg"><button class="${reg?'':'on'}" data-am="login">登录</button><button class="${reg?'on':''}" data-am="reg">注册</button></div>`}
    <label>家长邮箱</label><input type="text" id="aEmail" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="name@example.com">
    ${fg?'':`<label>密码${reg?'（至少 6 位）':''}</label><input type="password" id="aPw" autocomplete="${reg?'new-password':'current-password'}">`}
-   ${reg?`<label>家庭昵称（排行榜上显示，不要用真名）</label><input type="text" id="aNick" maxlength="20" placeholder="比如：小雨家">
-   <label class="ckl"><input type="checkbox" id="aOk">我是家长（已满 18 岁）。我同意孩子的昵称、年级和积分显示在排行榜上，可以随时在家长中心关闭。</label>`:''}
+   ${reg?`<label class="ckl"><input type="checkbox" id="aOk">我是家长（已满 18 岁）。我同意孩子的名字（请用小名）、年级和积分显示在排行榜上，可以随时在家长中心关闭。</label>`:''}
    <div class="row"><button class="big alt" id="${fg?'aSend':reg?'aReg':'aLogin'}" style="flex:1">${fg?'发送邮件':reg?'注册':'登录'}</button></div>
    ${msg}
    <div class="row" style="justify-content:space-between">${fg?'<button class="mini" data-am="login">返回登录</button>':reg?'<button class="mini" data-am="login">已经有账号？登录</button>':'<button class="mini" data-am="forgot">忘记密码</button><button class="mini" data-am="reg">没有账号？注册</button>'}</div>
@@ -1781,9 +1790,9 @@ async function acctAct(id){
   try{
     if(id==='aGoParent'){pTab='acct2';drawParent();replaceTop('parent');return}
     if(id==='aLogin'){if(!v('aEmail').trim()||!v('aPw')){acctErr='请填写邮箱和密码。';drawAcct();return}const r=await SB.auth.signInWithPassword({email:v('aEmail').trim(),password:v('aPw')});if(r.error)throw r.error;SBU=r.data&&r.data.user||SBU;try{localStorage.setItem('hxseen','1')}catch(e){}sbSync();loggedIn();return}
-    if(id==='aReg'){if(!$('aOk').checked){acctErr='请先勾选家长同意。';drawAcct();return}const nick=v('aNick').trim()||'家长';
+    if(id==='aReg'){if(!$('aOk').checked){acctErr='请先勾选家长同意。';drawAcct();return}const nick='家长';
       const r=await SB.auth.signUp({email:v('aEmail').trim(),password:v('aPw'),options:{data:{nickname:nick},emailRedirectTo:location.origin+location.pathname}});if(r.error)throw r.error;
-      DB.family=nick;saveDB(false);if(!r.data.session){acctMode='login';acctOk='注册成功！请到邮箱里点确认链接，然后回来登录。';drawAcct();return}
+      if(!r.data.session){acctMode='login';acctOk='注册成功！请到邮箱里点确认链接，然后回来登录。';drawAcct();return}
       sbSync();loggedIn();return}
     if(id==='aSend'){const em=v('aEmail').trim();if(!em){acctErr='请先填写邮箱。';drawAcct();return}const r=await SB.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});if(r.error)throw r.error;acctMode='login';acctOk='已发送重设密码的邮件，请查收（也看看垃圾邮件）。';drawAcct();return}
     if(id==='aNewPw'){const r=await SB.auth.updateUser({password:v('aPw')});if(r.error)throw r.error;acctMode='login';acctOk='新密码已保存。';if(SBU){pTab='acct2';drawParent();replaceTop('parent');return}drawAcct();return}
@@ -1795,8 +1804,7 @@ function acctPanel(){
   if(!SBU)return `<div class="form"><b>还没有登录</b><p class="note">登录后可以多设备同步、参加排行榜。</p><div class="row"><button class="big alt" id="pLogin">登录 / 注册</button></div></div>`;
   const kids=DB.kids.filter(k=>k.grade<=8);
   return `<div class="form"><div class="kv"><span>登录邮箱</span><b>${esc(SBU.email||'')}</b></div><div class="kv"><span>同步</span><b id="syncMsg">${esc(sbMsg||'—')}</b><button class="pill" id="aSync">立即同步</button></div></div>
-  <div class="form"><b>家庭昵称</b><p class="note">在家庭榜上显示，也会显示在孩子名字下面。请不要用真名。</p><div class="row" style="margin:0"><input type="text" id="pNick" maxlength="20" value="${esc(DB.family||'')}" style="flex:1"><button class="pill" id="aNickSave">保存</button></div><p class="note" id="nickMsg"></p></div>
-  <div class="form"><b>排行榜</b><p class="note">排行榜上只显示孩子的名字（请用小名）、年级、头像颜色、家庭昵称和积分，不显示邮箱和学习细节。关掉后这个孩子就不出现在排行榜上。</p>
+  <div class="form"><b>排行榜</b><p class="note">只有小朋友参加排行榜，家长和家庭不参加。榜上只显示孩子的名字（请用小名）、年级、头像颜色和积分，不显示邮箱和学习细节。关掉后这个孩子就不出现在排行榜上。</p>
   ${kids.map(k=>`<label class="ckl"><input type="checkbox" data-kb="${k.id}" ${k.board!==false?'checked':''}>${esc(k.name)}（${GRADES[k.grade]}）参加排行榜</label>`).join('')||'<p class="note">还没有孩子档案。</p>'}</div>
   <div class="form"><b>修改密码</b><label>新密码（至少 6 位）</label><input type="password" id="pPw" autocomplete="new-password"><div class="row"><button class="pill" id="aPwSave">保存新密码</button></div><p class="note" id="pwMsg"></p></div>
   <div class="form"><b>退出登录</b><p class="note">退出后，这台设备上的记录还在；没有登录时只能体验 ${TRIAL} 次练习。如果这是别人的设备，请到「数据」里选择“退出并清除这台设备上的数据”。</p><div class="row"><button class="pill" id="aOut">退出登录</button></div></div>
@@ -1809,7 +1817,7 @@ function dataPanel(){
   <div class="form danger"><b>删除数据</b>
    ${SBU?`<p class="note"><b>退出并清除这台设备上的数据</b>：适合在别人的设备上用过之后。账号里的数据不受影响，下次登录会恢复。</p><div class="row"><button class="pill dangerbtn" id="dLocalOut">退出并清除这台设备上的数据</button></div>
    <p class="note" style="margin-top:16px"><b>删除云端数据</b>：删除服务器上的孩子昵称、积分和同步的记录，账号保留，排行榜上的分数会清零。这台设备上的记录会保留，下次同步时重新上传（积分从零开始）。</p><div class="row"><button class="pill dangerbtn" id="dCloud">删除云端数据</button></div>`
-   :`<p class="note">删除这台设备上所有孩子的档案、推荐任务、学习记录、错题本和积分。不能恢复，建议先导出备份。</p><div class="row"><button class="pill dangerbtn" id="dLocal">删除这台设备上的全部数据</button></div>`}
+   :`<p class="note">删除这台设备上所有孩子的档案、每日任务、学习记录、错题本和积分。不能恢复，建议先导出备份。</p><div class="row"><button class="pill dangerbtn" id="dLocal">删除这台设备上的全部数据</button></div>`}
    <p class="note" style="margin-top:16px">只删除某一个孩子：到「孩子档案」里操作。</p></div>`;
 }
 function wipeLocal(){for(const k of ['hx4','hx'])try{localStorage.removeItem(k)}catch(e){}DB={v:4,ts:Date.now(),kids:[],cur:null,data:{}};ST=null;pKid=null}
@@ -1839,15 +1847,18 @@ async function drawBoard(){
   const B=$('boardBody');
   if(!sbOn()){B.innerHTML='<p>排行榜还没有开通。</p>';return}
   if(!SBU){B.innerHTML=SB?'<div class="form"><p>排行榜需要家长先登录。</p><button class="big alt" id="bLogin">登录 / 注册</button></div>':'<div class="form"><p>正在连接服务器……没有网络时看不到排行榜。</p></div>';return}
-  if(bGrade===null)bGrade=kid()?kid().grade:-1;
-  B.innerHTML=`<div class="tabs"><div class="seg">${[['kid','孩子榜'],['family','家庭榜']].map(([k,n])=>`<button class="${bKind===k?'on':''}" data-bk="${k}">${n}</button>`).join('')}</div><div class="seg">${[['week','本周'],['all','总榜']].map(([k,n])=>`<button class="${bPer===k?'on':''}" data-bp="${k}">${n}</button>`).join('')}</div>
-  ${bKind==='kid'?`<select id="bGrade" class="sel"><option value="-1">全部年级</option>${GRADES.map((g,i)=>`<option value="${i}"${i===bGrade?' selected':''}>${g}</option>`).join('')}</select>`:''}</div><div id="bList"><p class="note">正在加载……</p></div>`;
-  const r=bKind==='kid'?await SB.rpc('kid_board',{period:bPer,grade_filter:bGrade>=0?bGrade:null}):await SB.rpc('family_board',{period:bPer});
+  const K=kid();if(bGrade===null)bGrade=K?K.grade:-1;
+  const P=K?ptsOf():null;
+  B.innerHTML=`${K?`<div class="mycard"><div><small>${esc(K.name)}的积分</small><span class="big2">${bPer==='week'?P.w:P.t}</span> 分</div><div id="myRank" style="font-size:18px"></div><div style="margin-left:auto;font-size:15px">${bPer==='week'?`总积分 ${P.t}`:`本周 ${P.w}`} 分</div></div>`:''}
+  <div class="tabs"><div class="seg">${[['week','本周'],['all','总榜']].map(([k,n])=>`<button class="${bPer===k?'on':''}" data-bp="${k}">${n}</button>`).join('')}</div>
+  <select id="bGrade" class="sel"><option value="-1">全部年级</option>${GRADES.map((g,i)=>`<option value="${i}"${i===bGrade?' selected':''}>${g}</option>`).join('')}</select></div><div id="bList"><p class="note">正在加载……</p></div>`;
+  const r=await SB.rpc('kid_board',{period:bPer,grade_filter:bGrade>=0?bGrade:null});
   const L=$('bList');if(!L)return;
   if(r.error){L.innerHTML=`<p class="fb no">加载失败：${esc(AUTHERR(r.error.message))}</p>`;return}
-  const rows=r.data||[];
+  const rows=r.data||[],me=K&&rows.find(x=>x.mine&&x.nickname===(K.name||'').slice(0,12));
+  const mr=$('myRank');if(mr&&K)mr.innerHTML=K.board===false?'没有参加排行榜<br><small>家长可以在家长中心 → 账号里打开</small>':me?`${bPer==='week'?'本周':'总榜'}第 <b style="font-size:26px">${me.rank}</b> 名`:bGrade>=0&&bGrade!==K.grade?'（正在看别的年级）':!(bPer==='week'?P.w:P.t)?'还没有积分，做题、打卡就能上榜！':'还没进前 100 名，加油！';
   if(!rows.length){L.innerHTML=`<p class="note">${bPer==='week'?'这周':'目前'}还没有人上榜。做题、完成任务、打卡都能得到积分！</p>`;return}
-  L.innerHTML=`<div class="blist">${rows.map(x=>`<div class="brow${x.mine?' me':''}"><span class="rk rk${Math.min(x.rank,4)}">${x.rank}</span>${bKind==='kid'?`<i class="bav" style="background:${/^#[0-9a-f]{6}$/i.test(x.color)?x.color:'#1f6feb'}">${esc(String(x.nickname).slice(0,1))}</i><span class="bn"><b>${esc(x.nickname)}</b><small>${GRADES[x.grade]||''} · ${esc(x.family)}${x.days>1?` · 学习 ${x.days} 天`:''}</small></span>`:`<span class="bn"><b>${esc(x.family)}</b><small>${x.kids} 个孩子参加</small></span>`}<span class="bp">${x.points}<small> 分</small></span></div>`).join('')}</div><p class="note">${bPer==='week'?'本周从星期一开始计算。':''}只显示参加排行榜的孩子，最多显示前 100 名。</p>`;
+  L.innerHTML=`<div class="blist">${rows.map(x=>`<div class="brow${x.mine?' me':''}"><span class="rk rk${Math.min(x.rank,4)}">${x.rank}</span><i class="bav" style="background:${/^#[0-9a-f]{6}$/i.test(x.color)?x.color:'#1f6feb'}">${esc(String(x.nickname).slice(0,1))}</i><span class="bn"><b>${esc(x.nickname)}${x.mine?' <small>（我家）</small>':''}</b><small>${GRADES[x.grade]||''}${x.days>1?` · 学习 ${x.days} 天`:''}</small></span><span class="bp">${x.points}<small> 分</small></span></div>`).join('')}</div><p class="note">只有小朋友参加排行榜，家长不参加。${bPer==='week'?'本周从星期一开始计算。':''}最多显示前 100 名。</p>`;
 }
 
 /* ---------- 期末模拟测试 ---------- */
@@ -1931,7 +1942,7 @@ function drawKid(){
   $('kidTrial').innerHTML=trialBar();
   const done=tt.filter(t=>doneToday(t).length).length;
   $('kidProg').style.width=(tt.length?done/tt.length*100:0)+'%';
-  $('kidProgT').textContent=tt.length?(done===tt.length?`推荐任务全部完成啦！一共 ${tt.length} 项。`:`推荐任务完成了 ${done} / ${tt.length} 项`):(member()?'今天没有推荐任务，可以自己选想做的事。':'家长登录后可以设置每天的推荐任务。现在可以自己选想做的事。');
+  $('kidProgT').textContent=tt.length?(done===tt.length?`每日任务全部完成啦！一共 ${tt.length} 项。`:`每日任务完成了 ${done} / ${tt.length} 项`):(member()?'今天没有每日任务，可以自己选想做的事。':'家长登录后可以设置每天的每日任务。现在可以自己选想做的事。');
   $('kidTasks').innerHTML=tt.map(t=>{const ev=doneToday(t),ok=ev.length>0;
     if(t.k==='p'){const best=ok?Math.max(...ev.map(e=>Math.round(e.c/e.n*100))):0;return `<div class="task${ok?' done':''}"><span class="ck">${ok?'✓':''}</span><div class="tx"><b>${esc(taskTitle(t))}</b><small>${ok?`已完成 ${ev.length} 次，最好 ${best} 分`:'做完自动打勾'}</small></div><button class="big ${ok?'alt':''}" data-run="${t.id}">${ok?'再练一次':'开始'}</button></div>`}
     return `<div class="task${ok?' done':''}"><span class="ck">${ok?'✓':''}</span><div class="tx"><b>${esc(t.title)}</b><small>${ok?`${hm(ev[0].ts)} 完成`:'做完了就点右边'}</small></div>${ok?'':`<button class="big" data-tick="${t.id}">我完成了</button>`}</div>`}).join('')||'';
@@ -1942,7 +1953,7 @@ function drawKid(){
 }
 function trialBar(){if(member())return '';const n=trialLeft();return `<div class="trialbar"><span>${n?`体验模式：还可以免费练习 <b>${n}</b> 次。`:'免费体验的练习次数已经用完。'}家长登录后不限次数，记录也不会丢。</span><button class="pill" data-login="1">家长登录</button></div>`}
 function runTask(t){
-  subj=t.subj;const all=topicsFor(subj,GR).T;if(!all.length){alertMsg('这个年级暂时没有这项内容，请家长在家长区调整推荐任务。');return}let T=all.filter(x=>t.topics.includes(x.id));if(!T.length)T=all;
+  subj=t.subj;const all=topicsFor(subj,GR).T;if(!all.length){alertMsg('这个年级暂时没有这项内容，请家长在家长区调整每日任务。');return}let T=all.filter(x=>t.topics.includes(x.id));if(!T.length)T=all;
   curTask=t.id;
   if(t.mode==='review'&&bookOf(subj).length)return start(reviewBuild(t.count),'review');
   if(t.mode==='pick')return start(build(T,t.level,t.count),'normal',t.level);
@@ -1962,11 +1973,12 @@ function drawHome(){
   $('cNum').textContent=count+' 题';
   $('cNote').textContent=`大约需要 ${Math.max(3,Math.round(count*(GR<=2?.5:.6)))} 分钟。${GR<=2?'幼儿园建议每次 5～10 分钟（约 8～10 题）。':GR===3?'一年级建议每次 10～15 分钟。':'二年级建议每次 15～20 分钟（约 20～30 题）。'}`;
   const due=dueOf(subj).length,all=bookOf(subj).length,weak=TF.T.filter(t=>{const a=acc(subj,t.id);return a.n>=5&&a.p<70}).map(t=>t.name);
-  $('smartInfo').textContent=`${due?`错题本里有 ${due} 道${SUBJ[subj].name}题今天该复习了。`:'今天没有要复习的错题。'}${weak.length?`「${weak.slice(0,3).join('」「')}」掌握得还不够好，会多出这些题。`:'会把各个内容穿插着出，每个内容按掌握程度选难度。'}`;
+  $('smartInfo').textContent=`自动安排 ${GR<=2?8:15} 道题，覆盖这个年级的所有内容。${due?`错题本里有 ${due} 道${SUBJ[subj].name}题今天该复习了。`:'今天没有要复习的错题。'}${weak.length?`「${weak.slice(0,3).join('」「')}」掌握得还不够好，会多出这些题。`:'会把这个年级的各个内容穿插着出，每个内容按掌握程度选难度。'}`;
   $('bookBtn').textContent=all?`错题本（${all} 道）`:'';$('bookBtn').classList.toggle('hide',!all);
-  const UL=subj==='math'?NUNITS.map(u=>u[0]):subj==='cn'?CNU.map(u=>u.name.replace(/^第.单元 /,'')):null;
-  $('unitBox').innerHTML=GR===4&&UL?`<div class="smart" style="background:#0b5c45;color:#fff;display:block"><h3>单元同步练 · ${subj==='math'?'人教版':'统编版'}二年级上册（2025 新教材）</h3><p>每套 14 题，分基础巩固、能力提升、拓展探究三层，标出易错题。学完一个单元就练一套。</p><div class="unitg">${UL.map((u,i)=>`<button data-unit="${i}"><b>第${'一二三四五六七八'[i]}单元</b><br>${u}</button>`).join('')}</div></div>`:'';
-  $('examBox').innerHTML=GR===4&&(subj==='math'||subj==='cn')?`<div class="smart" style="background:#14213d;color:#fff;display:block"><h3>期中、期末测试</h3><p>百分制，按真实试卷的大题出题。做题时不提示对错，交卷后给分数、每大题得分和讲解。</p><div class="row"><button class="big" data-exam="${subj}-mid">期中测试（${subj==='math'?'第一至三单元':'第一至四单元'}）</button><button class="big" data-exam="${subj}-final">期末测试（全册）</button></div></div>`:'';
+  const UL=GR===4?(subj==='math'?NUNITS.map(u=>u[0]):subj==='cn'?CNU.map(u=>u.name.replace(/^第.单元 /,'')):null):null;
+  $('unitBox').innerHTML=UL?`<div class="smart" style="background:#0b5c45;color:#fff;display:block"><div class="modeh"><h3>② 按单元练</h3><p>${subj==='math'?'人教版':'统编版'}二年级上册（2025 新教材）</p></div><p>学完哪个单元就练哪个。每套 14 题，由易到难：基础巩固 → 能力提升 → 拓展探究，易错题会标出来。</p><div class="unitg">${UL.map((u,i)=>`<button data-unit="${i}"><b>第${'一二三四五六七八'[i]}单元</b><br>${u}</button>`).join('')}</div></div>`
+   :`<div class="smart" style="background:#0b5c45;color:#fff;display:block"><div class="modeh"><h3>② 按内容练</h3></div><p>点一个内容，练 10 道题，难度会按掌握情况自动调整。</p><div class="unitg">${TF.T.map(t=>`<button data-topic="${t.id}"><b>${esc(t.name)}</b><br><small>${esc(t.sub||'')}</small></button>`).join('')}</div></div>`;
+  $('examBox').innerHTML=GR===4&&(subj==='math'||subj==='cn')?`<div class="smart" style="background:#14213d;color:#fff;display:block"><div class="modeh"><h3>③ 测试</h3></div><p>像真的考试一样：百分制，按试卷的大题出题，做的时候不告诉对错，交卷后给分数和讲解。适合学完半学期或一学期时检查。</p><div class="row"><button class="big" data-exam="${subj}-mid">期中测试（${subj==='math'?'第一至三单元':'第一至四单元'}）</button><button class="big" data-exam="${subj}-final">期末测试（全册）</button></div></div>`:'';
 }
 function mk(t,L){const q=t.gen(L);q.topic=t.name;q.tid=t.id;q.subj=subj;return q}
 function fill(out,seen,n,picker){let g=0,fail=0;while(out.length<n&&g++<3000){const [t,L]=picker(g,fail);const q=mk(t,L),k=q.q+(q.fig||'')+q.a+(q.text||'');if(seen.has(k)){fail++;continue}fail=0;seen.add(k);out.push(q)}}
@@ -1988,7 +2000,7 @@ function start(list,m,lv){if(!list.length)return;if(!member()){if(!trialLeft()){
 let pKid=null,pTab='tasks',F=null;
 const newF=()=>({k:'p',subj:'math',mode:'smart',topics:[],level:2,count:20,title:'',days:ALLD.slice()});
 function drawParent(){
-  const TABS=[['tasks','推荐任务'],['stats','学习统计'],['kid','孩子档案']].concat(sbOn()?[['acct2','账号']]:[]).concat([['data','数据']]);
+  const TABS=[['tasks','每日任务'],['stats','学习统计'],['kid','孩子档案']].concat(sbOn()?[['acct2','账号']]:[]).concat([['data','数据']]);
   if(pTab!=='add'&&!TABS.some(t=>t[0]===pTab))pTab='tasks';
   $('pTabs').innerHTML=TABS.map(([k,n])=>`<button class="${k===pTab||(pTab==='add'&&k==='kid')?'on':''}" data-pt="${k}">${n}</button>`).join('');
   if(pTab==='acct2'||pTab==='data'){$('pKids').innerHTML='';$('pBody').innerHTML=pTab==='acct2'?acctPanel():dataPanel();return}
@@ -2004,8 +2016,8 @@ function drawParent(){
 }
 function tasksPanel(D,K){
   const SL=subjsFor(K.grade);if(!SL.includes(F.subj)){F.subj=SL[0];F.topics=[]}const S={t:topicsFor(F.subj,K.grade).T};
-  const list=D.tasks.length?D.tasks.map(t=>`<div class="trow"><div><b>${esc(taskTitle(t))}</b><small>${t.k==='p'?'练习题':'打卡任务'} · ${t.days.length===7?'每天':'每周'+t.days.map(d=>WD[d]).join('、')}</small></div><button class="mini" data-tdel="${t.id}" style="color:var(--red)">删除</button></div>`).join(''):'<p class="note">还没有推荐任务。</p>';
-  const form=`<div class="form"><b style="font-size:20px">添加推荐任务</b>
+  const list=D.tasks.length?D.tasks.map(t=>`<div class="trow"><div><b>${esc(taskTitle(t))}</b><small>${t.k==='p'?'练习题':'打卡任务'} · ${t.days.length===7?'每天':'每周'+t.days.map(d=>WD[d]).join('、')}</small></div><button class="mini" data-tdel="${t.id}" style="color:var(--red)">删除</button></div>`).join(''):'<p class="note">还没有每日任务。</p>';
+  const form=`<div class="form"><b style="font-size:20px">添加每日任务</b>
    <label>类型</label><div class="chips">${[['p','练习题'],['t','打卡任务（阅读、运动等）']].map(([k,n])=>`<button class="chip${F.k===k?' on':''}" data-f="k" data-v="${k}">${n}</button>`).join('')}</div>
    ${F.k==='p'?`<label>科目</label><div class="chips">${SL.map(k=>[k,SUBJ[k]]).map(([k,s])=>`<button class="chip${F.subj===k?' on':''}" data-f="subj" data-v="${k}">${s.name}</button>`).join('')}</div>
    <label>练什么</label><div class="chips">${[['smart','智能练习（推荐）'],['review','复习错题'],['pick','指定内容']].map(([k,n])=>`<button class="chip${F.mode===k?' on':''}" data-f="mode" data-v="${k}">${n}</button>`).join('')}</div>
@@ -2014,7 +2026,7 @@ function tasksPanel(D,K){
    :`<label>任务</label><div class="chips">${PRESET.map(p=>`<button class="chip${F.title===p?' on':''}" data-f="title" data-v="${esc(p)}">${esc(p)}</button>`).join('')}</div><input type="text" id="fTitle" maxlength="30" placeholder="或者自己写，比如：读英语绘本 10 分钟" value="${PRESET.includes(F.title)?'':esc(F.title)}" style="margin-top:10px">`}
    <label>哪几天</label><div class="chips">${ALLD.map(d=>`<button class="chip${F.days.includes(d)?' on':''}" data-fd="${d}">周${WD[d]}</button>`).join('')}</div>
    <div class="row"><button class="big alt" id="fAdd">添加</button><span class="note" id="fWarn"></span></div></div>`;
-  return `<h2>${esc(K.name)}每天的推荐任务</h2><p class="note">孩子打开后会看到当天的推荐任务，也可以自己另外选。修改推荐任务不会影响已有的学习记录。</p><div class="tlist">${list}</div>${form}`;
+  return `<h2>${esc(K.name)}每天的每日任务</h2><p class="note">孩子打开后会看到当天的每日任务，也可以自己另外选。修改每日任务不会影响已有的学习记录。</p><div class="tlist">${list}</div>${form}`;
 }
 function statsPanel(D,K){
   const log=D.log,P=log.filter(e=>e.k==='p'),days=[];
@@ -2024,7 +2036,7 @@ function statsPanel(D,K){
   let streak=0;const has=d=>log.some(e=>e.d===d);for(let i=has(ymd())?0:1;i<400;i++){if(has(ymd(Date.now()-i*DAY)))streak++;else break}
   let sch=0,dn=0;for(let i=0;i<7;i++){const t=Date.now()-i*DAY,wd=new Date(t).getDay(),d=ymd(t);D.tasks.filter(x=>x.days.includes(wd)&&ymd(x.c||0)<=d).forEach(x=>{sch++;if(log.some(e=>e.d===d&&e.tid===x.id))dn++})}
   const own7=E7.filter(e=>e.own).length,max=Math.max(10,...days.map(d=>d.min));
-  const tiles=[[streak+' 天','连续学习'],[min7+' 分钟','近 7 天练习时长'],[n7+' 题','近 7 天做题'],[n7?Math.round(c7/n7*100)+'%':'—','近 7 天一次答对率'],[sch?Math.round(dn/sch*100)+'%':'—','近 7 天推荐任务完成率'],[own7+' 项','近 7 天自己多做的']];
+  const tiles=[[streak+' 天','连续学习'],[min7+' 分钟','近 7 天练习时长'],[n7+' 题','近 7 天做题'],[n7?Math.round(c7/n7*100)+'%':'—','近 7 天一次答对率'],[sch?Math.round(dn/sch*100)+'%':'—','近 7 天每日任务完成率'],[own7+' 项','近 7 天自己多做的']];
   const since=Date.now()-30*DAY,P30=P.filter(e=>e.ts>=since);
   const subjRows=Object.entries(SUBJ).map(([k,s])=>{const ev=P30.filter(e=>e.subj===k),n=ev.reduce((x,e)=>x+e.n,0),c=ev.reduce((x,e)=>x+e.c,0);return n?`<div class="hb2"><b>${s.name}</b><span><i style="width:${Math.round(c/n*100)}%"></i></span><small>${Math.round(c/n*100)}% · ${n} 题</small></div>`:''}).join('')||'<p class="note">最近 30 天还没有做题记录。</p>';
   const tops=[];for(const [k,s] of Object.entries(SUBJ))for(const t of s.t){const a=acc(k,t.id,D);if(a.n>=5)tops.push({name:s.name+' · '+t.name,p:a.p,n:a.n})}
@@ -2396,7 +2408,7 @@ function finish(){
   $('retry').classList.toggle('hide',!fw.length);
   $('wrongs').innerHTML=fw.length?`<h2 style="font-size:24px;margin:0">需要再看看的题（已放进错题本）</h2>`+fw.map(q=>`<div class="wr"><small>${esc(q.topic)}${q.fig?' · 看图题':''}</small>${q.t==='write'?`写字：${esc(q.word)}（${esc(q.py)}）`:q.hint&&q.say?'听到的是':q.pic&&q.say?esc(q.voice):q.q} → <span class="c">${q.pic?ic(q.a,44):esc(q.a)+(q.unit?' '+q.unit:'')}</span>${q.first&&q.first!=='✗'&&!q.pic?` <small>第一次：<span class="u">${esc(q.first)}</span></small>`:''}<div class="why">${esc(q.ex)}</div></div>`).join(''):'';
   if(answered>=10&&correct===n)addPts(10,'全对奖励');
-  if(curTask&&answered)addPts(5,'完成推荐任务');
+  if(curTask&&answered)addPts(5,'完成每日任务');
   logSession(false);
   curTask=null;
   $('rpts').innerHTML=sessPts?`${STAR} 这次得到 <b>${sessPts}</b> 积分`:'';
@@ -2416,7 +2428,7 @@ document.addEventListener('click',e=>{
   if(visible()==='parent'){pKid=id;pTab='tasks';drawParent()}else pickKid(id);
 });
 const PACT=new Set(['pLogin','aSync','aNickSave','aPwSave','aOut','aDelAcct','dLocal','dLocalOut','dCloud']);
-function openParent(tab){pKid=DB.cur||pKid;if(tab)pTab=tab;if(!gate('家长中心需要登录：设置推荐任务、看学习统计、管理账号和数据。','parent'))return;drawParent();show('parent')}
+function openParent(tab){pKid=DB.cur||pKid;if(tab)pTab=tab;if(!gate('家长中心需要登录：设置每日任务、看学习统计、管理账号和数据。','parent'))return;drawParent();show('parent')}
 $('toParent1').onclick=$('toParent2').onclick=()=>openParent('tasks');
 $('back-btn').onclick=goBack;
 document.addEventListener('click',e=>{if(e.target.closest('[data-login]'))needLogin('',null)});
@@ -2424,7 +2436,7 @@ $('acct-btn').onclick=()=>{if(sbOn()&&!member()){needLogin('',null);return}openP
 $('acctBody').addEventListener('click',e=>{const m=e.target.closest('[data-am]');if(m){acctMode=m.dataset.am;acctErr='';drawAcct();return}const b=e.target.closest('button[id]');if(b)acctAct(b.id)});
 $('pBody').addEventListener('change',e=>{const c=e.target.closest('[data-kb]');if(c){const K=DB.kids.find(k=>k.id===c.dataset.kb);if(K){K.board=c.checked;saveDB(false);sbSync()}}});
 $('acctBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){const b=$('acctBody').querySelector('.big');if(b)b.click()}});
-$('boardBody').addEventListener('click',e=>{if(e.target.closest('#bLogin')){needLogin('','board');return}const k=e.target.closest('[data-bk]');if(k){bKind=k.dataset.bk;drawBoard();return}const p=e.target.closest('[data-bp]');if(p){bPer=p.dataset.bp;drawBoard()}});
+$('boardBody').addEventListener('click',e=>{if(e.target.closest('#bLogin')){needLogin('','board');return}const p=e.target.closest('[data-bp]');if(p){bPer=p.dataset.bp;drawBoard()}});
 $('boardBody').addEventListener('change',e=>{if(e.target.id==='bGrade'){bGrade=+e.target.value;drawBoard()}});
 $('kid').addEventListener('click',e=>{if(e.target.closest('#boardBtn')){if(!gate('排行榜需要家长登录后才能看。','board'))return;bGrade=null;drawBoard();show('board')}});
 $('homeBack').onclick=()=>{drawKid();show('kid')};
@@ -2455,7 +2467,7 @@ $('pBody').addEventListener('click',e=>{
     const t=F.k==='t'?{id:uid(),c:Date.now(),k:'t',title:F.title,days:F.days}:{id:uid(),c:Date.now(),k:'p',subj:F.subj,mode:F.mode,topics:F.mode==='pick'?F.topics:[],level:F.level,count:F.count,days:F.days};
     D.tasks.push(t);saveDB(true);F=newF();drawParent();return}
   if(b=e.target.closest('[data-tdel]')){const t=D.tasks.find(x=>x.id===b.dataset.tdel);ask(`不再推荐「${taskTitle(t)}」？已有的学习记录会保留。`,'删除',()=>{D.tasks=D.tasks.filter(x=>x!==t);saveDB(true);drawParent()});return}
-  if(e.target.closest('#kDel')){const K=DB.kids.find(k=>k.id===pKid);ask(`确定删除「${K.name}」吗？他的推荐任务、学习记录和错题本都会被永久删除，不能恢复。建议先导出备份。`,'永久删除',()=>{DB.kids=DB.kids.filter(k=>k!==K);delete DB.data[K.id];if(DB.cur===K.id){DB.cur=null;ST=null}saveDB(true);pKid=null;pTab='tasks';drawParent()});return}
+  if(e.target.closest('#kDel')){const K=DB.kids.find(k=>k.id===pKid);ask(`确定删除「${K.name}」吗？他的每日任务、学习记录和错题本都会被永久删除，不能恢复。建议先导出备份。`,'永久删除',()=>{DB.kids=DB.kids.filter(k=>k!==K);delete DB.data[K.id];if(DB.cur===K.id){DB.cur=null;ST=null}saveDB(true);pKid=null;pTab='tasks';drawParent()});return}
   if(e.target.closest('#bExp')){doExport();return}
   if(e.target.closest('#bCopy')){navigator.clipboard.writeText(JSON.stringify(DB)).then(()=>{$('bMsg').textContent='已复制。可以粘贴到备忘录，或发给自己保存。'}).catch(()=>{$('bMsg').textContent='复制没有成功，请再试一次。'});return}
   if(e.target.closest('#bImp')){const v=$('bTxt').value.trim();if(v)doImport(v);return}
@@ -2472,9 +2484,9 @@ $('all').onclick=()=>{topicsFor(subj,GR).T.forEach(t=>sel[subj].add(t.id));save(
 $('none').onclick=()=>{topicsFor(subj,GR).T.forEach(t=>sel[subj].delete(t.id));save();drawHome()};
 const selT=()=>{const T=topicsFor(subj,GR).T,S=T.filter(t=>sel[subj].has(t.id));return S.length?S:T};
 $('start').onclick=()=>{if(!topicsFor(subj,GR).T.some(t=>sel[subj].has(t.id))){$('warn').textContent='请至少选一项内容';return}$('warn').textContent='';curTask=null;start(build(selT(),level,count),'normal')};
-$('smartBtn').onclick=()=>{curTask=null;start(smartBuild(selT(),count),'smart')};
+$('smartBtn').onclick=()=>{curTask=null;start(smartBuild(topicsFor(subj,GR).T,GR<=2?8:15),'smart')};
 $('bookBtn').onclick=()=>{curTask=null;start(reviewBuild(count),'review')};
-$('unitBox').addEventListener('click',e=>{const b=e.target.closest('[data-unit]');if(b){curTask=null;start(subj==='math'?mUnitSet(+b.dataset.unit):cnUnitSet(+b.dataset.unit),'unit')}});
+$('unitBox').addEventListener('click',e=>{const b=e.target.closest('[data-unit]');if(b){curTask=null;start(subj==='math'?mUnitSet(+b.dataset.unit):cnUnitSet(+b.dataset.unit),'unit');return}const t=e.target.closest('[data-topic]');if(t){const T=topicsFor(subj,GR).T.find(x=>x.id===t.dataset.topic);if(T){curTask=null;start(build([T],0,10),'normal',0)}}});
 let EXK=null;
 $('examBox').addEventListener('click',e=>{const b=e.target.closest('[data-exam]');if(b){curTask=null;EXK=b.dataset.exam;start(buildExam(EXK),'exam')}});
 $('again').onclick=()=>{curTask=null;start(mode==='smart'?smartBuild(selT(),qs.length):build(selT(),runLevel,qs.length),mode==='smart'?'smart':'normal',runLevel)};

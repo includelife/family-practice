@@ -91,8 +91,9 @@ drop policy if exists "own state" on public.app_state;
 create policy "own state" on public.app_state for all to authenticated using (family_id = auth.uid()) with check (family_id = auth.uid());
 
 -- 排行榜：只返回昵称、年级、颜色、家庭昵称和积分，不返回任何账号信息
+-- 排行榜只排小朋友，不显示家庭昵称，也没有家庭榜（v0.16）
 create or replace function public.kid_board(period text default 'week', grade_filter int default null)
-returns table (rank bigint, nickname text, grade int, color text, family text, points bigint, days bigint, mine boolean)
+returns table (rank bigint, nickname text, grade int, color text, points bigint, days bigint, mine boolean)
 language sql stable security definer set search_path = public as $$
   with s as (
     select p.kid_id, sum(p.pts)::bigint as pts, count(distinct (p.created_at at time zone 'UTC')::date)::bigint as days
@@ -100,35 +101,16 @@ language sql stable security definer set search_path = public as $$
     where period = 'all' or p.created_at >= date_trunc('week', now())
     group by p.kid_id
   )
-  select rank() over (order by s.pts desc), k.nickname, k.grade, k.color, f.nickname, s.pts, s.days, k.family_id = auth.uid()
+  select rank() over (order by s.pts desc), k.nickname, k.grade, k.color, s.pts, s.days, k.family_id = auth.uid()
   from s
   join public.kids k on k.id = s.kid_id
-  join public.profiles f on f.id = k.family_id
   where k.on_board and (grade_filter is null or k.grade = grade_filter)
   order by s.pts desc
   limit 100;
 $$;
 
-create or replace function public.family_board(period text default 'week')
-returns table (rank bigint, family text, kids bigint, points bigint, mine boolean)
-language sql stable security definer set search_path = public as $$
-  with s as (
-    select p.family_id, sum(p.pts)::bigint as pts, count(distinct p.kid_id)::bigint as kids
-    from public.points p
-    join public.kids k on k.id = p.kid_id and k.on_board
-    where period = 'all' or p.created_at >= date_trunc('week', now())
-    group by p.family_id
-  )
-  select rank() over (order by s.pts desc), f.nickname, s.kids, s.pts, s.family_id = auth.uid()
-  from s join public.profiles f on f.id = s.family_id
-  order by s.pts desc
-  limit 100;
-$$;
-
 revoke all on function public.kid_board(text, int) from public, anon;
-revoke all on function public.family_board(text) from public, anon;
 grant execute on function public.kid_board(text, int) to authenticated;
-grant execute on function public.family_board(text) to authenticated;
 
 -- 注销账号：删除自己的登录账号，家庭的所有数据会跟着删除（v0.13 新增）
 create or replace function public.delete_me() returns void
