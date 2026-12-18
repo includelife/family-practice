@@ -8,8 +8,8 @@ const stop = html.indexOf('/* ---------- 数据：孩子档案');
 if (start < 0 || stop < 0) { console.error('找不到题库代码'); process.exit(1); }
 const code = html.slice(start + '<script>\n{'.length, stop);
 const N = +process.argv[2] || 500;
-const run = new Function(code + '; return { SUBJ, setGR, ic, NUNITS, mUnitSet, CNU, cnUnitSet, EXAMS, buildExam };');
-const { SUBJ, setGR, ic, NUNITS, mUnitSet, CNU, cnUnitSet, EXAMS, buildExam } = run();
+const run = new Function(code + '; return { SUBJ, setGR, ic, NUNITS, mUnitSet, CNU, cnUnitSet, EXAMS, buildExam, genExam, setSubj: x => { subj = x; } };');
+const { SUBJ, setGR, ic, NUNITS, mUnitSet, CNU, cnUnitSet, EXAMS, buildExam, genExam, setSubj } = run();
 const CH = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'app', 'chars.json'), 'utf8'));
 let bad = 0, total = 0, G = 4;
 const fail = (msg, k, t, L, q) => { bad++; if (bad <= 30) console.log(`✗ ${msg} [${k}/${t.id}/年级${G}/难度${L}]`, JSON.stringify({ q: q.q, a: q.a, opts: q.opts }).slice(0, 200)); };
@@ -59,6 +59,13 @@ for (const k in EXAMS) for (let i = 0; i < reps; i++) { let S; try { S = buildEx
   const want = EXAMS[k].sec.reduce((a, s) => a + s[2], 0), pts = S.reduce((a, q) => a + q.pts, 0);
   if (S.length !== want || pts !== 100) { bad++; if (bad <= 40) console.log(`✗ ${k} 题数 ${S.length}/${want}，总分 ${pts}`); }
   S.forEach(q => chk(q, k)); }
+// 每个科目、每个年级的综合测试：题数对、总分 100、拼写题已改成选择题
+for (const sj of Object.keys(SUBJ)) for (let g = 0; g <= 8; g++) for (let i = 0; i < 5; i++) {
+  setGR(g); setSubj(sj); let S; try { S = genExam(); } catch (e) { bad++; console.log('✗ 综合测试出错', sj, g, e.message); break; }
+  const pts = S.reduce((a, q) => a + q.pts, 0), want = g <= 2 ? 10 : 20;
+  if (S.length !== want || Math.round(pts) !== 100) { bad++; if (bad <= 40) console.log(`✗ 综合测试 ${sj} ${g}年级 题数 ${S.length}/${want} 总分 ${pts}`); }
+  S.forEach(q => { if (q.t === 'type') { bad++; console.log('✗ 测试里还有拼写题', sj, g); } chk(q, `综合测试 ${sj}/${g}`); });
+}
 // 写字表里的每个字都要有笔画数据
 for (const U of CNU) for (const x of U.xz) if (!CH[x[0]]) { bad++; console.log('✗ 缺笔画数据', x[0]); }
 console.log(`检查了 ${total} 道题，发现 ${bad} 个问题。`);
