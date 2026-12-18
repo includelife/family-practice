@@ -8,21 +8,24 @@ const stop = html.indexOf('/* ---------- 数据：孩子档案');
 if (start < 0 || stop < 0) { console.error('找不到题库代码'); process.exit(1); }
 const code = html.slice(start + '<script>\n{'.length, stop);
 const N = +process.argv[2] || 500;
-const run = new Function(code + '; return { SUBJ, setGR, ic, NUNITS, mUnitSet, CNU, cnUnitSet, EXAMS, buildExam, genExam, setSubj: x => { subj = x; } };');
-const { SUBJ, setGR, ic, NUNITS, mUnitSet, CNU, cnUnitSet, EXAMS, buildExam, genExam, setSubj } = run();
+const run = new Function(code + '; return { SUBJ, setGR, ic, NUNITS, mUnitSet, CNU, cnUnitSet, EXAMS, buildExam, genExam, setSem, MSEM, unitsFor, semExam, setSubj: x => { subj = x; } };');
+const { SUBJ, setGR, ic, NUNITS, mUnitSet, CNU, cnUnitSet, EXAMS, buildExam, genExam, setSem, MSEM, unitsFor, semExam, setSubj } = run();
+const NUM = /^(-?\d{1,9}(\.\d{1,4})?|\d{1,4}\/\d{1,4})$/;
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+const numBad = q => { if (!NUM.test(q.a)) return '数字答案格式不对'; if (q.a.includes('/')) { const [n, d] = q.a.split('/').map(Number); if (gcd(n, d) !== 1 || d === 1) return '分数不是最简'; } for (const ch of ['.', '/', '-']) if (q.a.includes(ch) && !(q.kb || []).includes(ch)) return '键盘缺少 ' + ch; return ''; };
 const CH = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'app', 'chars.json'), 'utf8'));
 let bad = 0, total = 0, G = 4;
 const fail = (msg, k, t, L, q) => { bad++; if (bad <= 30) console.log(`✗ ${msg} [${k}/${t.id}/年级${G}/难度${L}]`, JSON.stringify({ q: q.q, a: q.a, opts: q.opts }).slice(0, 200)); };
 for (const k in SUBJ) for (const t of SUBJ[k].t) for (G of t.g) for (const L of [1, 2, 3]) for (let i = 0; i < N; i++) {
   let q;
-  setGR(G);
+  setGR(G); if (t.s) setSem(t.s);
   try { q = t.gen(L); } catch (e) { bad++; console.log(`✗ 出题出错 [${k}/${t.id}/难度${L}]`, e.message); break; }
   total++;
   const text = (q.ex || '') + q.q + q.a + (q.opts || []).join();
   if (/undefined|NaN/.test(text)) fail('含 undefined/NaN', k, t, L, q);
   if (!q.ex && q.t !== 'write') fail('缺少讲解', k, t, L, q);
   if (q.t === 'num') {
-    if (!/^\d{1,3}$/.test(q.a)) fail('数字答案格式不对', k, t, L, q);
+    { const m = numBad(q); if (m) fail(m, k, t, L, q); }
     const m = q.q.replace(/<[^>]+>/g, '').match(/^([\d +−×()]+)= $/);
     if (m && eval(m[1].replace(/−/g, '-').replace(/×/g, '*')) != +q.a) fail('算式答案错误', k, t, L, q);
   } else if (q.t === 'choice') {
@@ -41,7 +44,7 @@ for (const k in SUBJ) for (const t of SUBJ[k].t) for (G of t.g) for (const L of 
   else fail('未知题型 ' + q.t, k, t, L, q);
 }
 // 单元同步练和期中、期末测试
-setGR(4);
+setGR(4); setSem(1);
 const chk = (q, where) => {
   total++;
   const t = q.q + q.a + (q.ex || '') + (q.opts || []).join();
@@ -50,7 +53,7 @@ const chk = (q, where) => {
   if (!q.ex && q.t !== 'write') bad1('缺少讲解');
   if (q.t === 'choice' && (!q.opts.includes(q.a) || q.opts.length < 2 || new Set(q.opts).size !== q.opts.length)) bad1('选项不对');
   if (q.t === 'write' && !CH[q.a]) bad1('写字题缺笔画数据 ' + q.a);
-  if (q.t === 'num' && !/^\d{1,3}$/.test(q.a)) bad1('数字答案格式不对');
+  if (q.t === 'num') { const m = numBad(q); if (m) bad1(m); }
 };
 const reps = Math.max(20, N / 10);
 for (let u = 0; u < NUNITS.length; u++) for (let i = 0; i < reps; i++) { let S; try { S = mUnitSet(u); } catch (e) { bad++; console.log('✗ 数学单元出错', u + 1, e.message); break; } if (S.length !== 14) { bad++; console.log('✗ 数学第' + (u + 1) + '单元题数', S.length); } S.forEach(q => { if (!q.lay) { bad++; } chk(q, '数学第' + (u + 1) + '单元'); }); }
@@ -59,6 +62,14 @@ for (const k in EXAMS) for (let i = 0; i < reps; i++) { let S; try { S = buildEx
   const want = EXAMS[k].sec.reduce((a, s) => a + s[2], 0), pts = S.reduce((a, q) => a + q.pts, 0);
   if (S.length !== want || pts !== 100) { bad++; if (bad <= 40) console.log(`✗ ${k} 题数 ${S.length}/${want}，总分 ${pts}`); }
   S.forEach(q => chk(q, k)); }
+// 一至六年级每个学期的单元练和期中、期末
+for (const key in MSEM) { const [g, sm] = key.split('-').map(Number); setGR(g); setSem(sm); setSubj('math'); const UL = unitsFor(g, sm);
+  for (let u = 0; u < UL.length; u++) for (let i = 0; i < reps; i++) { let S; try { S = mUnitSet(u, UL); } catch (e) { bad++; console.log('✗ 学期单元出错', key, UL[u][0], e.message); break; } if (S.length < 10) { bad++; console.log('✗ 学期单元题太少', key, UL[u][0], S.length); } S.forEach(q => chk(q, key + ' ' + UL[u][0])); }
+  if (g === 4 && sm === 1) continue;
+  for (const fin of [false, true]) for (let i = 0; i < reps; i++) { let S; try { S = semExam(fin); } catch (e) { bad++; console.log('✗ 学期测试出错', key, fin, e.message); break; }
+    const pts = S.reduce((a, q) => a + q.pts, 0); if (S.length < 30 || pts !== 100) { bad++; if (bad <= 40) console.log(`✗ ${key} ${fin ? '期末' : '期中'} 题数 ${S.length} 总分 ${pts}`); }
+    S.forEach(q => chk(q, key + (fin ? '期末' : '期中'))); } }
+setSem(1);
 // 每个科目、每个年级的综合测试：题数对、总分 100、拼写题已改成选择题
 for (const sj of Object.keys(SUBJ)) for (let g = 0; g <= 8; g++) for (let i = 0; i < 5; i++) {
   setGR(g); setSubj(sj); let S; try { S = genExam(); } catch (e) { bad++; console.log('✗ 综合测试出错', sj, g, e.message); break; }
