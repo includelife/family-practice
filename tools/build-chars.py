@@ -9,7 +9,7 @@ old = json.load(open(os.path.join(here, '..', 'app', 'chars.json'), encoding='ut
 need = set(old)
 # 写字题用到的字：W('字',...) 和写字表数据 XZB
 need |= set(re.findall(r"W\('(.)'", html))
-for m in re.findall(r"XZ\(`([^`]*)`\)", html):
+for m in re.findall(r"XZ\(`([^`]*)`\)", html) + re.findall(r"CU\('[^']*','[^']*',\s*`([^`]*)`", html):
     for line in m.split('|'):
         if line.strip(): need.add(line.strip()[0])
 out, miss = {}, []

@@ -8,8 +8,8 @@ const stop = html.indexOf('/* ---------- 数据：孩子档案');
 if (start < 0 || stop < 0) { console.error('找不到题库代码'); process.exit(1); }
 const code = html.slice(start + '<script>\n{'.length, stop);
 const N = +process.argv[2] || 500;
-const run = new Function(code + '; return { SUBJ, setGR, ic, NUNITS, mUnitSet, CNU, cnUnitSet, EXAMS, buildExam, genExam, setSem, MSEM, unitsFor, semExam, setSubj: x => { subj = x; } };');
-const { SUBJ, setGR, ic, NUNITS, mUnitSet, CNU, cnUnitSet, EXAMS, buildExam, genExam, setSem, MSEM, unitsFor, semExam, setSubj } = run();
+const run = new Function(code + '; return { SUBJ, setGR, ic, NUNITS, mUnitSet, CNU, cnUnitSet, EXAMS, buildExam, genExam, setSem, MSEM, unitsFor, semExam, CSEM, cunitsFor, cnSemExam, setStd, setSubj: x => { subj = x; } };');
+const { SUBJ, setGR, ic, NUNITS, mUnitSet, CNU, cnUnitSet, EXAMS, buildExam, genExam, setSem, MSEM, unitsFor, semExam, CSEM, cunitsFor, cnSemExam, setStd, setSubj } = run();
 const NUM = /^(-?\d{1,9}(\.\d{1,4})?|\d{1,4}\/\d{1,4})$/;
 const gcd = (a, b) => b ? gcd(b, a % b) : a;
 const numBad = q => { if (!NUM.test(q.a)) return '数字答案格式不对'; if (q.a.includes('/')) { const [n, d] = q.a.split('/').map(Number); if (gcd(n, d) !== 1 || d === 1) return '分数不是最简'; } for (const ch of ['.', '/', '-']) if (q.a.includes(ch) && !(q.kb || []).includes(ch)) return '键盘缺少 ' + ch; return ''; };
@@ -69,6 +69,13 @@ for (const key in MSEM) { const [g, sm] = key.split('-').map(Number); setGR(g); 
   for (const fin of [false, true]) for (let i = 0; i < reps; i++) { let S; try { S = semExam(fin); } catch (e) { bad++; console.log('✗ 学期测试出错', key, fin, e.message); break; }
     const pts = S.reduce((a, q) => a + q.pts, 0); if (S.length < 30 || pts !== 100) { bad++; if (bad <= 40) console.log(`✗ ${key} ${fin ? '期末' : '期中'} 题数 ${S.length} 总分 ${pts}`); }
     S.forEach(q => chk(q, key + (fin ? '期末' : '期中'))); } }
+// 语文一至六年级每个学期
+for (const key in CSEM) { const [g, sm] = key.split('-').map(Number); setGR(g); setSem(sm); setSubj('cn'); const UL = cunitsFor(g, sm);
+  UL.forEach(U => { if (!U.rd || U.rd[1].length < 3) { bad++; console.log('✗ 阅读题不足', key, U.name); } U.xz.forEach(x => { if (x[2].split(' ').length !== [...x[1]].length) { bad++; console.log('✗ 拼音音节数不对', key, x[1], x[2]); } }); (U.gs || []).forEach(P => P[2].forEach(l => { if (/[，。]/.test(l)) { bad++; console.log('✗ 古诗句含标点', P[0]); } })); });
+  for (let u = 0; u < UL.length; u++) for (let i = 0; i < reps; i++) { let S; try { S = cnUnitSet(u, UL); } catch (e) { bad++; console.log('✗ 语文学期单元出错', key, UL[u].name, e.message); break; } if (S.length !== 14) { bad++; console.log('✗ 语文学期单元题数', key, UL[u].name, S.length); } S.forEach(q => chk(q, key + ' ' + UL[u].name)); }
+  for (const fin of [false, true]) for (let i = 0; i < reps; i++) { let S; try { S = cnSemExam(fin); } catch (e) { bad++; console.log('✗ 语文学期测试出错', key, e.message); break; }
+    const pts = S.reduce((a, q) => a + q.pts, 0); if (S.length < 33 || pts !== 100) { bad++; if (bad <= 40) console.log(`✗ 语文 ${key} ${fin ? '期末' : '期中'} 题数 ${S.length} 总分 ${pts}`); }
+    S.forEach(q => chk(q, key + (fin ? '语文期末' : '语文期中'))); } }
 setSem(1);
 // 每个科目、每个年级的综合测试：题数对、总分 100、拼写题已改成选择题
 for (const sj of Object.keys(SUBJ)) for (let g = 0; g <= 8; g++) for (let i = 0; i < 5; i++) {
@@ -77,6 +84,12 @@ for (const sj of Object.keys(SUBJ)) for (let g = 0; g <= 8; g++) for (let i = 0;
   if (S.length !== want || Math.round(pts) !== 100) { bad++; if (bad <= 40) console.log(`✗ 综合测试 ${sj} ${g}年级 题数 ${S.length}/${want} 总分 ${pts}`); }
   S.forEach(q => { if (q.t === 'type') { bad++; console.log('✗ 测试里还有拼写题', sj, g); } chk(q, `综合测试 ${sj}/${g}`); });
 }
+// 美国学校英语、法国学校法语的综合测试
+for (const [sj, sd] of [['en', 'us'], ['fr', 'fr']]) for (let g = 1; g <= 8; g++) for (let i = 0; i < 5; i++) {
+  setGR(g); setSubj(sj); setStd(sj, sd); let S; try { S = genExam(); } catch (e) { bad++; console.log('✗ 标准测试出错', sj, g, e.message); break; }
+  const pts = S.reduce((a, q) => a + q.pts, 0), want = g <= 2 ? 10 : 20;
+  if (S.length !== want || Math.round(pts) !== 100) { bad++; if (bad <= 40) console.log(`✗ ${sd} ${sj} ${g}年级 题数 ${S.length}/${want} 总分 ${pts}`); }
+  S.forEach(q => chk(q, `${sd}/${g}`)); setStd(sj, 'cn'); }
 // 写字表里的每个字都要有笔画数据
 for (const U of CNU) for (const x of U.xz) if (!CH[x[0]]) { bad++; console.log('✗ 缺笔画数据', x[0]); }
 console.log(`检查了 ${total} 道题，发现 ${bad} 个问题。`);
