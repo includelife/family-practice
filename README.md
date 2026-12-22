@@ -34,6 +34,7 @@ app/                 网页应用本体（静态文件，直接部署）
   index.html         应用（界面、题库、出题与批改逻辑）
   hw.js              Hanzi Writer 3.7.3，手写汉字批改
   chars.json         730 个汉字的笔画数据（各年级写字表）
+  privacy.html       隐私说明
   config.js          账号和排行榜的连接配置（留空则不启用）
   vendor/supabase.js supabase-js 2.119.2，开通账号后才加载
   sw.js              离线缓存（Service Worker）

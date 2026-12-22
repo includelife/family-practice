@@ -1,6 +1,6 @@
-const C='tiantian-xuetang-v24';
-const A=['./','index.html','hw.js','chars.json','config.js','vendor/supabase.js','manifest.json','icon-192.png','icon-512.png','fonts/wenkai.css'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)));self.skipWaiting()});
+const C='tiantian-xuetang-v25';
+const A=['./','index.html','hw.js','chars.json','config.js','privacy.html','vendor/supabase.js','manifest.json','icon-192.png','icon-512.png','fonts/wenkai.css'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;

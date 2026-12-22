@@ -37,7 +37,7 @@
 2. 左侧 **Authentication** → **URL Configuration**：
    - **Site URL** 填：`https://includelife.github.io/family-practice/`
    - **Redirect URLs** 点 **Add URL**，同样填这个网址，保存。
-3. （可选）免费套餐自带的发信服务每小时只能发很少几封邮件。家长多了以后，在 **Project Settings** → **Authentication** → **SMTP Settings** 里接入自己的邮箱服务。
+3. **邀请其他家长之前必须处理**：Supabase 自带的发信服务只给项目团队成员的邮箱发信，而且每小时只有 2 封。没有接入自己的 SMTP 时，其他家长收不到确认邮件；测试期间可以先关掉 **Confirm email**（找回密码仍然需要 SMTP）。家长多了以后，在 **Project Settings** → **Authentication** → **SMTP Settings** 里接入自己的邮箱服务。
 
 ## 4. 把连接信息填进网页
 

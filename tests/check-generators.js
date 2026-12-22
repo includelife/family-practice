@@ -11,6 +11,10 @@ const N = +process.argv[2] || 500;
 const run = new Function(code + '; return { SUBJ, setGR, ic, NUNITS, mUnitSet, CNU, cnUnitSet, EXAMS, buildExam, genExam, setSem, MSEM, unitsFor, semExam, CSEM, cunitsFor, cnSemExam, setStd, setSubj: x => { subj = x; } };');
 const { SUBJ, setGR, ic, NUNITS, mUnitSet, CNU, cnUnitSet, EXAMS, buildExam, genExam, setSem, MSEM, unitsFor, semExam, CSEM, cunitsFor, cnSemExam, setStd, setSubj } = run();
 const NUM = /^(-?\d{1,9}(\.\d{1,4})?|\d{1,4}\/\d{1,4})$/;
+// 内容检查：不雅词、选项里不能有第二个正确答案、判断题对错要均衡
+const RUDE = /\b(cum|cums|fuck\w*|shit\w*|ass|tit|tits|dick|cock|piss|slut|whore|bitch|bastard|damn|hell|sex|porn|crap|fag|con|pute|merde|cul|bite)\b|操你|傻逼/i;
+const judge = { '√': 0, '×': 0 };
+const rude = q => { const m = RUDE.exec([q.q, q.a, ...(q.opts || []), q.ex].join(' ').replace(/<[^>]+>/g, ' ')); return m ? '出现不合适的词 ' + m[0] : ''; };
 const gcd = (a, b) => b ? gcd(b, a % b) : a;
 const numBad = q => { if (!NUM.test(q.a)) return '数字答案格式不对'; if (q.a.includes('/')) { const [n, d] = q.a.split('/').map(Number); if (gcd(n, d) !== 1 || d === 1) return '分数不是最简'; } for (const ch of ['.', '/', '-']) if (q.a.includes(ch) && !(q.kb || []).includes(ch)) return '键盘缺少 ' + ch; return ''; };
 const CH = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'app', 'chars.json'), 'utf8'));
@@ -20,6 +24,7 @@ for (const k in SUBJ) for (const t of SUBJ[k].t) for (G of t.g) for (const L of 
   let q;
   setGR(G); if (t.s) setSem(t.s);
   try { q = t.gen(L); } catch (e) { bad++; console.log(`✗ 出题出错 [${k}/${t.id}/难度${L}]`, e.message); break; }
+  { const m = rude(q); if (m) fail(m, k, t, L, q); }
   total++;
   const text = (q.ex || '') + q.q + q.a + (q.opts || []).join();
   if (/undefined|NaN/.test(text)) fail('含 undefined/NaN', k, t, L, q);
@@ -51,6 +56,8 @@ const chk = (q, where) => {
   const bad1 = m => { bad++; if (bad <= 40) console.log('✗ ' + where + ' ' + m, String(q.q).replace(/<[^>]+>/g, ' ').slice(0, 90), '|', q.a); };
   if (/undefined|NaN|null/.test(t)) bad1('含 undefined/NaN');
   if (!q.ex && q.t !== 'write') bad1('缺少讲解');
+  { const m = rude(q); if (m) bad1(m); }
+  if (q.a in judge) judge[q.a]++;
   if (q.t === 'choice' && (!q.opts.includes(q.a) || q.opts.length < 2 || new Set(q.opts).size !== q.opts.length)) bad1('选项不对');
   if (q.t === 'write' && !CH[q.a]) bad1('写字题缺笔画数据 ' + q.a);
   if (q.t === 'num') { const m = numBad(q); if (m) bad1(m); }
@@ -92,5 +99,6 @@ for (const [sj, sd] of [['en', 'us'], ['fr', 'fr']]) for (let g = 1; g <= 8; g++
   S.forEach(q => chk(q, `${sd}/${g}`)); setStd(sj, 'cn'); }
 // 写字表里的每个字都要有笔画数据
 for (const U of CNU) for (const x of U.xz) if (!CH[x[0]]) { bad++; console.log('✗ 缺笔画数据', x[0]); }
+{ const n = judge['√'] + judge['×'], r = judge['√'] / n; console.log(`判断题 ${n} 道，答案是√的占 ${(r * 100).toFixed(0)}%`); if (r < .4 || r > .6) { bad++; console.log('✗ 判断题对错不均衡'); } }
 console.log(`检查了 ${total} 道题，发现 ${bad} 个问题。`);
 process.exit(bad ? 1 : 0);

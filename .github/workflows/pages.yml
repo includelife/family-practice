@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: 22
       - name: Check question bank
-        run: node tests/check-generators.js
+        run: node tests/check-generators.js && node tests/check-merge.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
