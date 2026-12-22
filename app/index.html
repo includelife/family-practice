@@ -92,7 +92,7 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
   <h2 style="font-size:34px;margin-top:4px">谁来学习？</h2>
   <div class="kids" id="kids"></div>
   <div id="addKid"></div>
-  <button class="plink" id="toParent1">家长中心：每日任务、学习统计、账号和数据</button>
+  <button class="plink" id="toParent1">家长中心</button>
 </section>
 
 <style>
@@ -121,12 +121,13 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
   <div class="hello"><div id="kidAv"></div><div style="flex:1"><h2 id="kidHi"></h2><p id="kidDate"></p></div></div>
   <div class="ptsbox" id="kidPts"></div><div id="kidTrial"></div>
   <div class="prog"><i id="kidProg"></i></div><p class="note" id="kidProgT" style="margin:0"></p>
-  <h2>今天的任务 <small style="font:15px system-ui;color:var(--soft)">家长布置的</small></h2>
+  <div id="runBox"></div>
+  <h2>今天的任务</h2>
   <div class="tasks" id="kidTasks"></div>
   <h2>自己练</h2>
-  <div class="smart" style="margin-top:0"><div><h3>去练习</h3><p>智能练习、按单元练、期中期末测试，都在这里。</p></div><button class="big" id="freeBtn">去练习</button></div>
-  <div class="form"><b style="font-size:19px">我还完成了一件事：</b><div class="chips" id="ownChips" style="margin-top:10px"></div>
-    <div class="row"><input type="text" id="ownIn" placeholder="也可以自己写，比如：读了一本绘本" maxlength="30" style="flex:1;font-size:18px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);-webkit-user-select:text;user-select:text"><button class="pill" id="ownAdd">打卡</button></div></div>
+  <div class="smart" style="margin-top:0"><p style="flex:1;margin:0">选科目、选单元，或者做一次测试</p><button class="big" id="freeBtn">去练习</button></div>
+  <details class="diy"><summary>我还做了别的事（阅读、运动……）</summary><div style="margin-top:6px"><div class="chips" id="ownChips" style="margin-top:10px"></div>
+    <div class="row"><input type="text" id="ownIn" placeholder="也可以自己写，比如：读了一本绘本" maxlength="30" style="flex:1;font-size:18px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);-webkit-user-select:text;user-select:text"><button class="pill" id="ownAdd">打卡</button></div></div></details>
   <div id="kidCheer"></div>
   <h2>今天做过的事</h2>
   <div class="loglist" id="kidLog"></div>
@@ -159,7 +160,7 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
 </style>
 <section id="parent" class="sec hide">
   <h2 style="font-size:34px;margin-top:4px">家长中心</h2>
-  <div class="ptabs" id="pTabs"></div>
+  <div class="ptabs" id="pTabs"></div><div id="pWarn"></div>
   <div class="tabs" id="pKids"></div>
   <div id="pBody"></div>
 </section>
@@ -202,6 +203,8 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
 .mycard{background:linear-gradient(135deg,#ffd23f,#ffb000);color:#14213d;border-radius:20px;padding:14px 18px;margin:10px 0;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .mycard .big2{font-size:34px;font-weight:800;line-height:1}.mycard small{display:block;font-size:14px}
 .smart .big.xbtn{background:#fff;color:#14213d;box-shadow:0 5px 0 rgba(0,0,0,.55);border:2px solid #fff}.smart .big.xbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.55)}
+.progl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;margin:6px 0}.progl select{font:inherit;font-weight:600;font-size:17px;min-height:46px;max-width:100%;padding:6px 10px;border-radius:12px;border:2px solid #14213d;background:#fff;color:#14213d}.mst{font-weight:700}
+.wr details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:10px}.wr details summary::after{content:'看答案 ▾';flex:none;color:var(--soft);font-size:14px}.wr details[open] summary::after{content:'收起 ▴'}.wr+.wr{margin-top:8px}.ulist{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.ulist div{flex:1}
 .semsw{margin:6px 0 10px;gap:8px}.semsw .pill{background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.5)}.semsw .pill.on{background:#fff;color:#0b5c45}
 .pad .xk{grid-column:span 1;font-size:17px;background:var(--keybg);color:var(--ink)}
 .tbl{border-collapse:collapse;margin:8px 0;font-size:18px}.tbl th,.tbl td{border:2px solid var(--line);padding:6px 12px;text-align:center}.tbl th{background:var(--card)}
@@ -220,9 +223,8 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
   <button class="pill hide" id="homeBack">返回首页</button><div id="homeTrial"></div>
   <h2 style="margin-top:4px">去练习 · 先选科目</h2>
   <div class="subjs" id="subjs"></div>
-  <div class="howto">三种练法用的是<b>同一个题库</b>，题目每次随机生成，不同练法之间可能出现相似的题。不管在哪里做错，都会放进同一个错题本。<br>不知道练什么，就做 ① 智能练习。</div>
   <div class="smart mode1">
-    <div><h3>① 智能练习 <span class="recb">推荐每天做</span></h3><p id="smartInfo"></p></div>
+    <div style="flex:1 1 260px"><h3>智能练习 <span class="recb">推荐每天做</span></h3><div id="progBox"></div><p id="smartInfo"></p></div>
     <button class="big" id="smartBtn">开始</button>
     <button class="mini" id="bookBtn"></button>
   </div>
@@ -239,7 +241,7 @@ main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
   <p class="note" id="cNote"></p>
   <div class="row" style="margin-top:16px"><button class="big" id="start">开始答题</button><span id="warn" class="note"></span></div>
   </details>
-  <p class="note" style="margin-top:20px">答错的题会进错题本，在 1 天、3 天、7 天后再次出现，连续答对 3 次就“毕业”。</p>
+  <p class="note" style="margin-top:20px">答错的题会进错题本，隔 1 天、3 天、7 天换成同类题再练，都答对就毕业。</p>
 </section>
 
 <style>
@@ -1287,7 +1289,7 @@ G2U.push({id:'tuili',g:[4],name:'数学广角·推理',sub:'根据线索判断�
 function unitSet(u){
   const [n,TP]=UNITS[u],out=[],seen=new Set();
   for(const [tier,cnt] of [[1,6],[2,5],[3,3]]){const c=TP.filter(x=>x[0]===tier);let g=0,k=0;
-    while(k<cnt&&g++<300){const x=c[g%c.length],q=x[2](tier);const key=q.q+(q.fig||'')+q.a;if(seen.has(key))continue;seen.add(key);q.lay=LAY[tier];if(x[1])q.yc=true;q.topic=`第${u+1}单元 ${n}`;q.tid='u'+(u+1);q.subj='math';out.push(q);k++}}
+    while(k<cnt&&g++<300){const x=c[g%c.length],q=x[2](tier);const key=q.q+(q.fig||'')+q.a;if(seen.has(key)||g<60&&isRecent(q))continue;seen.add(key);q.lay=LAY[tier];if(x[1])q.yc=true;q.topic=`第${u+1}单元 ${n}`;q.tid='u'+(u+1);q.subj='math';out.push(q);k++}}
   return out;
 }
 
@@ -2076,11 +2078,12 @@ function cnUnitQ(u,k,L,UL){UL=UL||CNU;const U=UL[u];let q;if(k==='gs'&&!(U.gs&&U
 const CN_T=[['xz',1],['py',1],['xzi',1],['xz',1],['dyz',2],['cy',2],['kw',2],['jz',2],['gs',2],['seq',2],['zd',2],['rd',3],['kw',3]];
 const G2CNU=CNU.map((U,u)=>({id:'cu'+(u+1),g:[4],name:U.name,sub:U.les,gen(L){
   const ks=CN_T.filter(x=>L===1?x[1]===1:L===2?x[1]<=2:x[1]>=2).map(x=>x[0]);const q=cnUnitQ(u,pick(ks),L);delete q.topic;delete q.tid;delete q.subj;return q}}));
+let isRecent=()=>false; // 最近做过的题先不出，后面会换成真正的检查
 function cnUnitSet(u,UL){UL=UL||CNU;const out=[],seen=new Set(),U=UL[u];
   const plan=UL===CNU?[['xz',1],['xz',1],['py',1],['py',1],['xzi',1],['xzi',1],['dyz',2],['cy',2],['cy',2],['kw',2],['jz',2],['rd',3,0],['rd',3,1],['kw',3]]
     :[['xz',1],['xz',1],['py',1],['py',1],['xzi',1],['dyz',2],['cy',2],['cy',2],['kw',1],['kw',2],['gs',2],['rd',3,0],['rd',3,1],['rd',3,2]];
   if(UL===CNU&&U.gs)plan[9]=['gs',2];
-  for(const [k,L,i] of plan){let q,g=0;do{q=k==='rd'?CK.rd(U,L,i):cnUnitQ(u,k,k==='xz'?2:L,UL);g++}while(seen.has(q.q+q.a)&&g<30);seen.add(q.q+q.a);
+  for(const [k,L,i] of plan){let q,g=0;do{q=k==='rd'?CK.rd(U,L,i):cnUnitQ(u,k,k==='xz'?2:L,UL);g++}while((seen.has(q.q+q.a)||g<12&&isRecent(q))&&g<30);seen.add(q.q+q.a);
     if(k==='rd'){q.lay='拓展探究';q.topic=U.name;q.tid=UL===CNU?'cu'+(u+1):`c${GR}${SEM}u${u+1}`;q.subj='cn'}if(L===3)q.lay='拓展探究';out.push(q)}
   return out}
 
@@ -2986,7 +2989,7 @@ CHN.unshift(...CSEMT,...G2CNU);
 function mUnitSet(u,UL){
   UL=UL||NUNITS;const [n,TP]=UL[u],out=[],seen=new Set(),tidp=UL===NUNITS?'n':`m${GR}${SEM}u`;
   for(const [tier,cnt] of [[1,6],[2,5],[3,3]]){let c=TP.filter(x=>x[0]===tier);if(!c.length)c=TP.filter(x=>Math.abs(x[0]-tier)===1);if(!c.length)c=TP;let g=0,k=0;
-    while(k<cnt&&g++<400){const x=c[g%c.length],q=x[2](tier);const key=q.q+(q.fig||'')+q.a;if(seen.has(key))continue;seen.add(key);q.lay=LAY[tier];if(x[1])q.yc=true;q.topic=UL===NUNITS?`第${u+1}单元 ${n}`:n;q.tid=tidp+(u+1);q.subj='math';out.push(q);k++}}
+    while(k<cnt&&g++<400){const x=c[g%c.length],q=x[2](tier);const key=q.q+(q.fig||'')+q.a;if(seen.has(key)||g<60&&isRecent(q))continue;seen.add(key);q.lay=LAY[tier];if(x[1])q.yc=true;q.topic=UL===NUNITS?`第${u+1}单元 ${n}`:n;q.tid=tidp+(u+1);q.subj='math';out.push(q);k++}}
   return out}
 
 for(const t of MATH)if(['len','ang','m1','m2','angc','angr','view','mfig','dap','pat','time','add','sub','mix'].includes(t.id))t.g=t.g.filter(x=>x!==4);
@@ -3292,8 +3295,661 @@ const FRFR=[
 ];
 
 ENG.push(...ENUS);FRA.push(...FRFR);
+/* ==========================================================
+   v0.22 扩充题库：科学、英语（美国标准）、法语（法国标准）每个内容补题；每行：难度|题目|答案|错误选项|讲解
+   ========================================================== */
+const MORE={
+sci:{
+plant1:`
+1|植物靠身体的哪个部分从土里吸水？|根|花;叶;果实|根长在土里，吸收水分和养料。
+1|向日葵的花盘里能结出什么？|葵花籽|土豆;苹果;花生|葵花籽就是向日葵的种子。
+1|下面哪个是我们吃的植物的根？|胡萝卜|白菜;苹果;玉米|胡萝卜长在土里，吃的是它膨大的根。
+2|小草没有人浇水也能活，它的水主要从哪里来？|雨水和土里的水|太阳;石头;风|下雨后水渗进土里，根能吸到。
+2|秋天，梧桐树的叶子会怎样？|变黄，落下来|变大;开花;变成果实|梧桐是落叶树，秋冬落叶，春天再长新叶。
+2|想让窗台上的花长得直，应该怎样做？|过几天把花盆转一转|一直不动;放进柜子;不浇水|植物会朝着有光的方向长，转一转就不会歪向一边。
+3|两盆一样的小苗，一盆浇水，一盆不浇水，其他都一样。这样做是想知道什么？|小苗生长需不需要水|小苗喜欢什么颜色;花盆好不好看;小苗有几片叶子|只有浇水这一件事不同，就能看出水有没有影响。
+3|松树和梧桐树在冬天有什么不同？|松树还是绿的，梧桐落叶了|都落叶了;都开花了;松树落叶，梧桐是绿的|松树是常绿树，梧桐是落叶树。`,
+ani1:`
+1|小鸟的身上长着什么？|羽毛|鳞片;硬壳;长毛|羽毛能保暖，也能帮助飞行。
+1|小鱼用什么在水里游？|鳍|翅膀;脚;耳朵|鱼摆动身体和鳍，就能前进和转弯。
+1|小猫走路没有声音，是因为脚底有什么？|软软的肉垫|铁钉;羽毛;硬壳|厚厚的肉垫让猫走路很轻。
+2|兔子的长耳朵有什么用？|听到远处的声音|用来飞;用来吃草;用来游泳|耳朵大，能早点发现危险。
+2|蜗牛爬过的地方会留下什么？|亮亮的黏液|小脚印;羽毛;种子|黏液让蜗牛爬得更顺，也保护身体。
+2|下面哪种动物是冷天也在外面活动，不冬眠的？|麻雀|青蛙;蛇;刺猬|麻雀不冬眠；青蛙、蛇、刺猬会冬眠。
+3|鸭子的脚趾之间有蹼，这有什么好处？|划水更有力|跑得更快;爬树更稳;抓虫子更准|蹼像小桨，能推开更多的水。
+3|怎样观察蚂蚁最喜欢吃什么？|在蚂蚁附近放几种食物，看它们搬哪一种|把蚂蚁关起来不给吃的;猜一猜;只放一种食物|放几种食物来比较，才能看出它更喜欢哪一种。`,
+mea1:`
+1|比一比两个小朋友谁高，应该怎样站？|都站在平地上，背靠背|一个站在凳子上;一个蹲着;离得远远的|起点一样，才能比出高矮。
+1|下面哪个最长？|一条马路|一支铅笔;一根筷子;一张床|马路比其他几样长得多。
+2|用手掌量桌子，爸爸量了 6 掌，我量了 9 掌。为什么不一样？|爸爸的手掌比我的长|桌子变长了;爸爸数错了;我的手掌更长|手掌越长，量的次数就越少。
+2|两根绳子都绕同一根柱子，红绳绕 3 圈，蓝绳绕 5 圈，哪根长？|蓝绳|红绳;一样长|同一根柱子，绕的圈数多，绳子就长。
+2|量一本书的宽，用哪个最合适？|直尺|体温计;水杯;闹钟|量长度用尺子。
+3|用同样的回形针量，铅笔长 7 个，橡皮长 3 个。铅笔比橡皮长几个回形针？|4 个|10 个;3 个;7 个|7−3=4（个）。
+3|量同一张桌子，用小木棒量了 10 次，用大木棒会量几次？|比 10 次少|比 10 次多;也是 10 次|每次量得越长，次数越少。
+3|小红量纸条时，方块之间留了空隙。她量出的方块数会怎样？|比实际少|比实际多;正好|有空隙，用的方块就少了，量得不准。`,
+earth2:`
+1|白天天空中最亮的是什么？|太阳|月亮;星星;路灯|太阳自己会发光，照亮大地。
+2|早上太阳在东边，我们的影子在哪边？|西边|东边;头顶上;没有影子|影子在背对太阳的一边。
+2|菜园里的土，如果有很多蚯蚓，说明什么？|土壤比较松软、有营养|土壤有毒;土里没有水;不能种菜|蚯蚓能让土变松，它的粪便也是养料。
+3|从早上到中午，一根竹竿的影子怎样变化？|慢慢变短|慢慢变长;一直不变|太阳越高，影子越短。`,
+mat2:`
+1|书本是用什么做的？|纸|玻璃;铁;布|书页是纸做的，纸主要用木材等植物纤维做成。
+2|装热水的杯子，哪种材料拿着最不烫手？|木头|铁;铝;铜|木头传热慢，金属传热快。
+2|窗户为什么常用玻璃做？|玻璃透明，能让光进来|玻璃很软;玻璃能吸水;玻璃很轻|玻璃透明又能挡风。
+3|想知道哪种布最不透水，应该怎样做实验？|往几块一样大的布上滴同样多的水，看哪块漏得少|只试一块布;每块布滴不同多的水;看颜色|其他条件一样，才能公平比较。`,
+mag2:`
+2|指南针不能放在什么旁边？|磁铁|木头;书本;橡皮|磁铁会影响指南针的指向。
+3|铁屑和沙子混在一起，怎样很快分开？|用磁铁吸|用水煮;用嘴吹;用手一粒粒挑|磁铁能吸铁屑，不吸沙子。
+3|小车上固定一块磁铁，不碰到小车就让它后退，应该怎样做？|用另一块磁铁的相同磁极靠近它|用木块靠近它;用相反的磁极靠近它;用纸靠近它|相同的磁极互相推开。`,
+body2:`
+1|我们用什么器官听声音？|耳朵|眼睛;鼻子;舌头|耳朵能听到声音。
+1|每天最少要刷几次牙？|2 次|不用刷;一周 1 次;一个月 1 次|早晚都要刷牙，睡前那次特别重要。
+2|吃完糖不刷牙，牙齿容易怎样？|长蛀牙|变长;变软;变多|口腔里的细菌利用糖产生酸，会损坏牙齿。
+2|闭着眼睛，用手摸一摸就知道东西是软是硬，用的是什么感觉？|触觉|听觉;味觉;嗅觉|皮肤能感觉到软硬、冷热。
+2|手被热水烫到，应该马上怎样？|用流动的凉水冲|涂酱油;用热毛巾捂;不管它|凉水冲一段时间能降温，再告诉大人。
+3|感冒鼻子不通气时，吃东西觉得没味道，为什么？|闻不到气味，味道就不明显|舌头坏了;食物变了;牙齿少了|我们尝味道时，鼻子也在帮忙。
+3|一分钟里，安静时数脉搏是 85 次，跑步后是 130 次。说明什么？|运动时心跳加快|运动时心跳变慢;跑步让人变矮;脉搏和运动没关系|运动时身体需要更多氧气，心跳就加快。
+3|为什么不能总是趴着写字？|会影响眼睛和脊柱的发育|字会变小;纸会变皱;笔会坏|坐姿不对，容易近视、驼背。`,
+reason2:`
+1|小明把冰块放在太阳下，过一会儿会看到什么？|冰块变成了水|冰块变大了;冰块变成石头;没有变化|冰遇热会融化成水。
+2|妈妈说“今天可能会下雨”。下面哪个是有用的线索？|天上乌云很多|今天是星期二;我穿了红衣服;小狗在睡觉|乌云多，常常会下雨。
+2|小刚连续三天看到同一棵树下有很多鸟粪。最合理的猜想是什么？|树上可能有鸟窝或常有鸟停留|树会拉屎;地上在下雨;有人倒垃圾|证据和鸟有关，猜想也应该和鸟有关。
+2|比较两辆玩具车谁跑得快，应该怎样做？|从同一条起跑线同时出发|一辆先出发;一辆走上坡;随便跑|条件一样，比赛才公平。
+3|小华说：“我种的豆子发芽了，因为我每天对它唱歌。”怎样检查他说得对不对？|再种一盆，不唱歌，其他都一样|多唱几首歌;换一首歌;直接相信他|只改变唱歌这一个条件，才知道有没有关系。
+3|三个杯子里分别是糖水、盐水和清水，都是透明的。老师说不能尝。下面哪种说法对？|光看颜色分不出来|看颜色就能分出来;盐水一定是白色的;糖水一定是黄色的|溶解后的糖水和盐水都是无色透明的。
+3|所有的鸟都有羽毛。企鹅是鸟。可以知道什么？|企鹅有羽毛|企鹅会飞;企鹅是鱼;有羽毛的都会飞|企鹅是鸟，所以也有羽毛；但它不会飞。
+3|实验做了一次，结果和同学的不一样，应该怎样做？|再做几次，检查步骤|改成和同学一样的;不做了;随便写一个|多做几次，结果才可靠。`,
+water3:`
+1|水的三种样子是冰、水和什么？|水蒸气|油;牛奶;沙子|水有固态（冰）、液态（水）、气态（水蒸气）。
+2|冰棍周围冒的“白气”是什么？|空气中的水蒸气遇冷变成的小水滴|冰棍里的烟;白糖;灰尘|水蒸气是看不见的，看得见的白气是小水滴。
+2|一杯盐水放在太阳下，水全部干了，杯底会留下什么？|盐|糖;什么也没有;沙子|水蒸发走了，盐留了下来。
+2|给气球打气后，气球变重了一点点，说明什么？|空气有质量|空气会发光;气球会长大;空气是固体|空气看不见，但是有质量。
+3|用力压封住口的注射器，里面的空气会怎样？|体积变小，松手又弹回来|变成水;完全不能压;变成固体|空气可以被压缩，水几乎不能被压缩。
+3|盐在水里不再溶解时，怎样能让它继续溶解？|再加一些水|再加一些盐;把水倒掉一半;放着不动|加水以后，能溶解更多的盐。`,
+life3:`
+1|小鸡是从哪里来的？|从鸡蛋里孵出来的|从土里长出来的;母鸡直接生下小鸡|鸡是卵生动物。
+1|凤仙花的种子种下后，最先长出来的是什么？|根|花;果实;叶|种子发芽时先长根，向下扎进土里。
+2|蚕宝宝长大的过程中要脱几次皮？|4 次|1 次;10 次;不脱皮|蚕的幼虫期一共蜕皮 4 次，每蜕一次就长大一龄。
+2|花的哪个部分最后会发育成果实？|雌蕊的子房|花瓣;萼片;雄蕊|授粉以后，子房慢慢长成果实。
+2|小狗出生后吃什么长大？|妈妈的奶|虫子;树叶;桑叶|狗是哺乳动物，胎生、喝奶长大。
+3|蝴蝶和蜜蜂飞到花上，帮了植物什么忙？|传播花粉|浇水;松土;施肥|花粉传到雌蕊上，植物才能结果。
+3|蒲公英的种子靠什么传播？|风|水流;动物吃掉;自己弹出去|种子上的绒毛像小伞，风一吹就飘走。
+3|下面哪种动物是胎生的？|鲸|青蛙;乌龟;麻雀|鲸是哺乳动物，胎生；其他三种是卵生。`,
+weather3:`
+1|气温的单位“℃”读作什么？|摄氏度|度数;厘米;千克|20 ℃ 读作二十摄氏度。
+1|一天当中，气温一般什么时候最高？|下午 2 时左右|清晨;半夜;晚上 9 时|地面被太阳晒热需要时间，所以下午 2 时左右最高。
+1|天空全是厚厚的灰云，看不见太阳，这是什么天气？|阴天|晴天;雾天;彩虹天|云量很多、遮住太阳，是阴天。
+2|量气温时，温度计应该放在哪里？|通风、太阳晒不到的地方|太阳底下;空调旁边;手心里|直接晒太阳量出来的不是空气的温度。
+2|小球从斜面上滚下来，斜面越陡，小球滚得怎样？|越快|越慢;一样快|斜面越陡，小球下来时速度越快。
+2|甲 10 秒跑 50 米，乙 10 秒跑 60 米，谁快？|乙|甲;一样快|时间相同，路程长的快。
+3|小车从桌上滑到地毯上，很快停下来，为什么？|地毯粗糙，阻力大|地毯是红色的;小车没电;地毯会吸车|表面越粗糙，摩擦力越大。
+3|跑 100 米，小丽用 18 秒，小美用 20 秒，谁快？|小丽|小美;一样快|路程相同，用时少的快。
+3|天气预报说“北风 5 级”，旗子会往哪边飘？|南边|北边;东边;西边|北风是从北边吹来的风，旗子飘向南边。`,
+sound4:`
+1|敲响小鼓后，用手按住鼓面，声音会怎样？|停下来|变大;变高;没有变化|手按住鼓面，鼓面不振动了，声音就停了。
+1|我们说话时，喉咙里哪个部位在振动？|声带|牙齿;鼻子;耳朵|摸摸喉咙，说话时能感觉到振动。
+1|耳朵里接收声音振动的薄膜叫什么？|鼓膜|声带;角膜;皮肤|声音传到耳朵，引起鼓膜振动。
+2|把耳朵贴在桌面上，轻敲桌子，声音会怎样？|听得更清楚|听不见;变成歌声;和平时一样|固体传声的效果通常比空气好。
+2|声音在下面哪种物质里传得最快？|钢铁|空气;水;真空|一般固体最快，其次液体，气体最慢；真空不能传声。
+2|吉他的粗弦和细弦，一样长、一样紧时，哪根声音低？|粗弦|细弦;一样|粗弦振动得慢，声音低。
+2|下面哪种做法能减小噪音？|给桌脚套上橡胶垫|把音量调大;在走廊大喊;用力关门|橡胶垫能减少碰撞时的振动。
+3|打雷时，先看到闪电后听到雷声，为什么？|光比声音传得快|雷声比闪电晚发生;耳朵比眼睛慢;声音比光快|闪电和雷声同时发生，光传得快得多，先到眼睛。
+3|用同样的力敲装水多少不同的同样的玻璃瓶，水越多，声音怎样？|越低|越高;都一样;没有声音|敲瓶子时，瓶子和水一起振动，水越多，振动越慢，声音越低。`,
+body4:`
+1|我们吃进去的食物，最先到哪里？|口腔|胃;小肠;大肠|食物先在口腔里被牙齿嚼碎。
+1|人一般能不能长时间不呼吸？|不能|能|身体每时每刻都需要氧气。
+2|牙齿中，用来切断食物的是哪种？|门牙（切牙）|臼齿;智齿;舌头|门牙像刀，臼齿像石磨。
+2|运动后呼吸加快，是为了什么？|得到更多氧气|让身体变凉;让声音变大;消化食物|运动时身体需要更多氧气。
+2|米饭、面条主要给我们提供什么营养？|碳水化合物（糖类）|维生素;水;矿物质|它们是身体能量的主要来源。
+2|哪种食物含蛋白质比较多？|鸡蛋|白菜;苹果;白糖|鸡蛋、牛奶、鱼、肉、豆类含蛋白质较多。
+3|米饭在嘴里多嚼一会儿会变甜，为什么？|唾液把淀粉变成了有甜味的糖|米饭里放了糖;舌头会产糖;牙齿是甜的|唾液里的淀粉酶把淀粉分解成麦芽糖。
+3|往袋子里呼气，和周围的空气比，呼出的气体里什么变多了？|二氧化碳|氧气;氮气;灰尘|呼吸时身体用掉一部分氧气，排出二氧化碳。
+3|下面哪份午餐营养最均衡？|米饭、鱼、青菜和水果|只有炸鸡;蛋糕和可乐;三碗米饭|要吃多种食物，荤素搭配。`,
+elec4:`
+1|电池上“+”表示什么？|正极|负极;开关;危险|“+”是正极，“−”是负极。
+1|电路里，开关的作用是什么？|控制电路接通和断开|产生电;发光;储存电|合上开关，电路接通；断开开关，电流停止。
+2|小灯泡不亮，下面哪一个不可能是原因？|教室里太亮|电池没电了;导线断了;灯泡坏了|教室亮不亮和电路通不通没有关系。
+2|两节电池首尾相接（正极接负极）给灯泡供电，灯泡会比一节时怎样？|更亮|更暗;不亮;一样亮|串联两节电池，电压更大。
+2|发现有人触电，首先应该怎样？|切断电源或用干木棍挑开电线|用手去拉他;泼水;走开不管|直接用手拉会让自己也触电。先断电，再叫大人、打急救电话。
+3|检查一根导线是不是断了，可以怎样做？|把它接进能亮的电路里，看灯泡还亮不亮|看颜色;闻一闻;称重量|接进去后灯泡不亮，说明这根导线不通。
+3|两个灯泡接在同一个圈里（串联），取下一个，另一个会怎样？|不亮了|更亮了;没有变化|只有一条通路，断开后整个电路都不通。`,
+light5:`
+1|下面哪个不是光源？|镜子|太阳;点亮的电灯;萤火虫|镜子只反射光，自己不发光。
+1|物体挡住光，后面会形成什么？|影子|彩虹;回声;火花|光沿直线传播，被挡住的地方就暗。
+2|晚上在路灯下，人走近路灯，影子会怎样？|变短|变长;消失不见;变成彩色|离路灯越近，光照下来越陡，影子越短。
+2|照镜子能看见自己，是因为光发生了什么？|反射|消失;变慢;变成声音|光碰到镜面，改变方向，反射到眼睛里。
+2|筷子斜插在水里，看起来像断了，是因为什么？|光的折射|筷子真的断了;水会弯;光的反射|光从水里进到空气里，方向会改变。
+2|夏天穿什么颜色的衣服，吸热比较少？|白色|黑色;深蓝色;深红色|浅色反射光多，吸热少；深色吸热多。
+3|潜望镜里要装几面镜子，才能从低处看到高处？|2 面|0 面;1 面;10 面|光经过两次反射，传到眼睛。
+3|用三棱镜能把太阳光分成什么？|七种颜色的光|只有白光;黑光;声音|太阳光由红橙黄绿蓝靛紫等颜色的光混合而成。
+3|为什么不能用眼睛直接看太阳？|强光会伤害眼睛|会看到黑影;会变色;会听不见|太阳光太强，会灼伤视网膜。
+1|手电筒射出的光，看起来是怎样的？|直的|弯的;一圈一圈的;断断续续的|光在空气中沿直线传播。`,
+env5:`
+1|食物链通常从哪一类生物开始？|绿色植物|老鹰;兔子;蘑菇|绿色植物自己制造养料，是生产者。
+1|下面哪种动物主要吃草？|羊|老虎;蛇;猫头鹰|羊是食草动物。
+2|仙人掌的叶变成刺，对它有什么好处？|减少水分散失|长得更高;吸引小鸟;吸更多阳光|沙漠缺水，刺状的叶能减少水分蒸发。
+2|北极熊的毛和厚脂肪主要有什么用？|保暖|散热;发光;让它变轻|北极很冷，厚毛和脂肪能保暖。
+2|热水瓶为什么能保温？|能减慢热的传递|能自己产生热;能吸收阳光;里面有火|瓶胆的夹层里几乎没有空气，热量不容易跑掉。
+2|同一个摆，摆线变长以后，摆动得怎样？|变慢|变快;不变|摆线越长，摆动一次用的时间越长。
+3|乒乓球压瘪了（没有破），放进热水里又鼓起来，为什么？|里面的空气受热膨胀|球壳长大了;水跑进去了;球变重了|空气受热体积变大，把瘪的地方顶起来。
+3|农田里大量捕捉青蛙，庄稼可能会怎样？|害虫变多，收成变差|长得更好;没有影响;变成草地|青蛙吃害虫，青蛙少了，害虫就多。
+3|蘑菇和细菌在自然界里主要起什么作用？|把动植物的残骸分解掉|制造阳光;吃老鹰;产生食物链的开头|它们是分解者，让养分回到土壤里。`,
+earth6:`
+1|地球绕着什么转？|太阳|月球;火星;北极星|地球绕太阳公转，一圈大约 365 天。
+1|月球绕着什么转？|地球|太阳系外面;火星;北极星|月球是地球的卫星。
+1|地球自转一圈大约要多长时间？|一天（24 小时）|一年;一个月;一小时|自转产生昼夜交替。
+2|地球表面海洋和陆地哪个面积大？|海洋|陆地;一样大|海洋大约占地球表面的 71%。
+2|太阳系一共有几颗行星？|8 颗|9 颗;7 颗;12 颗|水星、金星、地球、火星、木星、土星、天王星、海王星。冥王星现在归为矮行星。
+2|日食时，谁在太阳和地球中间？|月球|火星;地球自己;人造卫星|月球挡住了太阳光，发生日食。
+2|北半球是夏天时，南半球是什么季节？|冬天|夏天;春天;秋天|南北半球的季节正好相反。
+3|如果地球不自转，会怎样？|昼夜交替会和现在完全不同|不会有太阳;月球会消失;和现在一样|昼夜每天交替是自转造成的。
+3|化石能告诉我们什么？|很久以前的生物和环境|明天的天气;人的年龄;今天的气温|化石是古代生物留下的遗体或痕迹。
+3|河水把上游的泥沙带到下游堆起来，这种作用叫什么？|沉积|地震;蒸发;火山喷发|流水搬运泥沙，流速变慢后沉积下来。`,
+change6:`
+1|把纸撕碎，属于什么变化？|物理变化|化学变化|只是形状变了，纸还是纸，没有产生新物质。
+1|把纸点燃变成灰，属于什么变化？|化学变化|物理变化|产生了新的物质（灰烬、二氧化碳等）。
+1|放大镜的镜片是什么样的？|中间厚、边缘薄|中间薄、边缘厚;一样厚;中间有洞|这样的镜片叫凸透镜，能放大物体的像。
+2|铁在什么环境里最容易生锈？|潮湿的空气中|干燥的空气中;油里;真空里|铁生锈需要同时接触水和氧气。
+2|怎样防止自行车的铁链生锈？|擦干并涂上油|经常泼水;放在雨里;用盐水洗|油能把铁和水、空气隔开。
+2|蜡烛燃烧时，蜡先熔化成蜡油。“熔化”是什么变化？|物理变化|化学变化|熔化只是状态改变；蜡燃烧才产生新物质。
+3|下面哪个现象不一定说明发生了化学变化？|冒出气泡|生成了全新的物质|水烧开也会冒气泡，但那是物理变化。
+3|酸奶是牛奶经过什么变成的？|乳酸菌发酵|冷冻;加颜料;过滤|乳酸菌把牛奶里的乳糖变成乳酸，属于化学变化。
+3|用显微镜观察时，要看得更大，应该换什么？|放大倍数更大的镜头|更亮的灯;更大的桌子;更厚的玻片|放大倍数 = 目镜倍数 × 物镜倍数。`},
+en:{
+us1a:`
+1|🚢 ship begins with ___|sh|ch;th;wh|ship 以 sh 开头。
+1|🪑 chair begins with ___|ch|sh;th;wh|chair 以 ch 开头。
+1|🦷 too___ (tooth)|th|sh;ch;ck|tooth 以 th 结尾。
+2|🪨 ro___ (rock)|ck|k;c;sh|短元音后面的 /k/ 写成 ck：rock。
+2|Which word begins like "white"?|wheel|ship;chip;thin|white 和 wheel 都以 wh 开头。
+2|🥪 lun___ (lunch)|ch|sh;th;ck|lunch 以 ch 结尾。
+3|Which word has "sh" at the end?|brush|lunch;bath;duck|brush 以 sh 结尾。
+3|Which two letters make one sound in "bath"?|th|ba;at;bh|th 发一个音。`,
+us2a:`
+1|🌧️ Which word is spelled correctly?|rain|rane;rayn;ran|rain 的长音 a 写成 ai。
+1|🧥 Which word is spelled correctly?|coat|cote;cot;cowt|coat 的长音 o 写成 oa。
+1|🐝 Which word is spelled correctly?|bee|be;bea;bie|bee 的长音 e 写成 ee。
+2|📖 r___d (read)|ea|ee;ai;oa|read 的长音 e 写成 ea。
+2|🛣️ r___d (road)|oa|ow;o;ai|road 的长音 o 写成 oa。
+2|🗓️ Mond___|ay|ai;a;ey|词尾用 ay：Monday。
+3|Which word does NOT have the long "a" sound?|cat|rain;play;cake|cat 里是短音 a。
+3|Which word has the same vowel sound as "moon"?|spoon|book;look;foot|moon 和 spoon 都是长音 oo；book、look、foot 是短音。`,
+us2d:`
+1|Which word means the opposite of "wet"?|dry|cold;soft;clean|wet（湿）↔ dry（干）。
+1|Which word means almost the same as "little"?|small|big;tall;loud|little 和 small 都是“小”。
+2|Which word means the opposite of "empty"?|full|open;half;clean|empty（空）↔ full（满）。
+2|Which word means almost the same as "scared"?|afraid|brave;sleepy;proud|scared 和 afraid 都是“害怕”。
+2|Which word means the opposite of "noisy"?|quiet|loud;busy;angry|noisy（吵）↔ quiet（安静）。
+3|Which word is the strongest?|freezing|cool;cold;chilly|cool < chilly < cold < freezing，freezing 最冷。
+3|Which word means almost the same as "repair"?|fix|break;buy;lose|repair 和 fix 都是“修理”。
+3|Which word means the opposite of "arrive"?|leave|come;reach;stay|arrive（到达）↔ leave（离开）。`,
+us3a:`
+1|A person who paints is a ___|painter|painting;paintful;repaint|-er 表示做这件事的人。
+1|refill means ___|fill again|not full;fill before;empty|re- = again。
+2|fearless means ___|not afraid|very afraid;afraid again;a little afraid|-less = without，没有害怕。
+2|disagree means ___|not agree|agree again;agree before;agree a lot|dis- = not。
+2|Which word means "in a slow way"?|slowly|slower;slowness;slowest|-ly 表示“……地”。
+2|misspell means ___|spell wrongly|spell again;spell well;spell before|mis- = 错误地。
+3|Which word has a prefix AND a suffix?|unhelpful|helpful;helper;unkind|un- + help + -ful。
+3|The root word of "unbreakable" is ___|break|able;unbreak;breakable|去掉前缀 un- 和后缀 -able，词根是 break。`,
+us3b:`
+1|Which word is an adverb?|quickly|quick;queen;quilt|-ly 结尾，说明怎样做。
+1|In "My cat sleeps.", which word is a noun?|cat|My;sleeps;.|cat 是动物，是名词。
+1|In "He is tall.", which word is an adjective?|tall|He;is;.|tall 描述 He。
+2|Which word is a pronoun?|they|table;jump;green|they 代替人或事物的名字，是代词。
+2|In "Dogs bark at night.", which word is the verb?|bark|Dogs;at;night|bark（叫）是动作。
+3|Choose the right word: "She plays the piano ___."|well|good;nice;better than|修饰动词要用副词 well。
+3|Which sentence has a plural possessive noun?|The girls' coats are red.|The girl's coat is red.;The girls are here.;Her coat is red.|多个女孩的：girls'，撇号在 s 后面。
+3|In "Tom and I ran home.", what is the subject?|Tom and I|ran;home;I|谁跑回家？Tom and I。`,
+us3d:`
+1|Sam has a red bike. He rides it to the park every Sunday. <br>Where does Sam go every Sunday?|the park|the school;the shop;the zoo|He rides it to the park every Sunday.
+1|Sam has a red bike. He rides it to the park every Sunday. <br>What color is the bike?|red|blue;green;black|Sam has a red bike.
+1|It was snowing. Lily put on her coat, hat, and gloves. She made a big snowman with a carrot nose. <br>What did Lily use for the nose?|a carrot|a stick;a stone;a button|a big snowman with a carrot nose.
+2|It was snowing. Lily put on her coat, hat, and gloves. She made a big snowman with a carrot nose. <br>Why did Lily wear gloves?|because it was cold|because it was dark;because it was raining;because she was late|下雪天很冷（推断）。
+2|Dad forgot his lunch on the kitchen table. Emma ran after the car, waving the bag. Dad stopped and laughed. <br>What was in the bag?|Dad's lunch|Emma's books;a toy;the car keys|Dad forgot his lunch，袋子里是午饭（推断）。
+2|Dad forgot his lunch on the kitchen table. Emma ran after the car, waving the bag. Dad stopped and laughed. <br>Which word best describes Emma?|helpful|lazy;selfish;shy|她追出去给爸爸送午饭，很乐于助人。
+3|Camels live in hot, dry deserts. They store fat in their humps and can go many days without water. Their long eyelashes keep out sand. <br>What do camels store in their humps?|fat|water;sand;food from people|驼峰里存的是脂肪，不是水。
+3|Camels live in hot, dry deserts. They store fat in their humps and can go many days without water. Their long eyelashes keep out sand. <br>What is the main idea?|Camels are well suited to the desert.|Camels are funny.;Sand is hot.;Eyelashes are long.|每一句都在说骆驼怎样适应沙漠。
+3|Maya wanted to win the race, but she stopped to help a runner who had fallen. She finished last, yet everyone cheered for her. <br>Why did everyone cheer?|She was kind.|She was the fastest.;She fell down.;She won a prize.|她停下来帮助别人（推断）。`,
+us4a:`
+1|Look! The baby ___ now.|is sleeping|sleeps;slept;will sleep|Look 和 now 提示现在进行时。
+1|You ___ run in the hallway. It is not allowed.|must not|must;may;can|不允许：must not。
+2|We ___ dinner when the phone rang.|were having|are having;have;will have|过去正在进行：were having。
+2|My grandma ___ speak three languages. (ability)|can|must;should;may|表示能力用 can。
+2|You look tired. You ___ go to bed early. (advice)|should|can't;might not;would|提建议用 should。
+3|This time tomorrow, she ___ to New York.|will be flying|flies;was flying;flew|将来某一时刻正在进行：will be flying。
+3|Which sentence is correct?|He was reading when I called.|He is reading when I called.;He was read when I called.;He were reading when I called.|过去进行时 + when + 一般过去时。`,
+us4b:`
+1|The man ___ lives next door is a doctor.|who|which;whose;where|指人作主语用 who。
+1|That is the park ___ we play soccer.|where|who;whose;which|指地点用 where。
+2|The dog, ___ is very old, sleeps all day.|which|who;whose;where|指动物或物，用 which 补充说明。
+2|The root "photo" means ___|light|sound;water;hand|photo = light，如 photograph（用光画出的图）。
+2|The root "bio" means ___|life|earth;star;book|bio = life，如 biology（研究生命的学问）。
+3|"auto" means self. An autobiography is ___|a book about your own life|a book about cars;a book about plants;a book about someone else|auto（自己）+ bio（生命）+ graph（写）。
+3|"micro" means small. A microscope helps you see ___|tiny things|faraway stars;loud sounds;big buildings|微小的东西。`,
+us4c:`
+1|"As light as a feather" means ___|very light|very heavy;very soft;very bright|像羽毛一样轻。
+1|"Hit the hay" means ___|go to bed|feed a horse;clean a barn;run fast|去睡觉。
+2|"It costs an arm and a leg" means ___|It is very expensive.|It hurts.;It is free.;It is broken.|价格非常贵。
+2|Which sentence is a metaphor?|My brother is a night owl.|My brother is like an owl.;My brother saw an owl.;My brother is tall.|没有 like / as，直接说“是”，是暗喻。
+2|"Under the weather" means ___|feeling sick|standing in the rain;very cold;very happy|身体不舒服。
+3|"Don't cry over spilled milk" teaches us ___|not to worry about what can't be changed|to drink more milk;to clean the floor;to be careful with cows|已经发生的事，不要一直懊恼。
+3|"The early bird catches the worm" means ___|People who start early do better.|Birds eat worms.;Worms wake up early.;Sleep more.|早行动的人更有机会成功。`,
+us5a:`
+1|They ___ in this house since 2019.|have lived|live;are living in;had live|since + 过去的时间，用现在完成时。
+1|He has ___ his homework. (do)|done|did;do;doing|do 的过去分词是 done。
+1|Have you ever ___ a whale? (see)|seen|saw;see;seeing|see 的过去分词是 seen。
+2|She had already ___ when I called. (leave)|left|leave;leaved;leaving|leave 的过去分词是 left。
+2|I have known him ___ five years.|for|since;from;at|for + 一段时间。
+2|By 2030, they ___ the bridge.|will have finished|finished;have finished;had finished|将来某时之前会完成：will have + 过去分词。
+3|Which sentence is correct?|I have written two letters today.|I have wrote two letters today.;I has written two letters today.;I have write two letters today.|write 的过去分词是 written。
+3|After he ___ his lunch, he washed the dishes.|had eaten|has eaten;eats;will eat|先吃完、后洗碗，先发生的用过去完成时。`,
+us5b:`
+1|She was tired, ___ she went to bed early.|so|but;or;yet|表示结果用 so。
+1|I like tea, ___ I don't like coffee.|but|so;or;and so|表示转折用 but。
+2|___ it was late, we kept working.|Although|Because;So;And|虽然很晚：Although。
+2|___ Ben ___ Leo likes snakes. (not one, not the other)|Neither / nor|Either / or;Both / and;Not / but|neither...nor：两个都不。
+2|Where does the comma go? "Yes I can help you."|after Yes|after I;after can;after help|Yes 后面要加逗号：Yes, I can help you.
+3|Which book title has the correct capital letters?|The Lion and the Mouse|the lion and the mouse;The lion and the mouse;The Lion And The mouse|书名第一个词和重要的词首字母大写，and、the 在中间用小写。
+3|Which sentence is correct?|After lunch, we played chess.|After lunch we, played chess.;After, lunch we played chess.;After lunch we played, chess.|开头的介绍部分后面加逗号。`,
+us6a:`
+1|Give the ball to ___.|him|he;his;himself he|介词 to 后面用宾格 him。
+2|Each student should bring ___ own pencil.|his or her|them;they;its|each student 是单数，这里用 his or her（现在也常用 their）。
+3|"When Tom met Jack, he was happy." What is the problem?|"He" is unclear.|"Met" is wrong.;There is no verb.;"When" is wrong.|he 可能指 Tom，也可能指 Jack，指代不清。`,
+us5c:`
+1|"The snow was like a white blanket." This is a ___|simile|metaphor;hyperbole;personification|用 like 打比方，是明喻。
+2|"The old car coughed and complained up the hill." This is ___|personification|simile;hyperbole;fact|把车写成会咳嗽、抱怨的人。
+2|"I'm so hungry I could eat a horse." This is ___|hyperbole|simile;personification;metaphor|故意夸大饿的程度。
+3|"Her words were knives." The sentence means her words ___|hurt someone|were made of metal;were very long;were quiet|暗喻：话像刀一样伤人。`},
+fr:{
+frcp1:`
+1|Dans « mouton », on entend au début « mou » avec le son…|ou|on;an;oi|mou 里有 ou 的音。
+1|Dans « poisson », on entend d'abord le son…|oi|ou;an;in|poi 里有 oi 的音。
+1|Quel mot commence par le son « ch » ?|cheval|soleil;jupe;gâteau|cheval 以 ch 开头。
+2|Quel mot contient le son « ou » ?|poule|pomme;pile;plume|poule 里有 ou。
+2|Quel mot contient le son « on » ?|pont|pain;pou;pas|pont 里有 on。
+2|Quel mot rime avec « bateau » ?|gâteau|voiture;maison;fleur|bateau 和 gâteau 结尾都是 o 的音。
+3|Dans quel mot la lettre « s » fait-elle le son « z » ?|rose|sac;souris;poisson|两个元音字母中间的一个 s 读 z：rose。
+3|Dans quel mot la lettre « c » fait-elle le son « s » ?|citron|canard;colle;cube|c 在 e、i、y 前读 s。`,
+frcp2:`
+1|Je joue ___ mon ami.|avec|sur;est;les|avec = 和……一起。
+1|Le livre est ___ la table.|sur|et;avec;un|sur = 在……上面。
+1|___ garçon court.|Le|La;Les;Une|garçon 是阳性：le garçon。
+2|C'est ___ pomme.|une|un;le;des|pomme 是阴性：une pomme。
+2|Quelle phrase est une question ?|Où est le chat ?|Le chat dort.;Viens ici !;Il fait beau.|问句末尾用问号。
+2|Le chien ne mange ___.|pas|non;et;est|否定用 ne ... pas。
+3|Combien y a-t-il de mots dans « Le chat boit du lait. » ?|5|4;6;3|Le / chat / boit / du / lait：5 个词。
+3|Remets dans l'ordre : « va / Léo / à l'école »|Léo va à l'école.|Va Léo à l'école.;À l'école Léo va;Léo à l'école va.|主语 + 动词 + 地点。`,
+frce1a:`
+1|___ maison (féminin)|la|le;les;un|maison 是阴性。
+1|un ami → des ___|amis|ami;amies;amits|复数加 -s。
+2|un gâteau → des ___|gâteaux|gâteaus;gâteau;gâteauxs|-eau 结尾的复数加 -x。
+2|un élève content → une élève ___|contente|content;contents;contentes|阴性加 -e。
+2|un nez → des ___|nez|nezs;nezes;nés|以 s、x、z 结尾的词，复数不变。
+3|un chat blanc → une souris ___|blanche|blanc;blance;blanches|blanc 的阴性是 blanche。
+3|de ___ filles (petit)|petites|petits;petite;petit|阴性复数：petites。
+3|Quel est le féminin de « lion » ?|lionne|lione;lions;lionesse|lion → lionne，双写 n。`,
+frce1c:`
+1|Tu ___ faim ? Il ___ faim.|as / a|a / as;à / a;as / à|tu as, il a。
+1|Mon frère ___ ma sœur dorment.|et|est;es;ai|和：et。
+2|Où ___ mes chaussures ?|sont|son;s'ont;sons|可以换成 étaient：sont。
+2|Papa ___ content.|est|et;ai;es|可以换成 était：est。
+2|Elle pense ___ ses vacances.|à|a;as;ah|不能换成 avait：à。
+3|Léa ___ oublié ___ sac à l'école.|a / son|à / son;a / sont;à / sont|a oublié（avoir），son sac（mon sac）。
+3|Le chien ___ le chat ___ dans le jardin.|et / sont|est / sont;et / son;est / son|两个主语用 sont。`,
+frce2b:`
+1|Quel mot est un nom propre ?|Paris|ville;grand;courir|专有名词首字母大写。
+1|Quel mot est un verbe à l'infinitif ?|dormir|dort;sommeil;lit|不定式：dormir。
+2|Dans « Paul mange », quelle question poser pour trouver le sujet ?|Qui est-ce qui mange ?|Mange quoi ?;Où ?;Quand ?|找主语问 Qui est-ce qui...?
+2|Dans « Les grands arbres tombent », quel mot est un adjectif ?|grands|Les;arbres;tombent|grands 描述 arbres。
+2|Quel pronom remplace « Marie et Julie » ?|elles|ils;elle;nous|两个女孩：elles。
+2|Quel pronom remplace « Paul et Marie » ?|ils|elles;il;vous|有男有女用 ils。
+3|Dans « Le soir, les étoiles brillent », quel est le verbe ?|brillent|soir;étoiles;Le|brillent 是动作。
+3|Quel est l'infinitif de « nous finissons » ?|finir|finisser;finire;fini|finir 是第二组动词。`,
+frce2c:`
+1|___ mange une glace. (nous, familier)|On|Ont;Om;Où|可以换成 il：On。
+1|Mes parents ___ une voiture.|ont|on;son;sont|可以换成 avaient：ont。
+2|Je ne sais pas ___ il est.|où|ou;houx;oû|在哪里：où。
+2|Viens lundi ___ mardi.|ou|où;oû;on|或者：ou bien。
+2|Elle met ___ gants. (à elle)|ses|ces;c'est;s'est|她的：ses。
+3|___ mon anniversaire !|C'est|S'est;Ces;Ses|= Cela est：C'est。
+3|Il ___ trompé.|s'est|c'est;ses;ces|se tromper 的复合过去时：il s'est trompé。`,
+frcm1a:`
+1|Il ___ une chanson. (chanter, passé simple)|chanta|chantait;chantit;chantera|-er 动词第三人称单数：-a。
+1|Elles ___ tard. (finir, passé simple)|finirent|finissaient;finièrent;finiront|-ir 动词第三人称复数：-irent。
+2|Il ___ peur. (avoir, passé simple)|eut|avait;eu;aura|avoir 的简单过去时：il eut。
+2|Ils ___ contents. (être, passé simple)|furent|étaient;fuirent;seront|être 的简单过去时：ils furent。
+2|Ma mère est ___ au marché. (aller)|allée|allé;allés;aller|和 être 连用，与主语 ma mère 配合。
+2|Nous avons ___ nos devoirs. (finir)|fini|finis;finie;finir|avoir 后面、宾语在后，不配合。
+3|Les fleurs que tu as ___ sont belles. (cueillir)|cueillies|cueilli;cueillis;cueillie|宾语 que = les fleurs（阴性复数）在前，要配合。
+3|Léa et Tom sont ___ à la mer. (partir)|partis|parti;parties;partir|一男一女，用阳性复数。`,
+frcm1b:`
+1|Dans « Je vois un oiseau », le COD est…|un oiseau|Je;vois;oiseau vois|看见什么？un oiseau。
+1|Le contraire de « heureux » est…|malheureux|inheureux;déheureux;joyeux|mal- + heureux。
+2|Un synonyme de « rapide » est…|prompt|lent;lourd;calme|rapide = prompt（快）。
+2|Le mot « fillette » veut dire…|petite fille|grande fille;fils;femme|后缀 -ette 表示小。
+2|Dans « Il téléphone à Marie », on peut remplacer « à Marie » par…|lui : Il lui téléphone|la : Il la téléphone;le : Il le téléphone;leur : Il leur téléphone|间接宾语单数用 lui。
+2|Dans « Elle lit le livre », on peut remplacer « le livre » par…|le : Elle le lit|lui : Elle lui lit;la : Elle la lit;les : Elle les lit|直接宾语阳性单数用 le。
+3|Quel mot est de la même famille que « terre » ?|terrain|terrible;terminer;verre|terrain 和土地有关。
+3|Le préfixe « re- » dans « refaire » veut dire…|de nouveau|avant;sans;contre|refaire = 重新做。`,
+frcm2a:`
+1|Je ___ un café, s'il vous plaît. (vouloir, conditionnel)|voudrais|voudrai;voulais;veux|礼貌请求：je voudrais。
+1|Si nous avions une voiture, nous ___ à la mer. (aller)|irions|irons;allions;allons|aller 的条件式：nous irions。
+2|Hier, j'étais fatigué parce que j'___ mal ___. (dormir)|avais / dormi|ai / dormi;aurais / dormi;avais / dormir|昨天之前已经发生：愈过去时。
+2|S'il fait beau demain, nous ___. (sortir)|sortirons|sortirions;sortions;sortons hier|si + 现在时，主句用将来时。
+2|Elles ___ déjà ___ quand la pluie a commencé. (rentrer)|étaient / rentrées|avaient / rentré;étaient / rentré;sont / rentrées|rentrer 用 être，并与 elles 配合。
+3|Quelle phrase est correcte ?|Si j'étais riche, je voyagerais.|Si je serais riche, je voyagerais.;Si j'étais riche, je voyagerai.;Si je serai riche, je voyage.|si 后面不用条件式。
+3|« Il aurait gagné » est au…|conditionnel passé|futur antérieur;plus-que-parfait;passé composé|aurait + 过去分词。`,
+frcm2b:`
+1|« mais, ou, et, donc, or, ni, car » sont des…|conjonctions de coordination|adverbes;pronoms;prépositions|七个并列连词。
+1|Combien de verbes conjugués dans « Je lis et tu dessines. » ?|2|1;3;0|lis 和 dessines。
+2|« Le chat qui dort est noir. » « qui dort » est une proposition…|relative|coordonnée;principale;indépendante|qui 引导关系从句。
+2|« Le vent murmure dans les arbres. » C'est une…|personnification|comparaison;énumération;question|把风写成会低语的人：拟人。
+2|« Je meurs de faim ! » C'est une…|exagération (hyperbole)|comparaison;personnification;définition|夸张。
+3|Dans « Je partirai quand tu arriveras », la principale est…|Je partirai|quand tu arriveras;tu arriveras;quand|去掉连词引导的部分，剩下的是主句。
+3|« Il est grand. Il est fort. » En une phrase avec « et » :|Il est grand et fort.|Il est grand, est fort et.;Et il est grand fort.;Il et grand est fort.|用 et 连接两个形容词。`,
+fr6a:`
+1|___ vos livres, s'il vous plaît. (ouvrir, vous)|Ouvrez|Ouvre;Ouvrir;Ouvrons|命令式 vous：ouvrez。
+2|Il faut que nous ___ à l'heure. (être)|soyons|sommes;serons;étions|que nous soyons。
+3|Il faut que je ___ au marché. (aller)|aille|vais;irai;allais|aller 的虚拟式：que j'aille。`,
+fr6b:`
+1|___ belle maison !|Quelle|Quel;Qu'elle;Quels|maison 是阴性单数：quelle。
+2|Dans « Hier, il a plu », « hier » est…|complément circonstanciel de temps|COD;sujet;attribut du sujet|什么时候：时间状语。
+3|Dans « Marie est devenue médecin », « médecin » est…|attribut du sujet|COD;COI;complément circonstanciel|devenir 和 être 一样，后面是主语表语。`,
+frlec:`
+1|Noé a planté des radis. Il les arrose chaque soir. Après trois semaines, il les mange avec du beurre. <br>Que fait Noé chaque soir ?|Il arrose les radis.|Il mange du beurre.;Il plante des fleurs.;Il dort au jardin.|Il les arrose chaque soir，les = les radis。
+1|Noé a planté des radis. Il les arrose chaque soir. Après trois semaines, il les mange avec du beurre. <br>Qu'a planté Noé ?|des radis|des tomates;des fleurs;des arbres|Noé a planté des radis.
+2|À la gare, Zoé regarde l'horloge, puis sa montre. Le quai est vide. Elle soupire et s'assoit sur un banc. <br>Que s'est-il sans doute passé ?|Zoé a manqué son train.|Zoé a perdu son chat.;Zoé est arrivée chez elle.;Zoé a acheté une montre.|看钟、站台空了、叹气：可能错过了火车（推断）。
+2|À la gare, Zoé regarde l'horloge, puis sa montre. Le quai est vide. Elle soupire et s'assoit sur un banc. <br>Où se passe la scène ?|à la gare|à l'école;au marché;à la plage|À la gare。
+3|Autrefois, on écrivait avec une plume d'oie que l'on trempait dans l'encre. Il fallait la tailler souvent. Aujourd'hui, on utilise surtout le stylo et le clavier. <br>De quoi parle ce texte ?|de l'évolution des outils d'écriture|des oies;de la peinture;des ordinateurs seulement|从羽毛笔到圆珠笔、键盘：书写工具的变化。
+3|Autrefois, on écrivait avec une plume d'oie que l'on trempait dans l'encre. Il fallait la tailler souvent. Aujourd'hui, on utilise surtout le stylo et le clavier. <br>Que veut dire « autrefois » ?|il y a longtemps|demain;maintenant;souvent|autrefois = 从前，和 aujourd'hui 相对。`}
+};
+/* 补充的题和原来的题合在一起抽，按题量分配机会 */
+for(const sj in MORE)for(const id in MORE[sj]){const t=(sj==='sci'?SCI:sj==='en'?ENG:FRA).find(x=>x.id===id);if(!t)throw Error('补题的内容编号不对 '+id);
+  const B=BKS(MORE[sj][id]),old=t.gen,sh=B.length/(B.length+(sj==='sci'?7:id==='frlec'||id==='us3d'?7:8));t.gen=L=>Math.random()<sh?BKT(B,L):old(L)}
+/* ==========================================================
+   v0.22 语文综合：成语、病句、关联词、修辞、阅读短文（各年级，和单元内容穿插着练）
+   ========================================================== */
+/* 成语|意思|容易写错的字>错字 */
+const IDM={
+3:`春暖花开|春天天气暖和，花都开了
+五颜六色|颜色很多
+人山人海|人非常多
+四面八方|各个方向
+一心一意|做事很专心，不想别的
+三心二意|做事不专心
+七上八下|心里很慌，不安宁
+东张西望|这边看看，那边看看
+自言自语|自己跟自己说话
+十全十美|非常完美，没有缺点
+百花齐放|各种各样的花一起开
+万里无云|天空特别晴朗，没有一点云`,
+4:`坐井观天|眼光很小，见识很少|井>并
+画蛇添足|做了多余的事，反而不好|添>填
+亡羊补牢|出了错马上改正，还不算晚|亡>忘
+狐假虎威|借着别人的力量去吓唬人|威>成
+守株待兔|不努力，只想靠运气得到好处|株>珠
+揠苗助长|太心急，不按规律办事，反而弄坏了|苗>描
+助人为乐|把帮助别人当作快乐|助>住
+争先恐后|大家抢着往前，怕自己落后|恐>巩
+恋恋不舍|非常舍不得离开|恋>变
+风和日丽|微风柔和，阳光明亮，天气很好|丽>立
+五光十色|颜色很多，非常好看|光>花
+奇形怪状|样子很奇怪，和平常的不一样|状>壮
+无边无际|非常大，望不到边|际>迹
+名胜古迹|风景好的地方和古代留下来的建筑等|迹>际`,
+5:`自相矛盾|自己说的话前后互相抵触|矛>予
+南辕北辙|行动和目的正好相反|辕>圆
+杞人忧天|担心根本不会发生的事|忧>优
+滥竽充数|没有真本事，混在里面凑数|竽>芋
+刻舟求剑|情况已经变了，还用老办法|舟>州
+秋高气爽|秋天天空高远，天气凉爽|爽>双
+争奇斗艳|花儿一朵比一朵开得美|艳>燕
+提心吊胆|心里非常害怕、不放心|吊>掉
+恍然大悟|忽然一下子明白了|悟>误
+聚精会神|注意力非常集中|聚>取
+津津有味|很有兴趣的样子|津>律
+百发百中|每次都能射中目标，也指做事很有把握|中>种
+四通八达|道路很多，去哪里都方便|达>大
+理直气壮|因为有道理，说话很有底气|壮>状
+一本正经|样子很严肃、很认真|经>轻
+五谷丰登|粮食大丰收|登>灯`,
+6:`人声鼎沸|人很多，声音嘈杂热闹|鼎>顶
+震耳欲聋|声音非常大，耳朵都快受不了|聋>笼
+横七竖八|东西放得乱七八糟|竖>坚
+胸有成竹|做事以前已经想好了主意|竹>足
+全神贯注|注意力全部集中在一件事上|贯>惯
+持之以恒|长久地坚持下去|恒>衡
+锲而不舍|一直坚持，不放弃|锲>契
+半途而废|事情做了一半就不做了|废>费
+络绎不绝|人、车、船来来往往，接连不断|绎>译
+出类拔萃|才能超过周围的人|萃>粹
+废寝忘食|做事专心，连睡觉、吃饭都忘了|寝>侵
+夜以继日|白天黑夜不停地做|继>既
+临危不惧|遇到危险一点也不害怕|惧>具
+不约而同|没有商量过，想法或行动却一样|约>药
+随遇而安|处在什么环境都能安心、满足|遇>预
+名不虚传|确实很好，不是空有名声|虚>须`,
+7:`完璧归赵|把东西完好地还给原来的主人|璧>壁
+负荆请罪|主动承认错误，请求责罚|荆>刑
+众志成城|大家团结一心，就能克服困难|志>智
+精忠报国|竭尽忠诚，为国家出力|忠>中
+栩栩如生|画的、写的、雕刻的像活的一样|栩>许
+炉火纯青|技艺达到了纯熟完美的程度|纯>存
+千钧一发|情况非常危急|钧>均
+手不释卷|书本不离手，形容勤奋读书|释>择
+囫囵吞枣|读书不加分析，笼统地接受|枣>早
+纸上谈兵|只会空谈理论，不能解决实际问题|谈>淡
+草木皆兵|非常惊慌，疑神疑鬼|皆>阶
+四面楚歌|四面受敌，孤立无援|楚>础
+因地制宜|根据当地的情况，采取合适的办法|宜>宣
+呕心沥血|费尽心思和精力|沥>历
+画龙点睛|在关键地方加上一笔，使内容更生动|睛>晴
+不计其数|数量多得没法计算|计>记`,
+8:`浮想联翩|许多想象不断地涌现出来|翩>偏
+跃然纸上|描写得非常生动逼真|跃>越
+奋不顾身|勇敢向前，不考虑自己的安危|奋>愤
+居安思危|在安定的时候，也想到可能出现的危险|危>微
+见微知著|看到一点苗头，就知道事情的发展|著>着
+司空见惯|看惯了，不觉得奇怪|惯>贯
+无独有偶|不只一个，还有一个可以配成对|偶>隅
+锋芒毕露|把才干全都显露出来|毕>必
+焕然一新|改变旧面貌，出现崭新的样子|焕>换
+应接不暇|来的人或事太多，忙不过来|暇>遐
+心旷神怡|心情舒畅，精神愉快|怡>贻
+和颜悦色|态度温和亲切|悦>阅
+不可思议|没法想象，难以理解|议>意
+举世闻名|全世界都知道，非常有名|闻>文
+津津乐道|很有兴趣地谈论某件事|津>律
+轻而易举|形容事情很容易做|易>意`};
+for(const g in IDM)IDM[g]=IDM[g].split('\n').map(l=>{const [w,m,t]=l.split('|');return {w,m,t:t?t.split('>'):null}});
+const idmQ=g=>L=>{const B=IDM[g],x=pick(B),o=shuf(B.filter(y=>y!==x)),k=R(1,x.t?3:2);
+  if(L===1||k===1)return C(`哪个词语的意思是“${x.m}”？`,x.w,o.slice(0,3).map(y=>y.w),`「${x.w}」：${x.m}。${o[0].w}：${o[0].m}。`);
+  if(k===2)return C(`「<b>${x.w}</b>」是什么意思？`,x.m,o.slice(0,3).map(y=>y.m),`「${x.w}」：${x.m}。`);
+  const bad=y=>y.w.replace(y.t[0],y.t[1]),T=o.filter(y=>y.t);
+  return R(0,1)?C(`把成语补完整：${x.w.replace(x.t[0],'（ ）')}`,x.t[0],[x.t[1]],ERR(`应该写「${x.w}」，意思是${x.m}。不要写成“${x.t[1]}”。`),{yc:true})
+   :C('哪个成语没有错别字？',x.w,T.slice(0,3).map(bad),`「${x.w}」是对的。其他应该是：${T.slice(0,3).map(y=>y.w).join('、')}。`,{yc:true})};
+/* 病句：有毛病的句子|毛病|改对的句子|改错的句子;改错的句子|讲解 */
+const BJ={
+5:`我把作业做完了，才去玩耍和游戏。|意思重复|我把作业做完了，才去玩耍。|我把作业做完，才去玩耍和玩。;我作业做完了，才去玩耍和游戏。|“玩耍”和“游戏”意思一样，留一个就行。
+妈妈穿着一件红毛衣和一顶帽子。|词语搭配不对|妈妈穿着一件红毛衣，戴着一顶帽子。|妈妈穿着一顶帽子和一件红毛衣。;妈妈戴着一件红毛衣和一顶帽子。|毛衣用“穿”，帽子用“戴”。
+在花园里游玩。|缺少“谁”|同学们在花园里游玩。|在美丽的花园里游玩。;在花园里高兴地游玩。|没有说清楚是谁在游玩。
+我断定他可能生病了。|前后矛盾|他可能生病了。|我断定他也许生病了。;我肯定他可能生病了。|“断定”是肯定，“可能”是不肯定，不能一起用。
+果园里有苹果、梨、桃子和水果。|分类不清|果园里有苹果、梨和桃子。|果园里有苹果、水果和桃子。;果园里有水果、苹果、梨、桃子。|苹果、梨、桃子都是水果，不能并列。
+我们应该爱护每一棵花草树木。|词语搭配不对|我们应该爱护花草树木。|我们应该爱护每一朵花草树木。;我们应该爱护一棵花草树木。|“花草树木”是总称，前面不能用“每一棵”。`,
+6:`通过这次活动，使我明白了团结的重要。|缺少“谁”|这次活动使我明白了团结的重要。|通过这次活动，使我们明白了团结的重要。;经过通过这次活动，使我明白了团结的重要。|“通过……使……”一起用，句子就没有了“谁”。去掉其中一个。
+全校师生和老师都参加了大会。|意思重复|全校师生都参加了大会。|全校师生和同学都参加了大会。;全校老师和师生都参加了大会。|“师生”已经包括老师了。
+他的写作水平有了明显的增加。|词语搭配不对|他的写作水平有了明显的提高。|他的写作水平有了明显的增多。;他的写作水平明显增加了。|“水平”用“提高”，“数量”才用“增加”。
+我们要养成讲卫生。|句子没说完|我们要养成讲卫生的好习惯。|我们要养成讲卫生吧。;我们养成要讲卫生。|养成什么？少了“好习惯”。
+昨天晚上，天上的星星和月亮全都不见了，只有几颗星星在闪烁。|前后矛盾|昨天晚上，天上只有几颗星星在闪烁。|昨天晚上，天上没有一颗星星，几颗星星在闪烁。;昨天晚上，星星全都不见了，星星在闪烁。|前面说全不见了，后面又说有几颗。
+他认真地写完作业，然后把书本打开。|顺序不对|他把书本打开，然后认真地写完作业。|他写完作业认真地，然后把书本打开。;他把作业写完，然后认真地打开书本写作业。|先打开书本，再写作业。`,
+7:`能否坚持锻炼，是身体健康的保证。|前后不对应|坚持锻炼，是身体健康的保证。|能否坚持锻炼，是能身体健康的保证。;能不能坚持锻炼，是身体健康的保证。|前面“能否”是两面，后面只说了一面。
+这篇文章的作者是鲁迅写的。|意思重复|这篇文章的作者是鲁迅。|这篇文章的作者就是鲁迅写的。;这篇文章作者是由鲁迅写的。|“作者是鲁迅”和“是鲁迅写的”只能说一种。
+我国有世界上没有的万里长城。|前后矛盾|我国有世界上独一无二的万里长城。|我国没有世界上没有的万里长城。;我国有世界上所没有的万里长城。|“世界上没有”就把中国也包括进去了。
+老师耐心地纠正并指出了我作文里的错误。|顺序不对|老师耐心地指出并纠正了我作文里的错误。|老师耐心地纠正和指出了我作文的错误。;老师指出了纠正我作文里的错误。|先“指出”，再“纠正”。
+同学们以敬佩的目光注视着和倾听着他的报告。|词语搭配不对|同学们以敬佩的目光注视着他，倾听他的报告。|同学们以敬佩的目光倾听着他的报告。;同学们注视着他的报告，倾听着他。|“目光”不能“倾听”，“报告”不能“注视”。
+为了防止不再发生事故，学校加强了安全教育。|否定用错了|为了防止再发生事故，学校加强了安全教育。|为了避免不再发生事故，学校加强了安全教育。;为了防止不发生事故，学校加强了安全教育。|“防止”本身有否定的意思，再加“不”就反了。`,
+8:`李明同学虽然学习好，而且乐于助人。|关联词用错了|李明同学不但学习好，而且乐于助人。|李明同学虽然学习好，所以乐于助人。;李明同学因为学习好，但是乐于助人。|两个优点是递进关系，用“不但……而且……”。
+这次大会上，对工资问题交换了广泛的意见。|顺序不对|这次大会上，大家对工资问题广泛地交换了意见。|这次大会上，对工资问题交换了意见广泛。;这次大会上，大家交换了广泛的工资问题。|“广泛”应该说明“交换”，还缺少“大家”。
+谁也不能否认，地球不是围绕太阳转的。|否定用错了|谁也不能否认，地球是围绕太阳转的。|谁也不会否认，地球不围绕太阳转。;谁能否认，地球不是围绕太阳转的。|“不能否认”是肯定，再加“不是”，意思就反了。
+经过老师的教育，小刚端正了学习目的和学习态度。|词语搭配不对|经过老师的教育，小刚明确了学习目的，端正了学习态度。|经过老师的教育，小刚端正了学习目的。;经过老师的教育，小刚明确了学习态度和目的。|“目的”用“明确”，“态度”用“端正”。
+我们班的同学基本上全部到齐了。|前后矛盾|我们班的同学全部到齐了。|我们班的同学基本上都全部到了。;我们班的同学大概全部到齐了。|“基本上”是还差一点，“全部”是一个不少。
+由于他勤奋努力，因此以致取得了好成绩。|意思重复|由于他勤奋努力，因此取得了好成绩。|由于他勤奋努力，以致因此取得了好成绩。;由于因此他勤奋努力，取得了好成绩。|“因此”和“以致”用一个就行，好的结果不用“以致”。`};
+for(const g in BJ)BJ[g]=BJ[g].split('\n').map(l=>{const [q,k,a,w,e]=l.split('|');return {q,k,a,w:w.split(';'),e}});
+const BJK=['意思重复','词语搭配不对','缺少“谁”','前后矛盾','顺序不对','分类不清','否定用错了'];
+const bjQ=g=>L=>{const x=pick(BJ[g]),k=L===1?1:R(1,3);
+  if(k===1)return C(`这个句子有什么毛病？<br><b>${x.q}</b>`,x.k,shuf(BJK.filter(v=>v!==x.k)).slice(0,3),`${x.e}应该改成：${x.a}`,{yc:true});
+  if(k===2)return C(`哪一种改法是对的？<br><b>${x.q}</b>`,x.a,x.w,`${x.e}`,{yc:true});
+  const o=shuf(BJ[g].filter(y=>y!==x));return C('下面哪个句子没有毛病？',x.a,o.slice(0,3).map(y=>y.q),o.slice(0,3).map(y=>`“${y.q.slice(0,8)}……”：${y.e}`).join(''),{yc:true})};
+/* 关联词：句子|答案|错误选项|讲解 */
+const GL={
+4:`（ ）下雨了，（ ）我们不去公园了。|因为……所以……|虽然……但是……;一边……一边……;不但……而且……|下雨是原因，不去公园是结果。
+（ ）天气很冷，（ ）小明还是去跑步。|虽然……但是……|因为……所以……;一边……一边……;如果……就……|天冷和跑步意思相反，是转折。
+妹妹（ ）唱歌，（ ）跳舞。|一边……一边……|因为……所以……;虽然……但是……;如果……就……|两件事同时做。
+（ ）明天不下雨，我们（ ）去放风筝。|如果……就……|虽然……但是……;一边……一边……;因为……所以……|先说条件，再说结果。
+小兔（ ）跑得快，（ ）很聪明。|不但……而且……|因为……所以……;虽然……但是……;一边……一边……|两个都是优点，后面更进一层。
+我（ ）看书，（ ）听音乐。|有时……有时……|因为……所以……;虽然……但是……;如果……就……|说的是不同时候做不同的事。
+（ ）弟弟生病了，（ ）今天没有上学。|因为……所以……|虽然……但是……;一边……一边……;不但……而且……|生病是原因，没上学是结果。
+（ ）题目很难，（ ）我还是做出来了。|虽然……但是……|因为……所以……;如果……就……;一边……一边……|题目难和做出来意思相反。
+（ ）你想要，我（ ）送给你。|如果……就……|虽然……但是……;一边……一边……;因为……所以……|先假设一种情况，再说结果。
+奶奶（ ）择菜，（ ）和我聊天。|一边……一边……|因为……所以……;虽然……但是……;如果……就……|两件事同时进行。
+荷花（ ）颜色美，（ ）还有清香。|不但……而且……|因为……所以……;虽然……但是……;如果……就……|后面比前面更进一层。`,
+5:`（ ）多读书，（ ）能写好作文。|只有……才……|虽然……但是……;不但……而且……;一边……一边……|多读书是必须的条件。
+（ ）遇到困难，他（ ）不放弃。|即使……也……|因为……所以……;不但……而且……;只有……才……|先假设困难，再说结果不变。
+（ ）认真复习，（ ）能取得好成绩。|只要……就……|虽然……但是……;不是……而是……;一边……一边……|有了这个条件，就有这个结果。
+这本书（ ）我的，（ ）小丽的。|不是……而是……|因为……所以……;只要……就……;不但……而且……|否定前面的，肯定后面的。
+这里的风景（ ）很美，（ ）空气也很新鲜。|不但……而且……|虽然……但是……;因为……所以……;不是……而是……|两个优点，后面更进一层。
+（ ）他个子小，（ ）力气很大。|虽然……但是……|因为……所以……;只要……就……;不但……而且……|个子小和力气大意思相反。
+（ ）路上堵车，（ ）他迟到了。|因为……所以……|虽然……但是……;即使……也……;只有……才……|堵车是原因，迟到是结果。
+（ ）用放大镜，我们（ ）能看清蚂蚁的触角。|只有……才……|虽然……但是……;不是……而是……;不但……而且……|放大镜是必须的条件。
+（ ）天天练习，字（ ）会越写越好。|只要……就……|虽然……但是……;不是……而是……;即使……也……|有了练习，就有进步。
+（ ）下大雨，邮递员叔叔（ ）按时送信。|即使……也……|因为……所以……;不是……而是……;只有……才……|先说困难，结果不变。
+天上飞的（ ）小鸟，（ ）一只风筝。|不是……而是……|因为……所以……;即使……也……;只要……就……|否定前面的，肯定后面的。`,
+6:`（ ）山有多高，我们（ ）要爬上去。|无论……都……|因为……所以……;虽然……但是……;不是……而是……|不管什么条件，结果都一样。
+他（ ）自己受伤，（ ）让同学受伤。|宁可……也不……|因为……所以……;不但……而且……;如果……就……|比较以后，选前面，不要后面。
+（ ）坐车去，（ ）走路去，还能锻炼身体。|与其……不如……|虽然……但是……;因为……所以……;即使……也……|比较以后，选后面的。
+（ ）天气多么恶劣，消防员叔叔（ ）坚守岗位。|不管……都……|只有……才……;不但……而且……;因为……所以……|任何条件下结果都不变。
+（ ）没有老师的帮助，我（ ）不会有今天的进步。|如果……就……|虽然……但是……;不但……而且……;与其……不如……|假设一种情况，再说结果。
+一个人（ ）有错就改，（ ）是好样的。|只要……就……|虽然……但是……;不是……就是……;与其……不如……|有了这个条件，就有这个结果。
+（ ）失败了很多次，爱迪生（ ）没有灰心。|虽然……但是……|因为……所以……;只要……就……;与其……不如……|失败和不灰心意思相反。
+（ ）在家里等，（ ）主动去问一问。|与其……不如……|虽然……但是……;因为……所以……;不但……而且……|比较以后，选后面的。
+（ ）是谁犯了错，（ ）应该勇敢承认。|无论……都……|虽然……但是……;不但……而且……;与其……不如……|不管是谁，结果都一样。
+他（ ）少睡一会儿，（ ）把作业拖到明天。|宁可……也不……|因为……所以……;不但……而且……;虽然……但是……|选前面，坚决不要后面。
+蝙蝠（ ）鸟，（ ）会飞的哺乳动物。|不是……而是……|因为……所以……;宁可……也不……;如果……就……|否定前面，肯定后面。`,
+7:`（ ）你认真思考，（ ）能找到解题的方法。|只要……就……|虽然……但是……;宁可……也不……;不是……就是……|有了条件，就有结果。
+周末，爸爸（ ）看书，（ ）写文章，从来不闲着。|不是……就是……|因为……所以……;虽然……但是……;即使……也……|两件事里总有一件。
+战士们（ ）牺牲自己，（ ）向敌人低头。|宁可……也不……|不但……而且……;因为……所以……;只要……就……|选前面，坚决不要后面。
+（ ）把时间花在抱怨上，（ ）动手去做。|与其……不如……|虽然……但是……;不但……而且……;因为……所以……|比较以后选后面的。
+（ ）科学技术再发达，我们（ ）要保护环境。|即使……也……|因为……所以……;不是……而是……;只有……才……|先退一步说，结果不变。
+（ ）不断练习，（ ）能真正掌握一门本领。|只有……才……|虽然……但是……;不是……就是……;宁可……也不……|这是必须的条件。
+（ ）困难再大，我们（ ）要按时完成任务。|即使……也……|因为……所以……;不是……就是……;与其……不如……|先退一步说，结果不变。
+这个周末，我们（ ）去爬山，（ ）去参观博物馆，总要出去走走。|要么……要么……|因为……所以……;虽然……但是……;只有……才……|两种选择里选一种。
+（ ）大家互相谦让，（ ）不会发生争吵。|只要……就……|虽然……但是……;宁可……也不……;不是……就是……|有了条件，就有结果。
+（ ）是狂风还是暴雨，海燕（ ）勇敢地飞翔。|无论……都……|因为……所以……;与其……不如……;不是……就是……|任何条件下，结果都不变。`,
+8:`（ ）大家齐心协力，（ ）没有克服不了的困难。|只要……就……|虽然……但是……;与其……不如……;宁可……也不……|有了条件，就有结果。
+（ ）是老人，（ ）孩子，都喜欢来这里散步。|无论……还是……|因为……所以……;不是……而是……;宁可……也不……|两种情况都包括在内。
+竹子（ ）外表挺拔，（ ）品格坚韧。|不仅……而且……|虽然……但是……;不是……而是……;因为……所以……|后面比前面更进一层。
+（ ）前面有千难万险，红军战士（ ）勇往直前。|即使……也……|因为……所以……;不是……就是……;只有……才……|先假设困难，结果不变。
+（ ）取得了很大成绩，他（ ）很谦虚。|尽管……还是……|因为……所以……;只要……就……;与其……不如……|取得成绩和谦虚之间是转折。
+（ ）说这是一次考试，（ ）说这是一次锻炼。|与其……不如……|因为……所以……;虽然……但是……;只要……就……|比较以后，更同意后面的说法。
+（ ）没有前人的积累，（ ）不会有今天的科学成就。|如果……就……|虽然……但是……;不但……而且……;与其……不如……|假设一种情况，再说结果。
+古人（ ）点油灯读书到深夜，（ ）浪费一点儿时间。|宁可……也不……|因为……所以……;不是……而是……;只要……就……|选前面，坚决不要后面。
+真正的勇敢（ ）不害怕，（ ）害怕时仍然去做该做的事。|不是……而是……|因为……所以……;不但……而且……;只要……就……|否定前面，肯定后面。
+（ ）亲自去试一试，（ ）知道答案对不对。|只有……才……|虽然……但是……;不是……就是……;与其……不如……|亲自尝试是必须的条件。`};
+for(const g in GL)GL[g]=BKS(GL[g].split('\n').map(l=>'2|选合适的关联词：<br>'+l).join('\n'));
+/* 修辞：句子|修辞|讲解 */
+const XC={
+5:`弯弯的月亮像一条小船。|比喻|把月亮比作小船。
+小鸟在枝头唱着动听的歌。|拟人|把小鸟当作人来写，会“唱歌”。
+教室里静得连一根针掉在地上都听得见。|夸张|故意往小里说，突出非常安静。
+柳树姑娘对着湖水梳理长长的头发。|拟人|把柳树写成会梳头的姑娘。
+露珠像一颗颗亮晶晶的珍珠。|比喻|把露珠比作珍珠。
+他的嗓门大得能把房顶掀翻。|夸张|故意夸大声音。
+秋风悄悄地给树叶换上了黄衣裳。|拟人|把秋风写成会给人换衣服的人。
+草原像一块绿色的大地毯。|比喻|把草原比作地毯。`,
+6:`这点儿困难难道能吓倒我们吗？|反问|用问的语气表示“吓不倒我们”。
+什么是真正的朋友？真正的朋友是在你困难时帮助你的人。|设问|自己提问，自己回答。
+花园里的花红的像火，粉的像霞，白的像雪。|排比|三个结构相同的部分连在一起。
+飞流直下三千尺，疑是银河落九天。|夸张|“三千尺”故意夸大瀑布的高。
+溪水唱着歌向远方跑去。|拟人|把溪水写成会唱歌、会跑的人。
+荷叶挨挨挤挤的，像一个个碧绿的大圆盘。|比喻|把荷叶比作大圆盘。
+不好好学习，怎么能取得好成绩呢？|反问|意思是“不能取得好成绩”。
+是谁创造了这个奇迹？是勤劳的人们。|设问|自问自答。`,
+7:`他累得骨头都散架了。|夸张|故意夸大累的程度。
+时间就是生命。|比喻|没有“像”，直接说“是”，是暗喻。
+母爱是一盏灯，照亮我的路；母爱是一把伞，为我遮风挡雨；母爱是一首歌，伴我成长。|排比|三个句式相同的句子，语气更强。
+我们怎能忘记老师的教导？|反问|意思是“不能忘记”。
+海浪愤怒地拍打着礁石。|拟人|“愤怒”是人的感情。
+为什么天空是蓝的？这是因为阳光被空气散射了。|设问|先提问，再回答。
+虚心使人进步，骄傲使人落后。|对比|把两种相反的情况放在一起比较。
+桂林的山真奇啊，像老人，像巨象，像骆驼。|比喻|把山比作不同的东西。`,
+8:`青山不语，默默地守护着这个小村庄。|拟人|“不语”“守护”是人的行为。
+书是钥匙，能打开智慧之门；书是阶梯，能帮助人们登上理想的高峰；书是良药，能医治愚昧之症。|排比|三个相同结构的分句。
+有的人活着，心里只有自己；有的人离开了，大家却永远记得他。|对比|把两种人放在一起比较。
+这样的精神难道不值得我们学习吗？|反问|意思是“值得我们学习”。
+蜀道之难，难于上青天。|夸张|故意夸大路难走的程度。
+两岸青山相对出，孤帆一片日边来。|对偶|上下两句字数相等，结构相似。
+时光像流水一样，从指缝间悄悄溜走。|比喻|把时光比作流水。
+什么是幸福？幸福就是做自己喜欢的事。|设问|自问自答。`};
+const XCK={5:['比喻','拟人','夸张','排比'],6:['比喻','拟人','夸张','排比','反问','设问'],7:['比喻','拟人','夸张','排比','反问','设问','对比'],8:['比喻','拟人','夸张','排比','反问','设问','对比','对偶']};
+for(const g in XC)XC[g]=XC[g].split('\n').map(l=>l.split('|'));
+const xcQ=g=>L=>{const B=XC[g],x=pick(B),K=shuf(XCK[g].filter(v=>v!==x[1]));
+  const o=shuf(B.filter(y=>y[1]!==x[1]));if(L>1&&R(0,1)&&o.length>=3)return C(`下面哪个句子用了<b>${x[1]}</b>？`,x[0],o.slice(0,3).map(y=>y[0]),`${x[2]}${o.slice(0,3).map(y=>`“${y[0].slice(0,7)}……”是${y[1]}`).join('；')}。`);
+  return C(`这个句子用了什么修辞方法？<br><b>${x[0]}</b>`,x[1],K.slice(0,3),x[2])};
+/* 阅读：每篇 4 题，分别练 找信息、推想、词语意思、主要内容 */
+const RDX={
+3:[['晚上，小熊看见月亮掉进了水桶里。它伸手去捞，月亮碎了。小熊急得哭起来。妈妈说：“你抬头看看。”小熊一抬头，月亮好好地挂在天上呢！',[
+ ['小熊看见月亮在哪里？','水桶里',['屋顶上','书包里','树洞里'],'第一句说“月亮掉进了水桶里”。'],['水桶里的“月亮”其实是什么？','月亮的倒影',['一个盘子','一块冰','真的月亮'],'水面能照出月亮的样子，那是倒影。'],['小熊为什么哭？','以为把月亮弄碎了',['肚子饿了','水桶破了','找不到妈妈'],'它一捞，水晃动，影子就碎了。'],['这件事发生在什么时候？','晚上',['早上','中午','下午'],'开头就写了“晚上”。']]],
+ ['星期天，奶奶和我去菜园。奶奶拔萝卜，我来提篮子。萝卜又大又白，装满了一篮子。我说：“奶奶，您歇一会儿，我来拿！”',[
+ ['奶奶在菜园里做什么？','拔萝卜',['浇水','种花','摘苹果'],'短文说“奶奶拔萝卜”。'],['萝卜是什么样子的？','又大又白',['又小又红','又长又绿','又圆又黄'],'“萝卜又大又白”。'],['“您歇一会儿”中，“歇”的意思是','休息',['走路','说话','吃饭'],'“歇一会儿”就是休息一会儿。'],['“我”是个怎样的孩子？','懂事，会关心奶奶',['很懒','很胆小','爱哭'],'“我来拿”，说明我关心奶奶。']]],
+ ['小猪第一次种西瓜。它天天给西瓜苗浇水、拔草。夏天到了，西瓜长得圆圆的、大大的。小猪请朋友们来吃西瓜，大家都说真甜！',[
+ ['小猪种了什么？','西瓜',['南瓜','玉米','草莓'],'短文第一句说小猪种西瓜。'],['小猪天天为西瓜苗做什么？','浇水、拔草',['唱歌、跳舞','拍照','盖被子'],'“天天给西瓜苗浇水、拔草”。'],['西瓜为什么长得好？','小猪天天照顾它',['小猪运气好','朋友送来的','下了一场雪'],'天天浇水拔草，西瓜才长得好。'],['小猪是怎样对待朋友的？','愿意和朋友分享',['不理朋友','自己偷偷吃','把西瓜卖给朋友'],'它请朋友们来吃西瓜。']]]],
+4:[['小刺猬在森林里捡到一个大苹果。它刚想吃，看见小兔饿得坐在树下，就把苹果分了一半给小兔。第二天下大雨，小刺猬没带伞，小兔打着大荷叶跑来接它回家。',[
+ ['小刺猬捡到了什么？','一个大苹果',['一把伞','一片荷叶','一根萝卜'],'第一句写了。'],['小兔用什么给小刺猬挡雨？','大荷叶',['苹果','大树','雨衣'],'“小兔打着大荷叶跑来”。'],['小兔为什么来接小刺猬？','小刺猬帮助过它，它也想帮小刺猬',['它想要苹果','它迷路了','它喜欢下雨'],'朋友之间互相帮助。'],['这个故事告诉我们什么？','朋友要互相关心、互相帮助',['下雨不能出门','苹果很好吃','不要捡东西'],'分苹果、送荷叶，都是互相帮助。']]],
+ ['壁虎的尾巴被蛇咬住了，它一挣，挣断尾巴逃走了。没有尾巴多难看啊！壁虎很难过。可是过了些日子，壁虎的尾巴又长出来了。原来，壁虎的尾巴断了以后还能再长，这是它保护自己的本领。',[
+ ['谁咬住了壁虎的尾巴？','蛇',['猫','小鸟','青蛙'],'第一句写了。'],['壁虎是怎样逃走的？','挣断尾巴',['咬了蛇一口','躲进水里','叫来朋友'],'“挣断尾巴逃走了”。'],['“本领”的意思是','能力',['样子','朋友','名字'],'保护自己的本领，就是保护自己的能力。'],['壁虎的尾巴断了以后会怎样？','还能再长出来',['永远没有了','变成脚','马上长好'],'“过了些日子，尾巴又长出来了”。']]],
+ ['周末，爸爸教我骑自行车。我一上车就摇摇晃晃，摔了好几次，膝盖都青了。爸爸说：“眼睛看前面，别怕！”我又试了一次，车子稳稳地向前走了。我回头一看，爸爸早就松开了手。',[
+ ['爸爸教“我”做什么？','骑自行车',['游泳','跳绳','下棋'],'第一句写了。'],['“膝盖都青了”说明什么？','摔得很疼，练得很辛苦',['膝盖画了颜色','穿了青色裤子','天气很冷'],'摔了好几次，膝盖摔青了。'],['爸爸提醒“我”要注意什么？','眼睛看前面，别怕',['骑慢一点','回头看爸爸','看自己的脚'],'找爸爸说的话。'],['“爸爸早就松开了手”说明什么？','“我”已经自己会骑了',['爸爸生气了','爸爸累了','车子坏了'],'没有爸爸扶着也能骑稳，说明学会了。']]]],
+5:[['在南极，企鹅爸爸担任孵蛋的工作。企鹅妈妈产下蛋以后，就去海里找食物。企鹅爸爸把蛋放在脚背上，用肚子下面厚厚的皮毛盖住。它不吃不喝，在寒风里站两个多月，靠身体里的脂肪活着。等小企鹅出世时，爸爸的体重几乎少了一半。',[
+ ['企鹅爸爸把蛋放在哪里？','脚背上',['雪地里','石头窝里','翅膀上'],'第三句写了。'],['企鹅爸爸两个多月不吃不喝，靠什么活着？','身体里的脂肪',['海水','冰雪','企鹅妈妈送的食物'],'“靠身体里的脂肪活着”。'],['短文里“出世”的意思是','出生',['离开','长大','下海'],'小企鹅从蛋里出来，就是出生。'],['这段话主要写了什么？','企鹅爸爸孵蛋非常辛苦',['南极的天气','企鹅妈妈怎样捕鱼','小企鹅怎样学游泳'],'每一句都围绕企鹅爸爸孵蛋来写。']]],
+ ['画家画了一幅画，挂在街上，请大家把画得不好的地方圈出来。晚上，画上圈满了圈，画家很难过。老师让他再画一幅一样的，这次请大家圈出画得好的地方。晚上，画上同样圈满了圈。',[
+ ['第一次，画家请大家圈出什么？','画得不好的地方',['画得好的地方','自己喜欢的颜色','错别字'],'找第一句。'],['第二次的结果怎样？','画上也圈满了圈',['一个圈也没有','只有一个圈','画不见了'],'“同样圈满了圈”。'],['为什么两幅一样的画，圈的意思不同？','不同的人看法不一样',['画家偷偷改了画','街上的人看错了','老师圈的'],'有人觉得不好的地方，有人觉得好。'],['这个故事想告诉我们什么？','不要因为别人的批评就失去信心',['不要在街上挂画','要多画圈','画画没有用'],'同一处，有人说坏，有人说好，要有自己的判断。']]],
+ ['爷爷的菜园边有一口老井。夏天，井水凉丝丝的，爷爷把西瓜放进篮子，吊到井里。等我们玩累了，他就把西瓜提上来，切开，咬一口，从嘴里一直凉到心里。冬天，井口冒着白气，井水反而是温温的，奶奶就用它来洗菜。',[
+ ['夏天，爷爷把西瓜吊到井里是为了什么？','让西瓜变凉',['把西瓜洗干净','怕别人拿走','让西瓜长大'],'井水凉丝丝的，能让西瓜变凉。'],['“从嘴里一直凉到心里”写出了什么？','吃西瓜时非常凉爽、舒服',['西瓜冻坏了','心里很难过','生病了'],'写出了凉爽痛快的感觉。'],['冬天的井水是怎样的？','温温的',['结冰的','滚烫的','凉丝丝的'],'“井水反而是温温的”。'],['短文按什么顺序写老井？','先写夏天，再写冬天',['先写冬天，再写夏天','从早到晚','从上到下'],'按季节来写。']]]],
+6:[['蜂鸟是世界上最小的鸟，有的只有拇指那么大，体重还不如一枚硬币。它的翅膀每秒能扇动几十次，所以能像直升机一样停在半空，还能倒着飞。为了补充体力，它一天要访问上千朵花，吸食花蜜。',[
+ ['蜂鸟为什么能停在半空？','翅膀扇动得非常快',['身体里有气','有直升机帮忙','停在树枝上'],'“每秒能扇动几十次，所以能……停在半空”。'],['“体重还不如一枚硬币”是为了说明什么？','蜂鸟非常轻',['蜂鸟很值钱','硬币很重','蜂鸟像硬币'],'用硬币作比较，说明它很轻。'],['“像直升机一样停在半空”用了什么说明方法？','打比方',['列数字','举例子','分类别'],'把蜂鸟比作直升机。'],['这段话主要介绍了蜂鸟的什么？','体形小、飞行本领特别',['生活的国家','羽毛的颜色','怎样筑巢'],'前面写小，后面写飞行和吃东西。']]],
+ ['放学时下起了大雨。小雨看见门口的书店亮着灯，便跑进去躲雨。她怕弄湿了书，就站在门边，不敢往里走。店主阿姨递来一条毛巾，指了指窗边的椅子：“坐那儿看吧，雨停了再走。”后来，每次经过书店，小雨都会进去帮阿姨把门口的雨伞架摆整齐。',[
+ ['小雨为什么站在门边，不往里走？','怕弄湿了书',['怕见到店主','等妈妈来接','不喜欢看书'],'“她怕弄湿了书”。'],['从小雨站在门边可以看出她怎样？','为别人着想',['胆小怕事','不懂礼貌','粗心大意'],'怕弄湿别人的书，说明她体贴。'],['后来小雨为什么总帮阿姨摆雨伞架？','她记得阿姨的好，想回报她',['阿姨给她钱','老师让她做的','她喜欢雨伞'],'阿姨帮助过她，她用行动感谢。'],['给短文加题目，哪个最合适？','书店里的温暖',['一场大雨','怎样摆雨伞','我爱看书'],'短文写的是人与人之间的关心。']]],
+ ['溶洞里的石笋是水滴“种”出来的。含有矿物质的水从洞顶一滴一滴落下，每一滴只在地上留下极少的一点东西。有的石笋要用一百年左右，才能长高一厘米。今天我们看到的比人还高的石笋，水滴已经不声不响地忙了上万年。',[
+ ['石笋是怎样形成的？','水滴留下的矿物质慢慢堆积起来',['有人用石头雕刻的','从土里长出的植物','洞顶掉下来的石块'],'第二句写了形成的过程。'],['“一百年左右，才能长高一厘米”说明什么？','石笋长得非常慢',['石笋很矮','水滴很大','溶洞很年轻'],'用具体的数字说明慢。'],['“种”字为什么加上引号？','石笋并不是真的种出来的',['强调石笋很贵','表示有人说话','写错了字'],'这里不是“种植”的意思，是一种形象的说法。'],['这段话给我们什么启示？','一点一滴地坚持，能做成大事',['不要去溶洞玩','水很浪费','做事越快越好'],'小小的水滴坚持上万年，堆成了高高的石笋。']]]],
+7:[['古时候有个叫陈尧咨的人，箭射得很准，十分得意。一个卖油的老翁看了，只是微微点头，说：“没什么，手熟罢了。”他把葫芦放在地上，用一枚铜钱盖住葫芦口，慢慢地把油倒进去。油从铜钱中间的小孔流入，铜钱却一点儿也没有沾湿。',[
+ ['老翁认为箭射得准的原因是什么？','练习多了，手就熟了',['运气好','弓箭好','天生聪明'],'“手熟罢了”。'],['老翁倒油，铜钱没有沾湿，说明什么？','他倒油的技术非常熟练',['油很少','铜钱很大','葫芦漏了'],'从小孔倒油而不沾湿，需要非常熟练。'],['“微微点头”表现了老翁怎样的态度？','觉得不算特别了不起',['非常佩服','非常生气','没有看懂'],'他认为这只是手熟，所以只是微微点头。'],['这个故事说明了什么道理？','熟能生巧',['人外有人，不要学习','射箭比倒油难','做生意要诚实'],'射箭和倒油都靠反复练习。']]],
+ ['沙漠里的植物各有各的本领。胡杨的根能伸到地下十几米处找水；仙人掌把叶子变成了刺，减少水分散失，还把水储存在肥厚的茎里；短命菊更有趣，只要有一点点雨，它就赶紧发芽、开花、结果，几个星期就走完一生。',[
+ ['仙人掌把水储存在哪里？','肥厚的茎里',['刺里','根里','花里'],'“把水储存在肥厚的茎里”。'],['短命菊为什么要很快走完一生？','沙漠里有雨的时间很短',['它不喜欢太阳','它怕动物','它长得太小'],'一有雨就抓紧时间，因为雨水很少。'],['这段话是怎样写的？','先总说，再分别举例',['先举例，再总说','按时间顺序','按地点变化'],'第一句总说，后面举三种植物。'],['作者用三种植物想说明什么？','沙漠植物有适应干旱的本领',['沙漠很美','植物都怕热','沙漠里雨很多'],'第一句就是中心句。']]],
+ ['考试成绩发下来，我只考了七十分。我把试卷揉成一团，塞进书包最底层。晚饭时，妈妈没有问，只是往我碗里夹了一块排骨。睡觉前，我发现那张试卷平平整整地放在书桌上，旁边有一张纸条：“皱了的纸可以抚平，做错的题可以弄懂。”',[
+ ['“我”为什么把试卷塞进书包最底层？','没考好，怕妈妈看见',['怕弄丢了','书包太满','想明天再写'],'只考了七十分，不想让人知道。'],['是谁把试卷抚平的？','妈妈',['老师','爸爸','“我”自己'],'从纸条和前文可以推想出来。'],['纸条上的话是什么意思？','犯了错没关系，弄懂它就好',['纸不能弄皱','以后不要考试','要把字写工整'],'用抚平试卷来比喻改正错误。'],['从妈妈的做法可以看出她怎样？','理解孩子，用温和的方式鼓励',['不关心成绩','很生气','没发现试卷'],'她没有责备，用纸条鼓励。']]]],
+8:[['人们常说“近朱者赤，近墨者黑”，意思是环境会影响人。但是，莲花长在淤泥里，却干干净净；许多人出身贫寒，却成就了大事。可见，环境虽然重要，自己的选择和努力更重要。',[
+ ['作者的观点是什么？','自己的选择和努力更重要',['环境决定一切','莲花很美','人要远离墨水'],'最后一句“可见……”是观点。'],['作者举了哪些例子来说明？','莲花和出身贫寒却有成就的人',['朱砂和墨','淤泥和池塘','老师和学生'],'中间两个分句是例子。'],['“但是”在文中起什么作用？','引出和前面不同的看法',['总结全文','说明原因','表示时间'],'从别人的说法转到自己的看法。'],['下面哪个例子也能支持作者的观点？','凿壁偷光的匡衡家里很穷，却刻苦读书，学有所成',['孟母为了孩子三次搬家','在图书馆里大家都很安静','和爱运动的朋友一起，我也爱上了跑步'],'匡衡环境差，靠自己努力成功。其他几个说的是环境影响人。']]],
+ ['祖父有一只旧怀表，表壳磨得发亮。他每天清晨都要给它上弦，再贴在耳边听一听。我问：“手机上就能看时间，为什么还要用它呢？”祖父笑了：“这是你太爷爷留给我的。它走着，我就觉得他还在。”那天起，我每次回老家，都要听一听那滴答声。',[
+ ['“表壳磨得发亮”说明什么？','怀表用了很多年，常被拿在手里',['怀表是新买的','怀表是金子做的','怀表刚刚修好'],'长年累月抚摸，表壳才会磨亮。'],['祖父为什么一直用这只旧怀表？','怀念自己的父亲',['手机坏了','怀表走得更准','舍不得花钱'],'“它走着，我就觉得他还在”。'],['最后一句“我每次都要听一听那滴答声”表现了什么？','“我”懂得了这份亲情',['“我”想知道时间','“我”想要这只表','“我”觉得好玩'],'从不理解到理解，情感传了下来。'],['怀表在文中的作用是什么？','连接几代人感情的线索',['说明时间宝贵','介绍钟表知识','表现祖父很节俭'],'全文围绕怀表写亲情。']]],
+ ['为什么树叶到了秋天会变色？春夏两季，叶子里的叶绿素很多，把其他颜色都盖住了。秋天气温下降、日照变短，叶绿素慢慢分解，原来藏在叶子里的黄色就显露出来。有些树的叶子还会产生花青素，叶片便成了红色。',[
+ ['春夏时，叶子为什么是绿色的？','叶绿素多，盖住了其他颜色',['只有绿色一种颜色','雨水多','气温低'],'第二句写了原因。'],['银杏叶在秋天变黄，按照短文可以怎样解释？','叶绿素分解，黄色显露出来',['产生了花青素','被太阳晒黄了','叶子生病了'],'黄色本来就藏在叶子里。'],['使叶片变红的物质是什么？','花青素',['叶绿素','水分','糖分'],'最后一句写了。'],['短文开头用问句，有什么好处？','引起读者的兴趣，引出下文',['表示作者不知道答案','表达愤怒','总结全文'],'先提问，再说明，是说明文常用的开头。']]]]};
+const rdxQ=g=>L=>{const P=pick(RDX[g]),x=P[1][L===1?0:R(0,3)];return C(`<div class="psg">${P[0]}</div>${x[0]}`,x[1],x[2],x[3])};
+const MIX=[];
+for(let g=3;g<=8;g++){const n=GN[g];
+  MIX.push({id:'idm'+g,g:[g],mix:true,ms:g===3?2:1,name:'成语和四字词语',sub:n+' · 意思和写法',gen:idmQ(g)});
+  if(BJ[g])MIX.push({id:'bj'+g,g:[g],mix:true,name:'修改病句',sub:n+' · 找毛病，改正确',gen:bjQ(g)});
+  if(GL[g])MIX.push({id:'gl'+g,g:[g],mix:true,ms:g===4?2:1,name:'关联词',sub:n+' · 因为所以、虽然但是……',gen:L=>BKT(GL[g],2)});
+  if(XC[g])MIX.push({id:'xc'+g,g:[g],mix:true,name:'修辞方法',sub:n+' · 比喻、拟人……',gen:xcQ(g)});
+  MIX.push({id:'rdx'+g,g:[g],mix:true,ms:g===3?2:1,name:'课外阅读',sub:n+' · 找信息、推想、词义、大意',gen:rdxQ(g)})}
+MIX.forEach(t=>{const f=t.gen;t.gen=L=>{const q=f(L);q.lay=t.name;return q}});
+CHN.push(...MIX);
+
 const SUBJ={math:{name:'数学',en:'数数、计算、图形、时间',c:'#1f6feb',t:MATH},cn:{name:'语文',en:'识字、拼音、古诗',c:'#e5484d',t:CHN},sci:{name:'科学',en:'动物、植物、身体、天气、材料',c:'#2f9e44',t:SCI},en:{name:'英语',en:'字母、单词、句子',c:'#e8590c',t:ENG},fr:{name:'法语',en:'mots, verbes, nombres',c:'#3a49c9',t:FRA}};
-function topicsFor(s,g){const sd=STD[s]||'cn',all=SUBJ[s].t.filter(t=>(!t.s||t.s===SEM)&&(t.std||'cn')===sd),T=all.filter(t=>t.g.includes(g));if(T.length)return {T,from:g};for(let d=1;d<9;d++)for(const h of [g-d,g+d]){const U=all.filter(t=>t.g.includes(h));if(U.length)return {T:U,from:h}}return {T:[],from:g}}
+/* 某年级某学期的单元，按教材顺序 */
+const semUnits=(s,g,sm)=>s==='math'||s==='cn'?SUBJ[s].t.filter(t=>t.s===sm&&t.g.includes(g)):[];
+/* 旧的综合内容（列竖式、图形旋转等）没有分学期，一年级上册还没学过，不出 */
+function topicsFor(s,g){const sd=STD[s]||'cn',all=SUBJ[s].t.filter(t=>(!t.s||t.s===SEM)&&(t.std||'cn')===sd&&!(g===3&&SEM===1&&(s==='math'||s==='cn')&&!t.s&&!t.mix)&&!(t.ms>SEM)),T=all.filter(t=>t.g.includes(g));if(T.length)return {T,from:g};for(let d=1;d<9;d++)for(const h of [g-d,g+d]){const U=all.filter(t=>t.g.includes(h));if(U.length)return {T:U,from:h}}return {T:[],from:g}}
 const subjsFor=g=>Object.keys(SUBJ).filter(s=>topicsFor(s,g).T.length);
 
 const LV=['自动','简单','中等','困难'];
@@ -3306,10 +3962,10 @@ const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'
 const COLORS=['#1f6feb','#e5484d','#e8590c','#3a49c9','#12a150','#9c36b5'],GRADES=['幼儿园小班','幼儿园中班','幼儿园大班','一年级','二年级','三年级','四年级','五年级','六年级'],WD='日一二三四五六',ALLD=[0,1,2,3,4,5,6];
 const PRESET=['读绘本 15 分钟','阅读 20 分钟','练字一页','背一首古诗','跳绳 100 下','户外活动 30 分钟','帮忙做家务','练琴 20 分钟','画一幅画'];
 let subj='math',sel={},level=2,count=20,qs=[],idx=0,tries=0,cur='',correct=0,locked=false,mode='normal',t0=0,restShown=false,W8=null,curTask=null;
-if(location.hostname==='localhost')window.__dbg={get q(){return qs[idx]},get qs(){return qs},get ST(){return ST},get DB(){return DB},run:f=>f({start,MSEM,setGR,setSem,polySVG})};
+if(location.hostname==='localhost')window.__dbg={get q(){return qs[idx]},get qs(){return qs},get ST(){return ST},get DB(){return DB},run:f=>f({start,MSEM,setGR,setSem,polySVG,smartBuild,topicsFor,progOf,semUnits,variantOf,bkey,record,qk,kidSem,autoLevel,setSubj:x=>{subj=x},SUBJ})};
 for(const k in SUBJ)sel[k]=new Set(SUBJ[k].t.map(t=>t.id));
 let uidN=Date.now();const uid=()=>(uidN++).toString(36)+Math.random().toString(36).slice(2,6);
-const defaultTasks=g=>{const c=Date.now(),d=()=>ALLD.slice();g=g??4;if(g<=2)return [{id:uid(),c,k:'p',subj:'sci',mode:'smart',count:8,level:0,topics:[],days:d()},{id:uid(),c,k:'p',subj:'math',mode:'smart',count:8,level:0,topics:[],days:d()},{id:uid(),c,k:'t',title:'和爸爸妈妈读绘本 15 分钟',days:d()}];return [{id:uid(),c,k:'p',subj:'math',mode:'smart',count:20,level:0,topics:[],days:d()},{id:uid(),c,k:'p',subj:'cn',mode:'smart',count:15,level:0,topics:[],days:d()},{id:uid(),c,k:'t',title:'阅读 20 分钟',days:d()}]};
+const defaultTasks=g=>{const c=Date.now(),d=()=>ALLD.slice();g=g??4;if(g<=2)return [{id:uid(),c,k:'p',subj:'sci',mode:'smart',count:8,level:0,topics:[],days:d()},{id:uid(),c,k:'p',subj:'math',mode:'smart',count:8,level:0,topics:[],days:d()},{id:uid(),c,k:'t',title:'和爸爸妈妈读绘本 15 分钟',days:d()}];return [{id:uid(),c,k:'p',subj:'math',mode:'smart',count:g===3?10:15,level:0,topics:[],days:d()},{id:uid(),c,k:'p',subj:'cn',mode:'smart',count:g===3?10:15,level:0,topics:[],days:d()},{id:uid(),c,k:'t',title:'阅读 20 分钟',days:d()}]};
 const newData=g=>({m:{},book:{},log:[],tasks:defaultTasks(g)});
 function migrate(o){const id=uid();return {v:4,ts:o.ts||0,kids:[{id,name:'宝贝',color:COLORS[0],grade:4}],cur:null,data:{[id]:{...newData(),m:o.m||{},book:o.book||{}}}}}
 let DB={v:4,ts:0,kids:[],cur:null,data:{}};
@@ -3405,14 +4061,25 @@ function taskTitle(t){if(t.k==='t')return t.title;const s=SUBJ[t.subj];const wha
 /* ---------- 掌握度与错题本 ---------- */
 const tkey=(s,id)=>s+'/'+id;
 function acc(s,id,D){const a=(D||ST).m[tkey(s,id)]||[];return a.length?{n:a.length,p:Math.round(a.reduce((x,y)=>x+y,0)/a.length*100)}:{n:0,p:0}}
-function autoLevel(s,id){const a=(ST.m[tkey(s,id)]||[]).slice(-10);if(a.length<5)return GR<=3?1:2;const p=a.reduce((x,y)=>x+y,0)/a.length;return p>=.85?3:p<.6?1:2}
+function autoLevel(s,id){const a=(ST.m[tkey(s,id)]||[]).slice(-10),ok=a.reduce((x,y)=>x+y,0);if(a.length<3)return 1;if(a.length<5)return ok===a.length?2:1;const p=ok/a.length;return p>=.85?3:p<.6?1:2}
 const bkey=q=>q.subj+'|'+q.tid+'|'+q.q+'|'+q.a+'|'+(q.fig||'');
 function clean(q){const c={...q};for(const k of RT.concat(['fromBook']))delete c[k];if(c.t==='write')c.ex='';return c}
+/* 最近做过的 400 道题（只存指纹） */
+const qk=q=>h53(q.q+(q.fig||'')+q.a);
+isRecent=q=>!!(ST&&ST.rq&&ST.rq.includes(qk(q)));
+/* 同类题：题型一样、数字或内容不同。找不到就用原题，选项重新排 */
+const qsig=q=>q.t+'|'+(Array.isArray(q.fig)?q.fig[0]:'')+'|'+String(q.q).replace(/<svg.*?<\/svg>/gs,'').replace(/<[^>]+>/g,'').replace(/[\d.]+/g,'#');
+function variantOf(q){const T=SUBJ[q.subj]&&SUBJ[q.subj].t.find(t=>t.id===q.tid),me=bkey(q),sg=qsig(q);
+  if(T&&q.t!=='write')for(let k=0;k<240;k++){let v;try{v=T.gen(1+k%3)}catch(e){break}if(v&&qsig(v)===sg){v.topic=q.topic;v.tid=q.tid;v.subj=q.subj;if(bkey(v)!==me)return v}}
+  const c=clean(q);if(c.t==='choice')c.opts=shuf(c.opts);return c}
+/* 答错的题，过几题再出一道同类的（每次最多 4 道，不计分） */
+function queueAgain(q){if(mode==='exam'||mode==='retry'||q.again||qs.filter(x=>x.again).length>=4)return;const v=variantOf(q);v.again=true;qs.splice(Math.min(idx+4,qs.length),0,v);updBar()}
 function record(q,ok){
+  if(q.again||q.nr)return; // 当场再练的题不改掌握程度，错题还是隔天复习
   const k=tkey(q.subj,q.tid),a=(ST.m[k]||[]).concat(ok?1:0).slice(-20);ST.m[k]=a;(ST.mt=ST.mt||{})[k]=Date.now();
-  const b=bkey(q),it=ST.book[b];
+  const b=q.fromBook&&ST.book[q.fromBook]?q.fromBook:bkey(q),it=ST.book[b];
   if(ok){if(it&&q.fromBook){it.box++;it.u=Date.now();if(it.box>=3){delete ST.book[b];(ST.bdel=ST.bdel||{})[h53(b)]=Date.now()}else it.due=today0()+[1,3,7][it.box]*DAY}}
-  else ST.book[b]={q:clean(q),box:0,due:today0()+DAY,added:Date.now(),u:Date.now()};
+  else ST.book[b]={q:it?it.q:clean(q),box:0,due:today0()+DAY,added:it?it.added:Date.now(),u:Date.now()};
   const keys=Object.keys(ST.book);if(keys.length>150)keys.sort((x,y)=>ST.book[x].added-ST.book[y].added).slice(0,keys.length-150).forEach(k=>delete ST.book[k]);
   saveDB(false);
 }
@@ -3548,7 +4215,7 @@ function dataPanel(){
    :`<p class="note">删除这台设备上所有孩子的档案、每日任务、学习记录、错题本和积分。不能恢复，建议先导出备份。</p><div class="row"><button class="pill dangerbtn" id="dLocal">删除这台设备上的全部数据</button></div>`}
    <p class="note" style="margin-top:16px">只删除某一个孩子：到「孩子档案」里操作。</p></div>`;
 }
-function wipeLocal(){for(const k of ['hx4','hx'])try{localStorage.removeItem(k)}catch(e){}DB={v:4,ts:Date.now(),kids:[],cur:null,data:{}};ST=null;pKid=null}
+function wipeLocal(){for(const k of ['hx4','hx','hxrun'])try{localStorage.removeItem(k)}catch(e){}DB={v:4,ts:Date.now(),kids:[],cur:null,data:{}};ST=null;pKid=null}
 async function parentAct(id){
   const v=x=>($(x)||{}).value||'';
   try{
@@ -3628,8 +4295,11 @@ function show(id){
   if((cur==='quiz'&&id==='result')||(cur==='result'&&id==='quiz')){replaceTop(id);return}
   STK.push(id);hpush();paint(id);
 }
+setInterval(()=>upd(),15000);
 function flush(){const f=pend;pend=[];f.forEach(x=>x())}
 function replaceTop(id){const i=STK.lastIndexOf(id);if(i>=0&&i<STK.length-1){show(id);return}STK[STK.length-1]=id;try{history.replaceState({fp:STK.length-1},'')}catch(e){}paint(id)}
+/* 有新版本时，等回到孩子首页再刷新，不打断做题 */
+let newVer=false;function upd(){const v=visible();if(newVer&&(v==='who'||v==='kid'||v==='home')&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'')){newVer=false;location.reload()}}
 function drawPage(id){
   if((id==='kid'||id==='home'||id==='result')&&!ST)id='who';
   if(id==='who')drawWho();else if(id==='kid')drawKid();else if(id==='home')drawHome();else if(id==='parent')drawParent();else if(id==='acct')drawAcct();else if(id==='board')drawBoard();
@@ -3650,7 +4320,7 @@ function pickKid(id){{const K=DB.kids.find(k=>k.id===id);if(K&&K.grade>8){ask(`�
 
 /* ---------- 谁来学习 ---------- */
 let nk={name:'',grade:4,color:COLORS[0]};
-function kidForm(id,title,btn){return `<div class="form" id="${id}"><b style="font-size:20px">${title}</b><label>名字</label><input type="text" class="kName" maxlength="10" value="${esc(nk.name)}" placeholder="名字或小名"><label>年级</label><select class="kGrade">${GRADES.map((g,i)=>`<option value="${i}"${i===nk.grade?' selected':''}>${g}</option>`).join('')}</select><label>学期</label><select class="kSem"><option value="0"${!nk.sem?' selected':''}>自动（现在是${autoSem()===1?'上':'下'}学期）</option><option value="1"${nk.sem===1?' selected':''}>上学期</option><option value="2"${nk.sem===2?' selected':''}>下学期</option></select><label>颜色</label><div class="row" style="margin:0">${COLORS.map(c=>`<button class="sw${c===nk.color?' on':''}" data-c="${c}" style="background:${c}" aria-label="颜色"></button>`).join('')}</div><p class="note">题目会按年级出。目前有幼儿园小班、中班、大班和一、二年级的内容；三年级以上正在制作，暂时先用二年级的内容。</p><div class="row"><button class="big alt kSave">${btn}</button></div></div>`}
+function kidForm(id,title,btn){return `<div class="form" id="${id}"><b style="font-size:20px">${title}</b><label>名字</label><input type="text" class="kName" maxlength="10" value="${esc(nk.name)}" placeholder="名字或小名"><label>年级</label><select class="kGrade">${GRADES.map((g,i)=>`<option value="${i}"${i===nk.grade?' selected':''}>${g}</option>`).join('')}</select><label>学期</label><select class="kSem"><option value="0"${!nk.sem?' selected':''}>自动（现在是${autoSem()===1?'上':'下'}学期）</option><option value="1"${nk.sem===1?' selected':''}>上学期</option><option value="2"${nk.sem===2?' selected':''}>下学期</option></select><label>颜色</label><div class="row" style="margin:0">${COLORS.map(c=>`<button class="sw${c===nk.color?' on':''}" data-c="${c}" style="background:${c}" aria-label="颜色"></button>`).join('')}</div><p class="note">题目按年级和学期出，以后可以随时在家长中心修改。</p><div class="row"><button class="big alt kSave">${btn}</button></div></div>`}
 function drawWho(){
   $('kids').innerHTML=DB.kids.map(k=>`<button class="kid" data-k="${k.id}"><div class="av" style="background:${k.color}">${esc(k.name.slice(0,1))}</div>${esc(k.name)}<small>${GRADES[k.grade]||''}</small></button>`).join('')+`<button class="kid add" id="kAddBtn"><div class="av">+</div>添加孩子</button>`;
   $('addKid').innerHTML=DB.kids.length?'':kidForm('kNew','先添加孩子吧','添加');
@@ -3661,12 +4331,14 @@ function addKid(f){const id=uid();DB.kids.push({id,name:f.name||'宝贝',grade:f
 
 /* ---------- 孩子的今天 ---------- */
 function drawKid(){
-  const k=kid(),tt=todayTasks(),d=new Date();
+  setSem(kidSem());const k=kid(),tt=todayTasks(),d=new Date();
   $('kidAv').innerHTML=`<div class="av" style="background:${k.color};width:80px;height:80px;font-size:38px;margin:0">${esc(k.name.slice(0,1))}</div>`;
   $('kidHi').textContent=`${k.name}，${d.getHours()<12?'早上好':d.getHours()<18?'下午好':'晚上好'}！`;
   $('kidDate').textContent=`${d.getMonth()+1}月${d.getDate()}日 星期${WD[d.getDay()]}`;
-  {const P=ptsOf(),L=lvlOf(P.t),sk=streakOf();$('kidPts').innerHTML=`${STAR}<b>${P.t}</b> 积分 <span class="lv">${L.name}</span><span>本周 ${P.w} 分</span><span>连续学习 ${sk} 天</span>${L.next?`<span class="note" style="margin:0">再得 ${L.next[0]-P.t} 分升级为「${L.next[1]}」</span>`:''}<button class="pill" id="boardBtn" style="margin-left:auto">排行榜</button>`}
+  {const P=ptsOf(),L=lvlOf(P.t),sk=streakOf();$('kidPts').innerHTML=`${STAR}<b>${P.t}</b> 积分 <span class="lv">${L.name}</span><span>连续学习 ${sk} 天</span><button class="pill" id="boardBtn" style="margin-left:auto">排行榜</button>`}
   $('kidTrial').innerHTML=trialBar();
+  {let r=getRun();if(r&&(r.kid!==DB.cur||Date.now()-r.ts>20*36e5||!r.qs||r.qs.every(q=>q.done)&&r.mode!=='exam')){if(!r.qs)endRun();else if(r.kid===DB.cur)flushRun();r=null}
+   $('runBox').innerHTML=r?`<div class="smart" style="background:#0b5c45;color:#fff"><div style="flex:1"><h3>上次没做完</h3><p>${SUBJ[r.subj].name}${r.mode==='exam'?'测试':'练习'}，做了 ${r.qs.filter(q=>q.done).length} / ${r.qs.length} 题</p></div><button class="big xbtn" id="runGo">接着做</button><button class="mini" id="runNo" style="color:#fff">不做了</button></div>`:''}
   const done=tt.filter(t=>doneToday(t).length).length;
   $('kidProg').style.width=(tt.length?done/tt.length*100:0)+'%';
   $('kidProgT').textContent=tt.length?(done===tt.length?`每日任务全部完成啦！一共 ${tt.length} 项。`:`每日任务完成了 ${done} / ${tt.length} 项`):(member()?'今天没有每日任务，可以自己选想做的事。':'家长登录后可以设置每天的每日任务。现在可以自己选想做的事。');
@@ -3680,10 +4352,11 @@ function drawKid(){
 }
 function trialBar(){if(member())return '';const n=trialLeft();return `<div class="trialbar"><span>${n?`体验模式：还可以免费练习 <b>${n}</b> 次。`:'免费体验的练习次数已经用完。'}家长登录后不限次数，记录也不会丢。</span><button class="pill" data-login="1">家长登录</button></div>`}
 function runTask(t){
+  setSem(kidSem());
   subj=t.subj;const all=topicsFor(subj,GR).T;if(!all.length){alertMsg('这个年级暂时没有这项内容，请家长在家长区调整每日任务。');return}let T=all.filter(x=>t.topics.includes(x.id));if(!T.length)T=all;
   curTask=t.id;
   if(t.mode==='review'&&bookOf(subj).length)return start(reviewBuild(t.count),'review');
-  if(t.mode==='pick')return start(build(T,t.level,t.count),'normal',t.level);
+  if(t.mode==='pick'){const X=SUBJ[subj].t.filter(x=>t.topics.includes(x.id));return start(build(X.length?X:T,t.level,t.count),'normal',t.level)}
   start(smartBuild(T,t.count),'smart');
 }
 
@@ -3700,31 +4373,53 @@ function drawHome(){
   $('cNum').textContent=count+' 题';
   $('cNote').textContent=`大约需要 ${Math.max(3,Math.round(count*(GR<=2?.5:.6)))} 分钟。${GR<=2?'幼儿园建议每次 5～10 分钟（约 8～10 题）。':GR===3?'一年级建议每次 10～15 分钟。':GR===4?'二年级建议每次 15～20 分钟（约 20～30 题）。':GR<=6?'三、四年级建议每次 20～25 分钟。':'五、六年级建议每次 25～30 分钟，做完一定看错题讲解。'}`;
   const due=dueOf(subj).length,all=bookOf(subj).length,weak=TF.T.filter(t=>{const a=acc(subj,t.id);return a.n>=5&&a.p<70}).map(t=>t.name);
-  $('smartInfo').textContent=`自动安排 ${GR<=2?8:15} 道题，覆盖这个年级的所有内容。${due?`错题本里有 ${due} 道${SUBJ[subj].name}题今天该复习了。`:'今天没有要复习的错题。'}${weak.length?`「${weak.slice(0,3).join('」「')}」掌握得还不够好，会多出这些题。`:'会把这个年级的各个内容穿插着出，每个内容按掌握程度选难度。'}`;
+  const KU=GR>=3?semUnits(subj,GR,kidSem()):[],pi=KU.length?progOf(subj):-1;
+  $('progBox').innerHTML=KU.length?`<label class="progl">现在学到 <select data-prog="${subj}">${progOpts(subj,kid())}</select></label>`:'';
+  $('smartInfo').textContent=`${GR<=2?8:15} 道题。${KU.length?`多练正在学的单元，也复习${pi?'前面学过的':'以前的'}内容，还没学到的不出。`:weak.length?`会多练「${weak.slice(0,2).join('」「')}」。`:'每个内容都练一点，难度按掌握情况调整。'}${due?`有 ${due} 道错题今天该复习了。`:''}`;
   $('bookBtn').textContent=all?`错题本（${all} 道）`:'';$('bookBtn').classList.toggle('hide',!all);
   const MUL=subj==='math'?unitsFor(GR,SEM):null,CUL=subj==='cn'?cunitsFor(GR,SEM):null;
   const UL=MUL?MUL.map(u=>u[0]):CUL?CUL.map(u=>u.name.replace(/^第.单元 /,'')):null;
-  const STDB=(subj==='en'||subj==='fr')&&GR>=1?`<div class="smart" style="background:#5b3cc4;color:#fff;display:block"><div class="modeh"><h3>课程标准</h3><p>${subj==='en'?'英语':'法语'}按哪种学校的要求出题</p></div><div class="row semsw">${[['cn','中国小学'],[subj==='en'?'us':'fr',subj==='en'?'美国学校':'法国学校']].map(([v,t])=>`<button class="pill${(STD[subj]||'cn')===v?' on':''}" data-std="${v}">${t}</button>`).join('')}</div><p>${(STD[subj]||'cn')==='cn'?'按国内小学英语、法语启蒙的难度出题，题目说明用中文。':subj==='en'?'按美国学校（Common Core）各年级的语言要求出题：自然拼读、语法、词汇、阅读。题目用英语，讲解用中文。大班对应 Kindergarten，一年级对应 Grade 1，依此类推。':'按法国学校（Éducation nationale）各年级的要求出题：发音、语法、动词变位、同音词、阅读。题目用法语，讲解用中文。大班对应 GS，一年级对应 CP，二年级 CE1，三年级 CE2，四年级 CM1，五年级 CM2，六年级 6e。'}</p></div>`:'';
-  $('unitBox').innerHTML=STDB+(UL?`<div class="smart" style="background:#0b5c45;color:#fff;display:block"><div class="modeh"><h3>② 按单元练</h3><p>${GN[GR]}${SEM===1?'上':'下'}册${GR===4&&SEM===1?(subj==='cn'?'（统编版 2025 新教材）':'（人教版 2025 新教材）'):subj==='cn'?'（按统编版单元主题和课程标准编排）':'（按课程标准的知识点编排）'}</p></div>${GR>=3&&(subj==='math'||subj==='cn')?`<div class="row semsw">${[1,2].map(v=>`<button class="pill${SEM===v?' on':''}" data-sem="${v}">${v===1?'上册':'下册'}</button>`).join('')}</div>`:''}<p>学完哪个单元就练哪个。每套 10～14 题，由易到难：基础巩固 → 能力提升 → 拓展探究，易错题会标出来。</p><div class="unitg">${UL.map((u,i)=>`<button data-unit="${i}">${(MUL||CUL)&&!(GR===4&&SEM===1)?`<b>${u}</b>`:`<b>第${'一二三四五六七八'[i]}单元</b><br>${u}`}</button>`).join('')}</div></div>`
-   :`<div class="smart" style="background:#0b5c45;color:#fff;display:block"><div class="modeh"><h3>② 按内容练</h3></div><p>点一个内容，练 10 道题，难度会按掌握情况自动调整。</p><div class="unitg">${TF.T.map(t=>`<button data-topic="${t.id}"><b>${esc(t.name)}</b><br><small>${esc(t.sub||'')}</small></button>`).join('')}</div></div>`);
+  const STDB=(subj==='en'||subj==='fr')&&GR>=1?`<div class="smart" style="background:#5b3cc4;color:#fff;display:block"><div class="modeh"><h3>课程标准</h3><p>${subj==='en'?'英语':'法语'}按哪种学校的要求出题</p></div><div class="row semsw">${[['cn','中国小学'],[subj==='en'?'us':'fr',subj==='en'?'美国学校':'法国学校']].map(([v,t])=>`<button class="pill${(STD[subj]||'cn')===v?' on':''}" data-std="${v}">${t}</button>`).join('')}</div><p>${(STD[subj]||'cn')==='cn'?'题目说明用中文，按国内小学的启蒙难度。':subj==='en'?'题目用英语，讲解用中文，按 Common Core 各年级的要求。':'题目用法语，讲解用中文，按法国小学各年级（CP、CE1……）的要求。'}</p></div>`:'';
+  const UT=UL?semUnits(subj,GR,SEM):[],mst=t=>{if(!t)return '';const a=acc(subj,t.id);return a.n<5?'':`<br><small class="mst">${a.p>=85?'★ 掌握得好':a.p>=60?'练习中':'要多练'}</small>`};
+  $('unitBox').innerHTML=STDB+(UL?`<div class="smart" style="background:#0b5c45;color:#fff;display:block"><div class="modeh"><h3>按单元练</h3><p>${GN[GR]}${SEM===1?'上':'下'}册${GR===4&&SEM===1?(subj==='cn'?'（统编版 2025 新教材）':'（人教版 2025 新教材）'):subj==='cn'?'（按统编版单元主题和课程标准编排）':'（按课程标准的知识点编排）'}</p></div>${GR>=3&&(subj==='math'||subj==='cn')?`<div class="row semsw">${[1,2].map(v=>`<button class="pill${SEM===v?' on':''}" data-sem="${v}">${v===1?'上册':'下册'}</button>`).join('')}</div>`:''}<p>每套 10～14 题，由易到难。</p><div class="unitg">${UL.map((u,i)=>`<button data-unit="${i}">${(MUL||CUL)&&!(GR===4&&SEM===1)?`<b>${u}</b>`:`<b>第${'一二三四五六七八'[i]}单元</b><br>${u}`}${mst(UT[i])}</button>`).join('')}</div></div>`
+   :`<div class="smart" style="background:#0b5c45;color:#fff;display:block"><div class="modeh"><h3>按内容练</h3></div><p>点一个内容，练 10 道题，难度会按掌握情况自动调整。</p><div class="unitg">${TF.T.map(t=>`<button data-topic="${t.id}"><b>${esc(t.name)}</b><br><small>${esc(t.sub||'')}</small>${mst(t)}</button>`).join('')}</div></div>`);
   const SEMX=(subj==='math'&&unitsFor(GR,SEM)||subj==='cn'&&cunitsFor(GR,SEM))&&!(GR===4&&SEM===1);
-  $('examBox').innerHTML=SEMX?`<div class="smart" style="background:#14213d;color:#fff;display:block"><div class="modeh"><h3>③ 测试</h3><p>${GN[GR]}${SEM===1?'上':'下'}册</p></div><p>像真的考试一样：百分制，${subj==='cn'?'按字词、语文知识、古诗、阅读出题':'按计算、填空、判断、选择、解决问题出题'}。做的时候不告诉对错，交卷前可以回去改答案，交卷后给分数和讲解。</p><div class="row"><button class="big xbtn" data-exam="sem-mid">期中测试（前半学期）</button><button class="big xbtn" data-exam="sem-final">期末测试（全册）</button></div></div>`:GR===4&&SEM===1&&(subj==='math'||subj==='cn')?`<div class="smart" style="background:#14213d;color:#fff;display:block"><div class="modeh"><h3>③ 测试</h3></div><p>像真的考试一样：百分制，按试卷的大题出题，做的时候不告诉对错，交卷前可以回去改答案，交卷后给分数和讲解。适合学完半学期或一学期时检查。</p><div class="row"><button class="big xbtn" data-exam="${subj}-mid">期中测试（${subj==='math'?'第一至三单元':'第一至四单元'}）</button><button class="big xbtn" data-exam="${subj}-final">期末测试（全册）</button></div></div>`:`<div class="smart" style="background:#14213d;color:#fff;display:block"><div class="modeh"><h3>③ 测试</h3></div><p>像真的考试一样：百分制，${GRADES[GR]}${SUBJ[subj].name}的各个内容都会考到。做的时候不告诉对错，交卷前可以回去改答案，交卷后给分数和讲解。</p><div class="row"><button class="big xbtn" data-exam="gen">${SUBJ[subj].name}综合测试</button></div></div>`;
+  $('examBox').innerHTML=SEMX?`<div class="smart" style="background:#14213d;color:#fff;display:block"><div class="modeh"><h3>测试</h3><p>${GN[GR]}${SEM===1?'上':'下'}册</p></div><p>百分制。交卷前可以改答案，交卷后看分数和讲解。</p><div class="row"><button class="big xbtn" data-exam="sem-mid">期中测试（前半学期）</button><button class="big xbtn" data-exam="sem-final">期末测试（全册）</button></div></div>`:GR===4&&SEM===1&&(subj==='math'||subj==='cn')?`<div class="smart" style="background:#14213d;color:#fff;display:block"><div class="modeh"><h3>测试</h3></div><p>百分制。交卷前可以改答案，交卷后看分数和讲解。</p><div class="row"><button class="big xbtn" data-exam="${subj}-mid">期中测试（${subj==='math'?'第一至三单元':'第一至四单元'}）</button><button class="big xbtn" data-exam="${subj}-final">期末测试（全册）</button></div></div>`:`<div class="smart" style="background:#14213d;color:#fff;display:block"><div class="modeh"><h3>测试</h3></div><p>百分制。交卷前可以改答案，交卷后看分数和讲解。</p><div class="row"><button class="big xbtn" data-exam="gen">${SUBJ[subj].name}综合测试</button></div></div>`;
 }
 function mk(t,L){const q=t.gen(L);q.topic=t.name;q.tid=t.id;q.subj=subj;return q}
-function fill(out,seen,n,picker){let g=0,fail=0;while(out.length<n&&g++<3000){const [t,L]=picker(g,fail);const q=mk(t,L),k=q.q+(q.fig||'')+q.a+(q.text||'');if(seen.has(k)){fail++;continue}fail=0;seen.add(k);out.push(q)}}
+function fill(out,seen,n,picker){let g=0,fail=0;while(out.length<n&&g++<3000){const [t,L]=picker(g,fail);const q=mk(t,L),k=q.q+(q.fig||'')+q.a+(q.text||'');if(seen.has(k)||fail<20&&isRecent(q)){fail++;continue}fail=0;seen.add(k);out.push(q)}}
 function build(T,lv,n){const out=[];fill(out,new Set(),n,(g,fail)=>{const t=T[g%T.length];return [t,fail>25?R(1,3):lv||autoLevel(subj,t.id)]});return shuf(out)}
+/* ---------- 学习进度：现在学到第几单元 ----------
+   孩子或家长选过就按选的；没选过按日期估计（上学期 9 月 1 日到 1 月 15 日，下学期 2 月 20 日到 6 月 30 日） */
+const kidSem=K=>{K=K||kid();return K&&K.sem?K.sem:autoSem()};
+function semFrac(sm){const a=autoSem();if(sm!==a)return sm<a?1:0;const d=new Date(),y=d.getFullYear(),m=d.getMonth()+1,[f,t]=sm===1?(m>=8?[new Date(y,8,1),new Date(y+1,0,15)]:[new Date(y-1,8,1),new Date(y,0,15)]):[new Date(y,1,20),new Date(y,5,30)];return Math.max(0,Math.min(1,(d-f)/(t-f)))}
+function progOf(s,K){K=K||kid();const sm=kidSem(K),n=semUnits(s,K.grade,sm).length,p=K.prog&&K.prog[s+K.grade+sm];return n?Math.min(n-1,p??Math.floor(semFrac(sm)*n)):-1}
+function setProg(K,s,v){K.prog={...(K.prog||{}),[s+K.grade+kidSem(K)]:v};K.u=Date.now();saveDB(true)}
+const progOpts=(s,K)=>{const p=progOf(s,K);return semUnits(s,K.grade,kidSem(K)).map((t,i)=>`<option value="${i}"${i===p?' selected':''}>${esc(t.name)}</option>`).join('')};
+/* 智能练习：到期的错题（换成同类题）+ 正在学的单元 + 本学期学过的单元 + 上学期的单元。还没学到的不出 */
 function smartBuild(T,n){
-  const seen=new Set();
-  const rev=dueOf(subj).sort((a,b)=>a[1].due-b[1].due).slice(0,Math.round(n*.4)).map(([k,b])=>({...b.q,fromBook:k}));
-  rev.forEach(q=>seen.add(q.q+(q.fig||'')+q.a+(q.text||'')));
-  const w=T.map(t=>{const a=acc(subj,t.id);return (a.n<5?1.3:1+(100-a.p)/25)*(KEY.has(t.id)?1.5:1)}),sum=w.reduce((x,y)=>x+y,0);
-  const out=rev.slice();
-  fill(out,seen,n,(g,fail)=>{let r=Math.random()*sum,i=0;while(r>w[i]&&i<T.length-1)r-=w[i++];return [T[i],fail>25?R(1,3):autoLevel(subj,T[i].id)]});
-  return shuf(out);
-}
-function reviewBuild(n){const items=bookOf(subj).sort((a,b)=>a[1].due-b[1].due).slice(0,Math.max(n,10));return shuf(items.map(([k,b])=>({...b.q,fromBook:k})))}
+  const seen=new Set(),out=dueOf(subj).sort((a,b)=>a[1].due-b[1].due).slice(0,Math.round(n*.4)).map(([k,b])=>({...variantOf(b.q),fromBook:k}));
+  out.forEach(q=>seen.add(q.q+(q.fig||'')+q.a+(q.text||'')));
+  const wt=t=>{const a=acc(subj,t.id),last=(ST.mt||{})[tkey(subj,t.id)]||0;return (a.n<5?1.4:1+(100-a.p)/25)*(Date.now()-last>7*DAY?1.4:1)};
+  const add=(L,m)=>{if(!L.length||m<=0)return;const w=L.map(wt),sum=w.reduce((x,y)=>x+y,0);fill(out,seen,out.length+m,(g,fail)=>{let r=Math.random()*sum,i=0;while(r>w[i]&&i<L.length-1)r-=w[i++];return [L[i],fail>25?R(1,3):autoLevel(subj,L[i].id)]})};
+  const sm=kidSem(),U=GR>=3?semUnits(subj,GR,sm):[];
+  if(U.length){
+    const p=progOf(subj),end=p===U.length-1&&semFrac(sm)>=1,prev=sm===2?semUnits(subj,GR,1):semUnits(subj,GR-1,2);
+    const G=[[prev,p?.1:.25],[U.slice(0,p),end?.55:.3],[T.filter(t=>t.mix),.2],[[U[p]],end?.15:.5]].filter(x=>x[0].length),tot=G.reduce((a,x)=>a+x[1],0);let left=n-out.length;
+    const all=left;G.forEach(([L,w],i)=>{const m=i===G.length-1?left:Math.min(left,Math.round(all*w/tot)),c=out.length;add(L,m);left-=out.length-c});
+  }else add(T,n-out.length);
+  const S=shuf(out),e=S.findIndex(q=>q.lay===LAY[1]&&!q.fromBook);if(e>0)[S[0],S[e]]=[S[e],S[0]]; // 从一道基础题开始
+  return S}
+function reviewBuild(n){return shuf(bookOf(subj).sort((a,b)=>a[1].due-b[1].due).slice(0,Math.max(n,10)).map(([k,b])=>({...variantOf(b.q),fromBook:k})))}
 let runLevel=2;
-function start(list,m,lv){if(!list.length)return;if(!member()){if(!trialLeft()){needLogin(`免费体验的 ${TRIAL} 次练习已经用完。请家长登录或注册，就可以继续练习，记录也会保存在账号里。`);return}useTrial()}sessPts=0;qs=list.map(q=>{const c={...q};for(const k of RT)delete c[k];return c});idx=0;correct=0;mode=m||'normal';runLevel=lv??level;t0=Date.now();restShown=false;show('quiz');render()}
+function start(list,m,lv){if(!list.length)return;if(!member()){if(!trialLeft()){needLogin(`免费体验的 ${TRIAL} 次练习已经用完。请家长登录或注册，就可以继续练习，记录也会保存在账号里。`);return}useTrial()}sessPts=0;qs=list.map(q=>{const c={...q};for(const k of RT)delete c[k];return c});idx=0;correct=0;mode=m||'normal';runLevel=lv??level;t0=Date.now();restShown=false;best=0;flushRun();
+  if(mode!=='exam')ST.rq=(ST.rq||[]).concat(qs.map(qk)).slice(-400);show('quiz');render()}
+/* 没做完的练习存在本机，网页被关掉也能接着做 */
+const RUN='hxrun',getRun=()=>{try{return JSON.parse(localStorage.getItem(RUN)||'null')}catch(e){return null}},endRun=()=>{try{localStorage.removeItem(RUN)}catch(e){}};
+function saveRun(){if(!qs.length||!DB.cur)return;try{localStorage.setItem(RUN,JSON.stringify({kid:DB.cur,ts:Date.now(),el:Date.now()-t0,subj,mode,idx,lv:runLevel,task:curTask,xk:EXK,xt:EXT,pts:sessPts,best,qs}))}catch(e){}}
+function flushRun(){const r=getRun();endRun();if(!r)return;const D=DB.data[r.kid],a=r.qs.filter(q=>q.done&&!q.again);if(!D||!a.length||r.mode==='exam'||!SUBJ[r.subj])return;
+  D.log.push({ts:r.ts,d:ymd(r.ts),k:'p',subj:r.subj,mode:r.mode,n:a.length,c:a.filter(q=>q.firstOk).length,min:Math.max(1,Math.round(r.el/6e4)),tid:null,own:!r.task,title:`${SUBJ[r.subj].name} · ${a.length} 题（没做完）`});saveDB(true)}
+function resumeRun(){const r=getRun();if(!r||r.kid!==DB.cur){drawKid();return}subj=r.subj;qs=r.qs;idx=Math.min(r.idx,qs.length-1);if(qs[idx].done&&r.mode!=='exam'){const k=qs.findIndex(q=>!q.done);if(k>=0)idx=k}mode=r.mode;runLevel=r.lv;curTask=r.task;EXK=r.xk;EXT=r.xt;sessPts=r.pts||0;best=r.best||0;combo=0;t0=Date.now()-r.el;restShown=false;show('quiz');render()}
 
 /* ---------- 家长区 ---------- */
 let pKid=null,pTab='tasks',F=null;
@@ -3733,6 +4428,7 @@ function drawParent(){
   const TABS=[['tasks','每日任务'],['stats','学习统计'],['kid','孩子档案']].concat(sbOn()?[['acct2','账号']]:[]).concat([['data','数据']]);
   if(pTab!=='add'&&!TABS.some(t=>t[0]===pTab))pTab='tasks';
   $('pTabs').innerHTML=TABS.map(([k,n])=>`<button class="${k===pTab||(pTab==='add'&&k==='kid')?'on':''}" data-pt="${k}">${n}</button>`).join('');
+  $('pWarn').innerHTML=SBU&&sbMsg.startsWith('同步没有成功')?`<div class="gnote">${esc(sbMsg)}</div>`:'';
   if(pTab==='acct2'||pTab==='data'){$('pKids').innerHTML='';$('pBody').innerHTML=pTab==='acct2'?acctPanel():dataPanel();return}
   if(!DB.kids.length){$('pKids').innerHTML='';nk={name:'',grade:4,color:COLORS[0]};$('pBody').innerHTML=kidForm('kNew','先添加孩子吧','添加');return}
   if(!DB.kids.some(k=>k.id===pKid))pKid=DB.cur&&kid()?DB.cur:DB.kids[0].id;
@@ -3742,7 +4438,7 @@ function drawParent(){
   if(pTab==='add'){nk={name:'',grade:4,color:COLORS[0]};$('pBody').innerHTML=kidForm('kNew','添加学习者','添加');return}
   if(pTab==='tasks')$('pBody').innerHTML=tasksPanel(D,K);
   else if(pTab==='stats')$('pBody').innerHTML=statsPanel(D,K);
-  else if(pTab==='kid'){nk={...K};const D=DB.data[K.id];$('pBody').innerHTML=kidForm('kEdit',`${esc(K.name)}的档案`,'保存')+`<div class="form danger"><b>${esc(K.name)}的数据</b><p class="note">删除后不能恢复，建议先在「数据」里导出备份。</p>
+  else if(pTab==='kid'){nk={...K};const D=DB.data[K.id];$('pBody').innerHTML=kidForm('kEdit',`${esc(K.name)}的档案`,'保存')+(K.grade>=3?`<div class="form"><b>现在学到哪个单元</b><p class="note">智能练习只出学过的和正在学的内容。没有选过时按日期估计，和学校进度不一样就改一下。</p>${['math','cn'].map(k=>`<label class="progl">${SUBJ[k].name} <select data-prog="${k}">${progOpts(k,K)}</select></label>`).join('')}</div>`:'')+`<div class="form danger"><b>${esc(K.name)}的数据</b><p class="note">删除后不能恢复，建议先在「数据」里导出备份。</p>
   <div class="kv"><span>学习记录</span><b>${(D.log||[]).length} 条</b><button class="pill dangerbtn" id="kClrLog">全部删除</button></div>
   <div class="kv"><span>错题本</span><b>${Object.keys(D.book||{}).length} 题</b><button class="pill dangerbtn" id="kClrBook">清空</button></div>
   <div class="kv"><span>积分</span><b>${(D.pts&&D.pts.t)||0} 分</b><button class="pill dangerbtn" id="kClrPts">清零</button></div>
@@ -3761,7 +4457,7 @@ function tasksPanel(D,K){
    :`<label>任务</label><div class="chips">${PRESET.map(p=>`<button class="chip${F.title===p?' on':''}" data-f="title" data-v="${esc(p)}">${esc(p)}</button>`).join('')}</div><input type="text" id="fTitle" maxlength="30" placeholder="或者自己写，比如：读英语绘本 10 分钟" value="${PRESET.includes(F.title)?'':esc(F.title)}" style="margin-top:10px">`}
    <label>哪几天</label><div class="chips">${ALLD.map(d=>`<button class="chip${F.days.includes(d)?' on':''}" data-fd="${d}">周${WD[d]}</button>`).join('')}</div>
    <div class="row"><button class="big alt" id="fAdd">添加</button><span class="note" id="fWarn"></span></div></div>`;
-  return `<h2>${esc(K.name)}每天的每日任务</h2><p class="note">孩子打开后会看到当天的每日任务，也可以自己另外选。修改每日任务不会影响已有的学习记录。</p><div class="tlist">${list}</div>${form}`;
+  return `<h2>${esc(K.name)}的每日任务</h2><p class="note">孩子打开后会看到当天的每日任务，也可以自己另外选。修改每日任务不会影响已有的学习记录。</p><div class="tlist">${list}</div>${form}`;
 }
 function statsPanel(D,K){
   const log=D.log,P=log.filter(e=>e.k==='p'),days=[];
@@ -3774,20 +4470,21 @@ function statsPanel(D,K){
   const tiles=[[streak+' 天','连续学习'],[min7+' 分钟','近 7 天练习时长'],[n7+' 题','近 7 天做题'],[n7?Math.round(c7/n7*100)+'%':'—','近 7 天一次答对率'],[sch?Math.round(dn/sch*100)+'%':'—','近 7 天每日任务完成率'],[own7+' 项','近 7 天自己多做的']];
   const since=Date.now()-30*DAY,P30=P.filter(e=>e.ts>=since);
   const subjRows=Object.entries(SUBJ).map(([k,s])=>{const ev=P30.filter(e=>e.subj===k),n=ev.reduce((x,e)=>x+e.n,0),c=ev.reduce((x,e)=>x+e.c,0);return n?`<div class="hb2"><b>${s.name}</b><span><i style="width:${Math.round(c/n*100)}%"></i></span><small>${Math.round(c/n*100)}% · ${n} 题</small></div>`:''}).join('')||'<p class="note">最近 30 天还没有做题记录。</p>';
-  const tops=[];for(const [k,s] of Object.entries(SUBJ))for(const t of s.t){const a=acc(k,t.id,D);if(a.n>=5)tops.push({name:s.name+' · '+t.name,p:a.p,n:a.n})}
+  const tops=[];for(const [k,s] of Object.entries(SUBJ))for(const t of s.t){const a=acc(k,t.id,D);if(a.n>=5)tops.push({name:s.name+' · '+t.name,p:a.p,n:a.n,k,id:t.id})}
   const weak=tops.filter(t=>t.p<70).sort((a,b)=>a.p-b.p),good=tops.filter(t=>t.p>=85).sort((a,b)=>b.p-a.p);
   const books=Object.entries(SUBJ).map(([k,s])=>{const n=bookOf(k,D).length;return n?`${s.name} ${n} 道`:''}).filter(Boolean).join('，');
+  const bk=Object.entries(D.book||{}).sort((a,b)=>b[1].added-a[1].added);
   const recAll=log.slice().reverse(),rec=recAll.slice(0,30*recPage);
   return `<h2>${esc(K.name)}的学习情况</h2>
    <div class="tiles">${tiles.map(([v,l])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+   <h2>需要加强的内容</h2>${weak.length?weak.slice(0,8).map(t=>`<div class="ulist"><div>${esc(t.name)}</div><b style="color:var(--red)">${t.p}%</b>${D.tasks.some(x=>x.k==='p'&&x.mode==='pick'&&x.topics.length===1&&x.topics[0]===t.id)?'<small>已安排</small>':`<button class="mini" data-weak="${t.k}|${t.id}">每天加练 10 题</button>`}</div>`).join(''):'<p class="note">暂时没有明显的薄弱内容（每个内容至少做 5 题才统计）。</p>'}
+   <h2>最近的错题</h2>${bk.length?bk.slice(0,10).map(([x,b])=>`<div class="wr"><details><summary><span>${b.q.t==='write'?`写字：${esc(b.q.word)}（${esc(b.q.py)}）`:esc(String(b.q.q||b.q.voice||'看图题').replace(/<svg.*?<\/svg>/gs,'').replace(/<br>/g,' ').replace(/<[^>]+>/g,'').replace(/&[a-z]+;/g,' ').slice(0,46))}</span></summary>${b.q.fig?drawFig(b.q.fig):''}<div>${b.q.t==='write'?'':b.q.q||''}</div><div>答案：<b>${b.q.pic?ic(b.q.a,44):b.q.t==='clockset'?T(b.q.h,b.q.m):esc(b.q.disp||b.q.a)+(b.q.unit?' '+b.q.unit:'')}</b></div><div class="why">${esc(b.q.ex||'')}</div></details></div>`).join('')+`<p class="note">错题本一共 ${bk.length} 道（${books}）。隔 1、3、7 天会换成同类题再练，都答对就毕业。</p>`:'<p class="note">错题本是空的。</p>'}
+   ${K.grade>=3?['math','cn'].map(k=>{const U=semUnits(k,K.grade,kidSem(K)),pi=progOf(k,K);return U.length?`<details class="diy"><summary>${SUBJ[k].name}各单元掌握情况</summary>`+U.map((t,i)=>{const a=acc(k,t.id,D);return `<div class="ulist"><div>${esc(t.name)}${i===pi?'<span class="tag">正在学</span>':''}</div><b style="font-size:16px;color:${a.n<5?'var(--soft)':a.p>=85?'var(--ok)':a.p>=60?'var(--ink)':'var(--red)'}">${a.n<5?(i>pi?'还没学到':'练得还少'):a.p>=85?'掌握得好':a.p>=60?'练习中':'要多练'}</b></div>`}).join('')+'</details>':''}).join(''):''}
    <h2>最近 14 天每天练习多少分钟</h2>
    <div class="chart">${days.map(d=>`<div tabindex="0"><em>${d.lab}：${d.min} 分钟，${d.n} 题，打卡 ${d.t} 项</em><i style="height:${d.min/max*100}%"></i></div>`).join('')}</div>
    <div class="xl">${days.map((d,i)=>`<span>${i%2?'':d.lab}</span>`).join('')}</div>
    <p class="note">点一下柱子可以看当天的详细数字。打卡任务（阅读、运动等）不计入分钟数。</p>
    <h2>各科一次答对率（最近 30 天）</h2>${subjRows}
-   <h2>需要加强的内容</h2>${weak.length?weak.slice(0,8).map(t=>`<div class="hb2" style="grid-template-columns:minmax(0,1fr) auto"><small style="font-size:16px">${esc(t.name)}</small><b style="color:var(--red)">${t.p}%</b></div>`).join(''):'<p class="note">暂时没有明显的薄弱内容（每个内容至少做 5 题才统计）。</p>'}
-   ${good.length?`<h2>掌握得好的内容</h2><p>${good.slice(0,8).map(t=>esc(t.name)+' '+t.p+'%').join('，')}</p>`:''}
-   <p class="note">错题本：${books||'空'}。错题会按 1、3、7 天间隔复习，连续答对 3 次毕业。</p>
    <h2>学习记录</h2>${rec.length?`<table class="rec"><tr><th>时间</th><th>内容</th><th>结果</th><th>来源</th><th></th></tr>${rec.map(e=>`<tr><td>${e.d.slice(5)} ${hm(e.ts)}</td><td>${esc(e.title)}</td><td>${e.k==='p'?`${e.c}/${e.n}，${e.min} 分钟`:'完成'}</td><td>${e.own?'自选':'每日任务'}</td><td><button class="mini" data-dl="${e.ts}" aria-label="删除这条记录" style="color:var(--red)">删除</button></td></tr>`).join('')}</table>${recAll.length>rec.length?`<button class="big alt" data-recmore style="width:100%;margin-top:8px">再显示 30 条（已显示 ${rec.length} / 共 ${recAll.length} 条）</button>`:recAll.length>30?`<p class="note">共 ${recAll.length} 条，已全部显示。</p>`:''}`:'<p class="note">还没有记录。</p>'}
    <p class="note">孩子不能删除记录，家长可以删除单条记录。每个孩子在本机最多保存最近 3000 条记录。</p>`;
 }
@@ -3890,9 +4587,9 @@ function drawFig(f){
   return '';
 }
 const KB='abcdefghijklmnopqrstuvwxyz'.split(''),ACC='é è ê à ç ù â î ô û ë ï œ'.split(' ');
-const RT=['done','ok','firstOk','tries','wrongPicks','first','firstWrong','err','miss','typed','hintAt','_m','_h','_e','_sel','_pl','_pick'];
+const RT=['again','nr','done','ok','firstOk','tries','wrongPicks','first','firstWrong','err','miss','typed','hintAt','_m','_h','_e','_sel','_pl','_pick'];
 /* ---------- 声音与动画反馈 ---------- */
-let combo=0,best=0,SND=true;try{SND=localStorage.getItem('hxsnd')!=='0'}catch(e){}
+let shownAt=0,guess=0,combo=0,best=0,SND=true;try{SND=localStorage.getItem('hxsnd')!=='0'}catch(e){}
 const AC=()=>window._ac||(window._ac=new (window.AudioContext||window.webkitAudioContext)());
 function tone(seq,type,g){if(!SND)return;try{const A=AC();if(A.state==='suspended')A.resume();let t=A.currentTime;for(const [f,d] of seq){const o=A.createOscillator(),v=A.createGain();o.type=type||'triangle';o.frequency.value=f;o.connect(v);v.connect(A.destination);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g||.18,t+.012);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.03);t+=d*.8}}catch(e){}}
 const sfx={ok:()=>tone([[659,.09],[880,.09],[1319,.18]]),no:()=>tone([[247,.14],[196,.24]],'sine',.22),key:()=>tone([[1500,.03]],'square',.035),bad:()=>tone([[170,.1]],'sawtooth',.05),combo:()=>tone([[784,.07],[988,.07],[1175,.07],[1568,.24]]),win:()=>tone([[523,.12],[659,.12],[784,.12],[1047,.36]])};
@@ -3921,7 +4618,7 @@ function updBar(){
   $('cnt').textContent=`第 ${idx+1} / ${qs.length} 题`;
   $('prevQ').disabled=idx===0;$('nextQ').textContent=idx===qs.length-1?'交卷':'下一题';
   $('dots').innerHTML=qs.map((x,i)=>`<button class="dot${x.done?(mode==='exam'?' a':x.firstOk?' g':x.ok?' y':' r'):''}${i===idx?' cur':''}" data-q="${i}" aria-label="第 ${i+1} 题">${qs.length<=40?i+1:''}</button>`).join('');
-  updStats();
+  updStats();if(visible()==='quiz')saveRun();
 }
 function drawCS(q,ans){
   const el=$('cs');if(!el)return;const mA=ans?q.m*6:q._m,hA=ans?((q.h%12)+q.m/60)*30:q._h;
@@ -3972,8 +4669,8 @@ document.addEventListener('pointerup',()=>{if(dragK){dragK=null;sfx.key()}});
 function render(){
   const q=qs[idx],EX=mode==='exam';tries=EX?0:q.tries||0;cur='';locked=EX?false:!!q.done;const SHOW=!!q.done&&!EX;
   const min=Math.floor((Date.now()-t0)/60000);
-  updBar();anim(document.querySelector('.qcard'),'enter');
-  $('qtag').textContent=q.sec?`${q.sec}（每题 ${q.pts} 分）`:`${SUBJ[q.subj].name} · ${q.topic}${q.lay&&q.lay!==q.topic?' · '+q.lay:''}${q.yc?' · 易错题':''}${q.fromBook?' · 错题复习':''}`;$('qtag').style.background=SUBJ[q.subj].c;
+  shownAt=Date.now();updBar();anim(document.querySelector('.qcard'),'enter');
+  $('qtag').textContent=q.sec?`${q.sec}（每题 ${q.pts} 分）`:`${SUBJ[q.subj].name} · ${q.topic}${q.lay&&q.lay!==q.topic?' · '+q.lay:''}${q.yc?' · 易错题':''}${q.again?' · 刚才错过的，再试一道同类题':q.fromBook?' · 错题复习':''}`;$('qtag').style.background=SUBJ[q.subj].c;
   $('qfig').innerHTML=(q.fig?drawFig(q.fig):'')+(q.say?`<button class="spk" id="spk">${SPK} 听一听</button>`:'')+(q.hint?`<button class="spk hint" id="hint">看提示</button>`:'');
   $('fb').className='fb';$('fb').textContent='';$('ex').classList.add('hide');
   if(min>=20&&!restShown&&!q.done){restShown=true;$('fb').className='fb ok';$('fb').textContent='已经练了 20 分钟啦，可以站起来活动一下、看看远处，休息好再继续。'}
@@ -4049,7 +4746,7 @@ function typeDone(q){
   goodFx(q);addPts(q.firstOk?2:1,'答题');
   if(!q.firstOk){$('fb').textContent=`拼对了！中间错了 ${q.err} 次，这个词已放进错题本。`;}
   if(q.sayAfter)speak(q.sayAfter,q.lang);
-  if(q.firstOk)setTimeout(()=>{if(qs[idx]===q&&visible()==='quiz')goNext()},1100);else{explain(q);nextBtn()}
+  if(q.firstOk)setTimeout(()=>{if(qs[idx]===q&&visible()==='quiz')goNext()},1100);else{queueAgain(q);explain(q);nextBtn()}
 }
 function showWriter(q){
   const el=$('hz');if(!el)return;const s=Math.min(300,Math.max(220,el.parentElement.clientWidth-10));el.style.width=el.style.height=s+'px';el.innerHTML='';
@@ -4085,15 +4782,16 @@ function check(val,btn,msg){
     goodFx(q,btn);addPts(tries===0?2:1,'答题');
     if(q.sayAfter)speak(q.sayAfter,q.lang);
     if(q.t==='write'&&W8)try{W8.showCharacter()}catch(e){}
-    if(tries>0||q.t==='write'){explain(q);nextBtn()}else setTimeout(()=>{if(qs[idx]===q&&visible()==='quiz')goNext()},q.sayAfter?1300:950);
+    if(tries>0||q.t==='write'){if(tries>0)queueAgain(q);explain(q);nextBtn()}else setTimeout(()=>{if(qs[idx]===q&&visible()==='quiz')goNext()},q.sayAfter?1300:950);
     return;
   }
+  if(Date.now()-shownAt<1800)guess++;else guess=0;
   tries++;q.tries=tries;if(btn){btn.classList.add('wrong');btn.disabled=true;anim(btn,'shake')}
   if(q.t==='choice')(q.wrongPicks=q.wrongPicks||[]).push(val);
   if(tries===1){q.first=val;q.firstWrong=true}
   const retry=q.t!=='choice'||q.opts.length>=3;
   if(tries===1&&retry){
-    badFx(msg||pick(OOPS));
+    badFx(guess>=2?'别着急，先把题目读完，再想一想。':msg||pick(OOPS));
     if(q.t==='num'){cur='';setAns()}
     if(q.t==='write'){const a=$('wAnim');if(a)a.classList.remove('hide')}
     return}
@@ -4104,9 +4802,10 @@ function check(val,btn,msg){
   else if(q.t==='write'&&W8){try{W8.cancelQuiz();W8.animateCharacter()}catch(e){}}
   else if(q.t==='clockset')drawCS(q,true);else if(q.t==='ruler')drawRS(q,true);else if(q.t==='order')drawOrd(q,true);else if(q.t==='sort')drawSort(q,true);
   if(q.sayAfter)speak(q.sayAfter,q.lang);
-  explain(q);nextBtn();
+  queueAgain(q);explain(q);nextBtn();
 }
-function nextBtn(){$('input').insertAdjacentHTML('beforeend',`<div class="row"><button class="big alt" id="nx" style="width:100%">${idx===qs.length-1?'明白了，交卷':'明白了，下一题'}</button></div>`)}
+function nextBtn(){const pd=document.querySelector('#input .pad');if(pd)pd.classList.add('hide'); // 收起键盘，讲解和按钮在手机上一眼能看到
+  $('input').insertAdjacentHTML('beforeend',`<div class="row"><button class="big alt" id="nx" style="width:100%">${idx===qs.length-1?'明白了，交卷':'明白了，下一题'}</button></div>`)}
 function stopAudio(){try{speechSynthesis.cancel()}catch(e){}try{TTS&&TTS.stop()}catch(e){}}
 function goTo(i){stopAudio();idx=i;render()}
 function goNext(){if(idx<qs.length-1)goTo(idx+1);else tryFinish()}
@@ -4115,6 +4814,7 @@ const next=goNext;
 function tryFinish(){if(mode==='exam'){examSubmit();return}const left=qs.filter(x=>!x.done).length;if(!left){finish();return}
   ask(`还有 ${left} 题没做。现在交卷吗？没做的题不算分。`,'交卷',finish,'回去做',()=>goTo(qs.findIndex(x=>!x.done)))}
 function finishExam(){
+  endRun();
   const n=qs.length,answered=qs.filter(q=>q.done).length,score=qs.reduce((a,q)=>a+(q.firstOk?q.pts:0),0),s=score>=90?3:score>=75?2:score>=60?1:0,mins=Math.max(1,Math.round((Date.now()-t0)/60000));
   correct=qs.filter(q=>q.firstOk).length;
   $('stars').innerHTML=[0,1,2].map(i=>star(i<s)).join('');
@@ -4132,15 +4832,15 @@ function finishExam(){
   if(s===3){sfx.win();confetti(70)}else if(s>=1)sfx.ok();
 }
 function logSession(partial){
-  const answered=qs.filter(q=>q.done).length;if(!answered)return;
-  correct=qs.filter(q=>q.firstOk).length;
+  const Q=qs.filter(q=>!q.again),answered=Q.filter(q=>q.done).length;if(!answered)return;
+  correct=Q.filter(q=>q.firstOk).length;
   const ml={normal:LV[runLevel],smart:'智能练习',review:'错题复习',retry:'错题再练',unit:'单元同步练'}[mode],mins=Math.max(1,Math.round((Date.now()-t0)/60000)),t=!partial&&curTask&&ST.tasks.find(x=>x.id===curTask);
   logEv({k:'p',subj,mode,n:answered,c:correct,min:mins,tid:t?t.id:null,own:!t,title:(t?taskTitle(t):`${SUBJ[subj].name} · ${ml} · ${answered} 题`)+(partial?'（没做完）':'')});
 }
 function leaveQuiz(){
   const d=qs.filter(x=>x.done).length;
   const prev=STK[STK.length-2]==='home'?'home':'kid';
-  const go=()=>{if(d)logSession(true);curTask=null;stopAudio();if(prev==='home')drawHome();else drawKid();show(prev)};
+  const go=()=>{if(d)logSession(true);endRun();curTask=null;stopAudio();if(prev==='home')drawHome();else drawKid();show(prev)};
   if(!d||d===qs.length){go();return}
   ask(d?`这次练习还没做完（做了 ${d} / ${qs.length} 题）。先离开吗？做过的题会记录下来。`:'','先离开',go,'继续做');
 }
@@ -4148,14 +4848,15 @@ function leaveQuiz(){
 function star(on){return `<svg width="64" height="64" viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="${on?'#ffd23f':'none'}" stroke="${on?'#e0a800':'#a9b6d3'}" stroke-width="1.5" stroke-linejoin="round"/></svg>`}
 function finish(){
   if(mode==='exam'){finishExam();return}
-  correct=qs.filter(q=>q.firstOk).length;const n=qs.length,answered=qs.filter(q=>q.done).length,p=correct/n,s=p>=.9?3:p>=.7?2:p>=.5?1:0,ml={normal:LV[runLevel],smart:'智能练习',review:'错题复习',retry:'错题再练',unit:'单元同步练'}[mode],mins=Math.max(1,Math.round((Date.now()-t0)/60000));
+  endRun();const Q=qs.filter(q=>!q.again),AG=qs.filter(q=>q.again&&q.done);
+  correct=Q.filter(q=>q.firstOk).length;const n=Q.length,answered=Q.filter(q=>q.done).length,p=correct/n,s=p>=.9?3:p>=.7?2:p>=.5?1:0,ml={normal:LV[runLevel],smart:'智能练习',review:'错题复习',retry:'错题再练',unit:'单元同步练'}[mode],mins=Math.max(1,Math.round((Date.now()-t0)/60000));
   $('stars').innerHTML=[0,1,2].map(i=>star(i<s)).join('');
   $('rtitle').textContent=['继续努力，你可以的！','有进步，再加把劲！','做得很好！','太棒了，学习小达人！'][s];
   const target=Math.round(p*100),el=$('rscore');
   if(RM)el.textContent=target+' 分';else{let v=0;const st=Math.max(1,Math.ceil(target/30));el.textContent='0 分';const iv=setInterval(()=>{v=Math.min(target,v+st);el.textContent=v+' 分';if(v>=target)clearInterval(iv)},25)}
   const fromB=qs.filter(q=>q.fromBook),grad=fromB.filter(q=>!q.firstWrong&&!ST.book[q.fromBook]).length;
-  $('rsub').textContent=`${SUBJ[subj].name} · ${ml} · 一次就答对 ${correct} 题，共 ${n} 题${answered<n?`（有 ${n-answered} 题没做）`:''}，最多连对 ${best} 题，用了 ${mins} 分钟${grad?`。有 ${grad} 道错题从错题本毕业了！`:''}`;
-  const fw=qs.filter(q=>q.firstWrong);
+  $('rsub').textContent=`${SUBJ[subj].name} · ${ml} · 一次就答对 ${correct} 题，共 ${n} 题${answered<n?`（有 ${n-answered} 题没做）`:''}，最多连对 ${best} 题，用了 ${mins} 分钟${AG.length?`。刚才错的，再练同类题对了 ${AG.filter(q=>q.ok).length} / ${AG.length} 道`:''}${grad?`。有 ${grad} 道错题从错题本毕业了！`:''}`;
+  const fw=Q.filter(q=>q.firstWrong);
   $('retry').classList.toggle('hide',!fw.length);
   $('wrongs').innerHTML=fw.length?`<h2 style="font-size:24px;margin:0">需要再看看的题（已放进错题本）</h2>`+fw.map(q=>`<div class="wr"><small>${esc(q.topic)}${q.fig?' · 看图题':''}</small>${q.t==='write'?`写字：${esc(q.word)}（${esc(q.py)}）`:q.hint&&q.say?'听到的是':q.pic&&q.say?esc(q.voice):q.q} → <span class="c">${q.pic?ic(q.a,44):esc(q.a)+(q.unit?' '+q.unit:'')}</span>${q.first&&q.first!=='✗'&&!q.pic?` <small>第一次：<span class="u">${esc(q.first)}</span></small>`:''}<div class="why">${esc(q.ex)}</div></div>`).join(''):'';
   if(answered>=10&&correct===n)addPts(10,'全对奖励');
@@ -4196,6 +4897,7 @@ $('sndBtn').onclick=()=>{SND=!SND;try{localStorage.setItem('hxsnd',SND?'1':'0')}
 $('dots').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)goTo(+b.dataset.q)});
 $('backKid').onclick=()=>{drawKid();show('kid')};
 $('freeBtn').onclick=()=>{drawHome();show('home')};
+$('runBox').addEventListener('click',e=>{if(e.target.closest('#runGo'))resumeRun();else if(e.target.closest('#runNo')){flushRun();drawKid()}});
 $('kidTasks').addEventListener('click',e=>{
   const r=e.target.closest('[data-run]');if(r){const t=ST.tasks.find(x=>x.id===r.dataset.run);if(t)runTask(t);return}
   const k=e.target.closest('[data-tick]');if(k){const t=ST.tasks.find(x=>x.id===k.dataset.tick);if(t&&!doneToday(t).length){logEv({k:'t',tid:t.id,own:false,title:t.title});addPts(3,'打卡：'+t.title.slice(0,20));sfx.ok();confetti(24);drawKid()}}
@@ -4205,6 +4907,7 @@ $('ownAdd').onclick=()=>{const v=$('ownIn').value.trim();if(!v){$('ownIn').focus
 $('pKids').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;recPage=1;if(b.dataset.pk==='+'){if(!gate('添加更多孩子需要家长登录。','parent'))return;pTab='add'}else{pKid=b.dataset.pk;if(pTab==='add')pTab='tasks'}F=null;drawParent()});
 $('pTabs').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!b)return;pTab=b.dataset.pt;recPage=1;drawParent()});
 $('pBody').addEventListener('click',e=>{
+  {const w=e.target.closest('[data-weak]');if(w){const [sj,id]=w.dataset.weak.split('|'),D=DB.data[pKid];D.tasks.push({id:uid(),c:Date.now(),k:'p',subj:sj,mode:'pick',topics:[id],level:0,count:10,days:ALLD.slice()});saveDB(true);drawParent();return}}
   if(e.target.closest('[data-recmore]')){recPage++;drawParent();return}
   {const dl=e.target.closest('[data-dl]');if(dl){const D=DB.data[pKid],ts=+dl.dataset.dl,ev=(D.log||[]).find(x=>x.ts===ts);if(ev)ask(`删除这条记录吗？\n${ev.title}`,'删除',()=>{mark('l'+pKid+':'+ts);D.log=D.log.filter(x=>x.ts!==ts);saveDB(true);drawParent()});return}}
   {const bt=e.target.closest('button[id]');if(bt&&PACT.has(bt.id)){parentAct(bt.id);return}}
@@ -4237,13 +4940,14 @@ $('all').onclick=()=>{topicsFor(subj,GR).T.forEach(t=>sel[subj].add(t.id));save(
 $('none').onclick=()=>{topicsFor(subj,GR).T.forEach(t=>sel[subj].delete(t.id));save();drawHome()};
 const selT=()=>{const T=topicsFor(subj,GR).T,S=T.filter(t=>sel[subj].has(t.id));return S.length?S:T};
 $('start').onclick=()=>{if(!topicsFor(subj,GR).T.some(t=>sel[subj].has(t.id))){$('warn').textContent='请至少选一项内容';return}$('warn').textContent='';curTask=null;start(build(selT(),level,count),'normal')};
-$('smartBtn').onclick=()=>{curTask=null;start(smartBuild(topicsFor(subj,GR).T,GR<=2?8:15),'smart')};
+document.addEventListener('change',e=>{const c=e.target.closest('[data-prog]');if(!c)return;const K=visible()==='parent'?DB.kids.find(k=>k.id===pKid):kid();if(!K)return;setProg(K,c.dataset.prog,+c.value);if(visible()==='home')drawHome()});
+$('smartBtn').onclick=()=>{curTask=null;setSem(kidSem());start(smartBuild(topicsFor(subj,GR).T,GR<=2?8:15),'smart')};
 $('bookBtn').onclick=()=>{curTask=null;start(reviewBuild(count),'review')};
 $('unitBox').addEventListener('click',e=>{const sd=e.target.closest('[data-std]');if(sd){setStd(subj,sd.dataset.std);sel[subj]=new Set(SUBJ[subj].t.map(t=>t.id));drawHome();return}const sb=e.target.closest('[data-sem]');if(sb){setSem(+sb.dataset.sem);drawHome();return}const b=e.target.closest('[data-unit]');if(b){curTask=null;start(subj==='math'?mUnitSet(+b.dataset.unit,unitsFor(GR,SEM)):cnUnitSet(+b.dataset.unit,cunitsFor(GR,SEM)),'unit');return}const t=e.target.closest('[data-topic]');if(t){const T=topicsFor(subj,GR).T.find(x=>x.id===t.dataset.topic);if(T){curTask=null;start(build([T],0,10),'normal',0)}}});
 let EXK=null,EXT='';
 $('examBox').addEventListener('click',e=>{const b=e.target.closest('[data-exam]');if(b){curTask=null;EXK=b.dataset.exam;EXT=EXK==='gen'?`${GRADES[GR]}${SUBJ[subj].name}综合测试`:EXK.startsWith('sem-')?`${GN[GR]}${SEM===1?'上':'下'}册${SUBJ[subj].name} ${EXK==='sem-mid'?'期中':'期末'}测试`:EXAMS[EXK].title;start(EXK==='gen'?genExam():EXK.startsWith('sem-')?(subj==='cn'?cnSemExam(EXK==='sem-final'):semExam(EXK==='sem-final')):buildExam(EXK),'exam')}});
-$('again').onclick=()=>{curTask=null;start(mode==='smart'?smartBuild(selT(),qs.length):build(selT(),runLevel,qs.length),mode==='smart'?'smart':'normal',runLevel)};
-$('retry').onclick=()=>{curTask=null;start(shuf(qs.filter(q=>q.firstWrong).map(q=>{const c={...q};delete c.firstWrong;delete c.first;delete c.fromBook;c.fromBook=ST.book[bkey(q)]?bkey(q):undefined;if(c.t==='choice')c.opts=shuf(c.opts);return c})),'retry')};
+$('again').onclick=()=>{curTask=null;const n=qs.filter(q=>!q.again).length;start(mode==='smart'?smartBuild(topicsFor(subj,GR).T,n):build(selT(),runLevel,n),mode==='smart'?'smart':'normal',runLevel)};
+$('retry').onclick=()=>{curTask=null;const L=shuf(qs.filter(q=>q.firstWrong&&!q.again).map(variantOf));start(L,'retry');qs.forEach(q=>q.nr=true)};
 $('prevQ').onclick=goPrev;$('nextQ').onclick=goNext;$('subQ').onclick=examSubmit;
 $('qfig').addEventListener('click',e=>{const q=qs[idx];if(e.target.closest('#spk'))speak(q.say,q.lang);else if(e.target.closest('#hint')){e.target.closest('#hint').textContent='意思是：'+q.hint}});
 $('ex').addEventListener('click',e=>{const q=qs[idx];if(e.target.closest('#wAnim2')&&W8)try{W8.cancelQuiz();W8.animateCharacter()}catch(x){}if(e.target.closest('#spk2')&&q.say)speak(q.say,q.lang)});
@@ -4295,7 +4999,7 @@ document.addEventListener('keydown',e=>{
   if(!b)return;e.preventDefault();b.click();
 });
 try{speechSynthesis.getVoices()}catch(e){}
-try{if('serviceWorker' in navigator&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&!window.claude){let had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had){had=true;return}newVer=true;upd()});navigator.serviceWorker.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})).catch(()=>{})}}catch(e){}
 DB.cur=null;drawWho();try{history.replaceState({fp:0},'')}catch(e){HIST=false}paint('who');
 sbInit();
 }

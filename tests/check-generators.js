@@ -8,8 +8,8 @@ const stop = html.indexOf('/* ---------- 数据：孩子档案');
 if (start < 0 || stop < 0) { console.error('找不到题库代码'); process.exit(1); }
 const code = html.slice(start + '<script>\n{'.length, stop);
 const N = +process.argv[2] || 500;
-const run = new Function(code + '; return { SUBJ, setGR, ic, NUNITS, mUnitSet, CNU, cnUnitSet, EXAMS, buildExam, genExam, setSem, MSEM, unitsFor, semExam, CSEM, cunitsFor, cnSemExam, setStd, setSubj: x => { subj = x; } };');
-const { SUBJ, setGR, ic, NUNITS, mUnitSet, CNU, cnUnitSet, EXAMS, buildExam, genExam, setSem, MSEM, unitsFor, semExam, CSEM, cunitsFor, cnSemExam, setStd, setSubj } = run();
+const run = new Function(code + '; return { SUBJ, setGR, ic, NUNITS, mUnitSet, CNU, cnUnitSet, EXAMS, buildExam, genExam, setSem, MSEM, unitsFor, semExam, CSEM, cunitsFor, cnSemExam, setStd, topicsFor, setSubj: x => { subj = x; } };');
+const { SUBJ, setGR, ic, NUNITS, mUnitSet, CNU, cnUnitSet, EXAMS, buildExam, genExam, setSem, MSEM, unitsFor, semExam, CSEM, cunitsFor, cnSemExam, setStd, topicsFor, setSubj } = run();
 const NUM = /^(-?\d{1,9}(\.\d{1,4})?|\d{1,4}\/\d{1,4})$/;
 // 内容检查：不雅词、选项里不能有第二个正确答案、判断题对错要均衡
 const RUDE = /\b(cum|cums|fuck\w*|shit\w*|ass|tit|tits|dick|cock|piss|slut|whore|bitch|bastard|damn|hell|sex|porn|crap|fag|con|pute|merde|cul|bite)\b|操你|傻逼/i;
@@ -97,6 +97,9 @@ for (const [sj, sd] of [['en', 'us'], ['fr', 'fr']]) for (let g = 1; g <= 8; g++
   const pts = S.reduce((a, q) => a + q.pts, 0), want = g <= 2 ? 10 : 20;
   if (S.length !== want || Math.round(pts) !== 100) { bad++; if (bad <= 40) console.log(`✗ ${sd} ${sj} ${g}年级 题数 ${S.length}/${want} 总分 ${pts}`); }
   S.forEach(q => chk(q, `${sd}/${g}`)); setStd(sj, 'cn'); }
+// 一年级上册只出本学期的内容；每个内容的题要够多，免得几次就背下来
+setGR(3); setSem(1); for (const k of ['math', 'cn']) for (const t of SUBJ[k].t.filter(t => t.g.includes(3))) if (!t.s && !t.mix && topicsFor(k, 3).T.includes(t)) { bad++; console.log('✗ 一年级上册出现没学过的内容', t.name); }
+for (const k of ['cn', 'sci', 'en', 'fr']) for (const t of SUBJ[k].t.filter(t => Math.min(...t.g) >= 3)) { setGR(t.g[0]); if (t.s) setSem(t.s); const S = new Set(); for (let i = 0; i < 500; i++) { const q = t.gen(1 + i % 3); S.add(q.q + q.a); } if (S.size < 9) { bad++; console.log('✗ 题太少', k, t.id, t.name, S.size); } }
 // 写字表里的每个字都要有笔画数据
 for (const U of CNU) for (const x of U.xz) if (!CH[x[0]]) { bad++; console.log('✗ 缺笔画数据', x[0]); }
 { const n = judge['√'] + judge['×'], r = judge['√'] / n; console.log(`判断题 ${n} 道，答案是√的占 ${(r * 100).toFixed(0)}%`); if (r < .4 || r > .6) { bad++; console.log('✗ 判断题对错不均衡'); } }
