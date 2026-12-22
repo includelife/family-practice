@@ -3506,7 +3506,7 @@ function _drawAcct(){
    ${fg?`<b style="font-size:20px">找回密码</b><p class="note">填写注册用的邮箱，我们会发一封重设密码的邮件。</p>`:`<div class="seg"><button class="${reg?'':'on'}" data-am="login">登录</button><button class="${reg?'on':''}" data-am="reg">注册</button></div>`}
    <label>家长邮箱</label><input type="text" id="aEmail" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="name@example.com">
    ${fg?'':`<label>密码${reg?'（至少 6 位）':''}</label><input type="password" id="aPw" autocomplete="${reg?'new-password':'current-password'}">`}
-   ${reg?`<label class="ckl"><input type="checkbox" id="aOk">我是家长（已满 18 岁）。我同意孩子的名字（请用小名）、年级和积分显示在排行榜上，可以随时在家长中心关闭。我已经看过<a href="privacy.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">隐私说明</a>。</label>`:''}
+   ${reg?`<label class="ckl"><input type="checkbox" id="aOk"><span>我是家长（已满 18 岁）。我同意孩子的名字（请用小名）、年级和积分显示在排行榜上，可以随时在家长中心关闭。我已经看过<a href="privacy.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">隐私说明</a>。</span></label>`:''}
    <div class="row"><button class="big alt" id="${fg?'aSend':reg?'aReg':'aLogin'}" style="flex:1">${fg?'发送邮件':reg?'注册':'登录'}</button></div>
    ${msg}
    <div class="row" style="justify-content:space-between">${fg?'<button class="mini" data-am="login">返回登录</button>':reg?'<button class="mini" data-am="login">已经有账号？登录</button>':'<button class="mini" data-am="forgot">忘记密码</button><button class="mini" data-am="reg">没有账号？注册</button>'}</div>
