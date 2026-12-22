@@ -730,6 +730,8 @@ const parse=s=>s.trim().split(/\s*,\s*/).map(x=>{const p=x.split(':');return {w:
 const EN=parse('cat:猫,dog:狗,bird:鸟,fish:鱼,duck:鸭子,pig:猪,rabbit:兔子,monkey:猴子,panda:熊猫,tiger:老虎,elephant:大象,horse:马,apple:苹果,banana:香蕉,orange:橙子,pear:梨,grape:葡萄,egg:鸡蛋,milk:牛奶,bread:面包,cake:蛋糕,rice:米饭,water:水,red:红色,blue:蓝色,yellow:黄色,green:绿色,black:黑色,white:白色,pink:粉色,purple:紫色,brown:棕色,eye:眼睛,ear:耳朵,nose:鼻子,mouth:嘴巴,hand:手,foot:脚,head:头,face:脸,mother:妈妈,father:爸爸,sister:姐妹,brother:兄弟,grandma:奶奶,baby:宝宝,book:书,pen:钢笔,pencil:铅笔,ruler:尺子,bag:书包,desk:书桌,chair:椅子,teacher:老师,sun:太阳,moon:月亮,star:星星,tree:树,flower:花,car:汽车,bus:公共汽车,bike:自行车');
 const FR=parse('chat:猫:m,chien:狗:m,oiseau:鸟:m,poisson:鱼:m,lapin:兔子:m,cheval:马:m,vache:奶牛:f,souris:老鼠:f,pomme:苹果:f,pain:面包:m,lait:牛奶:m,gâteau:蛋糕:m,fraise:草莓:f,banane:香蕉:f,maison:房子:f,école:学校:f,livre:书:m,table:桌子:f,chaise:椅子:f,stylo:钢笔:m,crayon:铅笔:m,cartable:书包:m,voiture:汽车:f,vélo:自行车:m,soleil:太阳:m,lune:月亮:f,fleur:花:f,arbre:树:m,étoile:星星:f,eau:水:f,main:手:f,pied:脚:m,tête:头:f,nez:鼻子:m,mère:妈妈:f,père:爸爸:m,sœur:姐妹:f,frère:兄弟:m,ami:朋友:m,avion:飞机:m,orange:橙子:f,rouge:红色,bleu:蓝色,vert:绿色,jaune:黄色,noir:黑色,blanc:白色');
 const VOW=/^[aeiouhéèêâ]/;
+/* 随机拼错时不能碰巧变成不雅词 */
+const NOPE=/^(cums?|fuc?k.*|shit.*|ass|asses|tits?|dicks?|cocks?|piss|sluts?|whore|bitch|bastard|damn|hell|sex|porn|crap|fags?|cons?|putes?|merde|culs?|bites?|cunt|anal|anus|rape|nazi)$/i;
 function misspell(w,list){
   const set=new Set(list.map(x=>x.w)),out=new Set(),strip=w.normalize('NFD').replace(/[̀-ͯ]/g,'');
   if(strip!==w)out.add(strip);
@@ -738,7 +740,7 @@ function misspell(w,list){
     else if(k===2&&i<w.length-1){v=w.slice(0,i)+w[i+1]+w[i]+w.slice(i+2)}
     else if(k===3){v=w.slice(0,i)+w[i]+w.slice(i)}
     else{const vs='aeiou',j=[...w].findIndex((c,x)=>x>=i&&vs.includes(c));if(j<0)continue;v=w.slice(0,j)+pick([...vs].filter(c=>c!==w[j]))+w.slice(j+1)}
-    if(v&&v!==w&&!set.has(v))out.add(v)}
+    if(v&&v!==w&&!set.has(v)&&!NOPE.test(v))out.add(v)}
   return [...out];
 }
 function wordQ(list,lang,ln,L){
