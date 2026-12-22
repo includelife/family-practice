@@ -732,7 +732,7 @@ const FR=parse('chat:猫:m,chien:狗:m,oiseau:鸟:m,poisson:鱼:m,lapin:兔子:m
 const VOW=/^[aeiouhéèêâ]/;
 /* 随机拼错时不能碰巧变成不雅词 */
 const NOPE=/^(cums?|fuc?k.*|shit.*|ass|asses|tits?|dicks?|cocks?|piss|sluts?|whore|bitch|bastard|damn|hell|sex|porn|crap|fags?|cons?|putes?|merde|culs?|bites?|cunt|anal|anus|rape|nazi)$/i;
-function misspell(w,list){
+function misspell(w,list=[]){
   const set=new Set(list.map(x=>x.w)),out=new Set(),strip=w.normalize('NFD').replace(/[̀-ͯ]/g,'');
   if(strip!==w)out.add(strip);
   let g=0;while(out.size<3&&g++<60){const k=R(1,4),i=R(0,w.length-1);let v;
@@ -740,7 +740,7 @@ function misspell(w,list){
     else if(k===2&&i<w.length-1){v=w.slice(0,i)+w[i+1]+w[i]+w.slice(i+2)}
     else if(k===3){v=w.slice(0,i)+w[i]+w.slice(i)}
     else{const vs='aeiou',j=[...w].findIndex((c,x)=>x>=i&&vs.includes(c));if(j<0)continue;v=w.slice(0,j)+pick([...vs].filter(c=>c!==w[j]))+w.slice(j+1)}
-    if(v&&v!==w&&!set.has(v)&&!NOPE.test(v))out.add(v)}
+    if(v&&v!==w&&!set.has(v)&&!v.split(/[^a-zà-ÿ]+/i).some(x=>NOPE.test(x)))out.add(v)}
   return [...out];
 }
 function wordQ(list,lang,ln,L){
@@ -2170,11 +2170,6 @@ const EXAMS={
  'cn-final':{subj:'cn',title:'二年级上册语文 期末测试（全册）',min:50,cu:[0,1,2,3,4,5,6,7],sec:[['一、看拼音写词语','xz',5,2],['二、选择正确的读音','py',5,2],['三、比一比，选字组词','xzi',5,2],['四、多音字','dyz',3,2],['五、词语积累','cy',6,2],['六、句子训练','jz',4,3],['七、课文内容','kw',5,2],['八、古诗积累','gs',3,2],['九、查字典','zd',4,3],['十、阅读短文','rd',4,3]]},
 };
 /* 通用测试：本年级这一科的每个内容各出几题，共 20 题，每题 5 分（幼儿园 10 题，每题 10 分） */
-function misspell(w){const out=new Set(),A=[...w];const L='aeioubcdlmnprst';
-  for(let g=0;g<60&&out.size<3;g++){const a=[...A],k=R(0,a.length-1);const op=R(0,3);
-    if(op===0&&a.length>2){const j=Math.min(a.length-1,k+1);[a[k],a[j]]=[a[j],a[k]]}else if(op===1&&a.length>3)a.splice(k,1);else if(op===2)a.splice(k,0,a[k]);else a[k]=pick([...L]);
-    const v=a.join('');if(v!==w&&/[a-zà-ÿ]/i.test(v))out.add(v)}
-  return [...out]}
 function genExam(){
   const T=topicsFor(subj,GR).T.filter(t=>!/^n\d|^cu\d/.test(t.id)),N=GR<=2?10:20,pts=100/N,out=[],seen=new Set();
   const per=T.map((t,i)=>Math.floor(N/T.length)+(i<N%T.length?1:0));
